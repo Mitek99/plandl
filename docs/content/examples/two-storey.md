@@ -19,7 +19,9 @@ The stair has two flights and a landing between them. It is written once, on the
 STAIR NAME=Stair X=[3,4] Y=[3,4] UP=EAST TURN=RIGHT
 ```
 
-You step on at the west end of its north half, from the living room, climb east, turn right on the landing at the east end, and climb back west along the south half to the landing upstairs. The stair occupies the same cells on the storey above, where it is the stairwell, and keeps its name there. An opening on each storey connects it: `OPENING BETWEEN=[Living,Stair]` on its north side at the foot, and `OPENING BETWEEN=[Landing,Stair]` on its west side at the head. `plandl check` follows the stair from the porch to every room upstairs, and works out the steps: 19 risers of 168 mm, 283 mm treads, flights 1.05 m wide. The stair counts toward the circulation share on the ground storey; the stairwell above it has no floor area.
+`TURN` without `SHAPE` makes a U stair. Upstairs, the walking line starts with a dot in the doorway from the landing, marked DN: that is where you step off the stair.
+
+You step on at the west end of its north half, from the living room, climb east, turn right on the landing at the east end, and climb back west along the south half to the landing upstairs. The stair occupies the same cells on the storey above, where it is the stairwell, and keeps its name there. An opening on each storey connects it: `OPENING BETWEEN=[Living,Stair]` on its north side at the foot, and `OPENING BETWEEN=[Landing,Stair]` on its west side at the head. `plandl check` follows the stair from the porch to every room upstairs, and works out the steps: 19 risers of 168 mm, 300 mm treads, flights 1.05 m wide. The stair counts toward the circulation share on the ground storey; the stairwell above it has no floor area.
 
 Every upper room stands over a ground-floor room, so no `OVERHANG` is needed. The plan passes `plandl check --strict`.
 

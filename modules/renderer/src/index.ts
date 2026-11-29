@@ -1,4 +1,4 @@
-import { allSpaces, storeyPlan, wallPoints } from "@plandl/core";
+import { allSpaces, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
 import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
 import type { Frame } from "./frame.js";
 import { renderFurniture } from "./furniture.js";
@@ -111,83 +111,75 @@ export interface RenderOptions {
   storey?: string;
 }
 
-/** Tread lines, the walking line with its arrow, and UP or DN, for one part of a stair. */
-function stairSymbol(stair: ResolvedRoom, inset: number, frame: Frame, labelSize: number): string {
+/**
+ * The walking line of a stair from the doorway you use: through the opening that reaches the foot (lower storey) or
+ * head (upper storey), into the stair, then along the flights. On the upper storey it runs down the stair.
+ */
+function walkingRoute(plan: ResolvedPlan, stair: ResolvedRoom, path: Point[], going: number): Point[] {
   const flight = stair.stair!;
-  const minX = stair.bounds.minX + inset;
-  const maxX = stair.bounds.maxX - inset;
-  const minY = stair.bounds.minY + inset;
-  const maxY = stair.bounds.maxY - inset;
-  const alongX = flight.up === "EAST" || flight.up === "WEST";
-  const ascending = flight.up === "EAST" || flight.up === "NORTH";
-  const start = alongX ? (ascending ? minX : maxX) : (ascending ? minY : maxY);
-  const direction = ascending ? 1 : -1;
-  const length = alongX ? maxX - minX : maxY - minY;
-  const at = (along: number, across: number): Point => alongX ? { x: along, y: across } : { x: across, y: along };
-  const [low, high] = alongX ? [minY, maxY] : [minX, maxX];
-  const output = ['<g class="plandl-stair">'];
-  const style = 'stroke="#4a5568" stroke-width="14"';
-  const tread = (along: number, from: number, to: number): void => {
-    output.push(line(at(along, from), at(along, to), frame, style));
-  };
-  const point = (along: number): number => start + direction * along;
-
-  // The walking line, from the foot to the head, as distances along the stair and positions across it.
-  let path: Array<[number, number]>;
-  let going: number;
-  if (flight.flights === 1) {
-    const treads = Math.max(1, flight.risers - 1);
-    going = length / treads;
-    for (let step = 1; step < treads; step += 1) tread(point(going * step), low, high);
-    const middle = (low + high) / 2;
-    path = [[going * 0.5, middle], [length - going * 0.5, middle]];
-  } else {
-    // Two flights side by side, split by a line down the middle, with a landing across the far end.
-    const middle = (low + high) / 2;
-    const landing = (high - low) / 2;
-    const run = length - landing;
-    const firstTreads = Math.max(1, Math.ceil(flight.risers / 2) - 1);
-    const secondTreads = Math.max(1, Math.floor(flight.risers / 2) - 1);
-    going = run / firstTreads;
-    // Turning right on the landing puts the first flight on the left of UP.
-    const leftIsHigh = flight.up === "EAST" || flight.up === "SOUTH";
-    const firstOnLeft = flight.turn === "RIGHT";
-    const firstHigh = firstOnLeft === leftIsHigh;
-    const [firstLow, firstHigh2] = firstHigh ? [middle, high] : [low, middle];
-    const [secondLow, secondHigh] = firstHigh ? [low, middle] : [middle, high];
-    output.push(line(at(point(0), middle), at(point(run), middle), frame, 'stroke="#4a5568" stroke-width="22"'));
-    tread(point(run), low, high);
-    for (let step = 1; step < firstTreads; step += 1) tread(point(going * step), firstLow, firstHigh2);
-    for (let step = 1; step <= secondTreads; step += 1) {
-      const along = run - going * step;
-      if (along > going * 0.25) tread(point(along), secondLow, secondHigh);
-    }
-    const firstMiddle = (firstLow + firstHigh2) / 2;
-    const secondMiddle = (secondLow + secondHigh) / 2;
-    const turnAt = run + landing / 2;
-    path = [[going * 0.5, firstMiddle], [turnAt, firstMiddle], [turnAt, secondMiddle], [run - going * (secondTreads - 0.5), secondMiddle]];
+  const route = flight.part === "BOTTOM" ? [...path] : [...path].reverse();
+  const target = flight.part === "BOTTOM" ? "FOOT" : "HEAD";
+  const middle = (opening: ResolvedOpening): Point => ({ x: (opening.start.x + opening.end.x) / 2, y: (opening.start.y + opening.end.y) / 2 });
+  const doorways = plan.openings
+    .filter((opening) => opening.type !== "WINDOW")
+    .filter((opening) => opening.component === stair.name || openingHostWalls(plan, opening).some((wall) => wall.rooms.includes(stair.name)))
+    .map(middle)
+    .filter((point) => stairReaches(stair, point, target));
+  if (doorways.length === 0) return route;
+  const first = route[0]!;
+  const next = route[1]!;
+  const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+  const door = doorways.sort((a, b) => distance(a, first) - distance(b, first))[0]!;
+  // Walk straight through the doorway, square to its wall, to the line of the first flight.
+  const doorOnVerticalWall = Math.abs(door.x - stair.bounds.minX) < 1 || Math.abs(door.x - stair.bounds.maxX) < 1;
+  const flightAlongX = Math.abs(first.y - next.y) < 1;
+  if (doorOnVerticalWall === flightAlongX) {
+    // The doorway is in an end wall of the first flight: enter along the flight's own line.
+    const square = { x: flightAlongX ? door.x : first.x, y: flightAlongX ? first.y : door.y };
+    return [door, square, ...route].filter((point, index, all) => index === 0 || distance(point, all[index - 1]!) > 1);
   }
+  // The doorway is in a side wall of the first flight: step in square to the wall, onto the flight where it stands.
+  const elbow = flightAlongX ? { x: door.x, y: first.y } : { x: first.x, y: door.y };
+  const along = (point: Point): number => flightAlongX ? point.x : point.y;
+  const forward = Math.sign(along(next) - along(first));
+  const ahead = (along(elbow) - along(first)) * forward;
+  if (ahead >= -going * 0.5 && ahead <= Math.abs(along(next) - along(first))) return [door, elbow, ...route.slice(1)];
+  return [door, elbow, ...route];
+}
 
-  // On the upper storey the walking line points down the stair, from the head.
-  const route = (flight.part === "BOTTOM" ? path : [...path].reverse()).map(([along, across]) => at(point(along), across));
-  const head = Math.min(going * 0.9, (high - low) * (flight.flights === 1 ? 0.25 : 0.15));
+/** Tread lines, the walking line with its arrow, and UP or DN, for one part of a stair. */
+function stairSymbol(plan: ResolvedPlan, stair: ResolvedRoom, inset: number, frame: Frame, labelSize: number): string {
+  const flight = stair.stair!;
+  const drawing = stairDrawing(stair, inset);
+  const output = ['<g class="plandl-stair">'];
+  for (const [a, b] of drawing.treads) output.push(line(a, b, frame, 'stroke="#4a5568" stroke-width="14"'));
+  for (const [a, b] of drawing.edges) output.push(line(a, b, frame, 'stroke="#4a5568" stroke-width="22"'));
+  const route = walkingRoute(plan, stair, drawing.path, drawing.going);
+  const across = Math.min(flight.width, stair.bounds.maxX - stair.bounds.minX, stair.bounds.maxY - stair.bounds.minY);
+  const head = Math.min(drawing.going * 0.9, across * 0.25);
   const arrow = 'stroke="#2d3748" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   output.push(`<polyline points="${pointsAttribute(route, frame)}" ${arrow}/>`);
   const tip = route[route.length - 1]!;
   const before = route[route.length - 2]!;
-  const distance = Math.hypot(tip.x - before.x, tip.y - before.y) || 1;
-  const back = { x: (before.x - tip.x) / distance, y: (before.y - tip.y) / distance };
+  const span = Math.hypot(tip.x - before.x, tip.y - before.y) || 1;
+  const back = { x: (before.x - tip.x) / span, y: (before.y - tip.y) / span };
   const side = { x: -back.y, y: back.x };
   const barb = (sign: number): Point => ({ x: tip.x + back.x * head + side.x * head * 0.6 * sign, y: tip.y + back.y * head + side.y * head * 0.6 * sign });
   output.push(`<polyline points="${pointsAttribute([barb(1), tip, barb(-1)], frame)}" ${arrow}/>`);
   const origin = project(route[0]!, frame);
-  output.push(`<circle cx="${format(origin.x)}" cy="${format(origin.y)}" r="45" fill="#2d3748"/>`);
-  // UP or DN sits just past the start of the walking line, beside it.
-  const ordered = flight.part === "BOTTOM" ? path : [...path].reverse();
-  const [startAlong, startAcross] = ordered[0]!;
-  const nudge = Math.sign(ordered[1]![0] - startAlong) || 1;
-  const besideAcross = flight.flights === 1 ? startAcross - (high - low) * 0.22 : startAcross - (high - low) * 0.12;
-  const labelAt = at(point(startAlong + nudge * Math.max(going * 1.5, labelSize * 1.2)), besideAcross);
+  output.push(`<circle cx="${format(origin.x)}" cy="${format(origin.y)}" r="55" fill="#2d3748"/>`);
+  // UP or DN sits beside the start of the walking line, a little way into the stair.
+  const legLength = (index: number): number => Math.hypot(route[index + 1]!.x - route[index]!.x, route[index + 1]!.y - route[index]!.y);
+  let startIndex = 0;
+  while (startIndex < route.length - 2 && legLength(startIndex) < drawing.going * 2) startIndex += 1;
+  const from = route[startIndex]!;
+  const to = route[startIndex + 1] ?? tip;
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const direction = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+  const normal = { x: -direction.y, y: direction.x };
+  const step = Math.min(length * 0.5, Math.max(drawing.going * 1.5, labelSize * 1.2));
+  const offset = across * 0.25;
+  const labelAt = { x: from.x + direction.x * step + normal.x * offset, y: from.y + direction.y * step + normal.y * offset };
   output.push(text({ x: labelAt.x, y: labelAt.y - labelSize * 0.35 }, frame, flight.part === "BOTTOM" ? "UP" : "DN", labelSize, 600));
   output.push("</g>");
   return output.join("");
@@ -349,7 +341,6 @@ function drawPart(
   }
   for (const room of spaces) {
     if (room.type === "VOID") output.push(voidSymbol(room, inset, frame));
-    if (room.stair) output.push(stairSymbol(room, inset, frame, areaSize));
   }
   for (const wall of plan.walls) {
     if (wall.type === "TERRACE") {
@@ -383,6 +374,10 @@ function drawPart(
       output.push(`<path d="M ${format(a.x)} ${format(a.y)} A ${format(opening.width)} ${format(opening.width)} 0 0 ${sweep} ${format(b.x)} ${format(b.y)}" fill="none" stroke="#2f855a" stroke-width="12" stroke-dasharray="40 30"/>`);
       output.push(line(leaf.hinge, leaf.end, frame, 'stroke="#2f855a" stroke-width="24"'));
     }
+  }
+  // Stairs go over the openings, so the walking line can start in the doorway it is entered from.
+  for (const room of spaces) {
+    if (room.stair) output.push(stairSymbol(plan, room, inset, frame, areaSize));
   }
   for (const furniture of plan.furniture) {
     output.push(renderFurniture(furniture, frame));

@@ -99,7 +99,7 @@ ROOM NAME=Landing TYPE=CIRCULATION X=[1,2] Y=[1,2]
 OPENING BETWEEN=[Landing,Stair] WIDTH=1m
 ```
 
-A `STAIR` is written once, under the storey it starts from, and takes the same cells on the storey above, where it is the stairwell; `UP` is the direction you walk going up. `TURN=LEFT` or `TURN=RIGHT` makes it a half-turn stair, two flights side by side with a landing between them. It keeps its name on both storeys, so each storey connects to it by name. Room names are unique across the building, so wall names such as `Landing_NORTH` need no storey prefix. A room upstairs that projects beyond the storey below is marked `OVERHANG=TRUE`; a terrace upstairs is a balcony; `VOID` opens a floor onto a double-height room below. `GRID`, `DEFAULT`, and `BEARING` apply to every storey. See `examples/two-storey.plandl`.
+A `STAIR` is written once, under the storey it starts from, and takes the same cells on the storey above, where it is the stairwell; `UP` is the direction you walk going up. `SHAPE=U` or `SHAPE=L` with `TURN=LEFT|RIGHT` makes a half-turn or quarter-turn stair, two flights joined by a landing, or by winder steps with `WINDERS=TRUE`; `WIDTH` sets the flight width of an L. It keeps its name on both storeys, so each storey connects to it by name. Room names are unique across the building, so wall names such as `Landing_NORTH` need no storey prefix. A room upstairs that projects beyond the storey below is marked `OVERHANG=TRUE`; a terrace upstairs is a balcony; `VOID` opens a floor onto a double-height room below. `GRID`, `DEFAULT`, and `BEARING` apply to every storey. See `examples/two-storey.plandl`.
 
 ## Wall thickness and bearing lines
 
@@ -187,4 +187,4 @@ npm run site:deploy:aws
 
 ## Project scope
 
-PlanDL 0.4 supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight or half-turn stairs, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture, windows, doors, openings, mirrored inner-door inference, relational checks, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.
+PlanDL 0.4 supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight, L and U stairs with landings or winders, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture, windows, doors, openings, mirrored inner-door inference, relational checks, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.

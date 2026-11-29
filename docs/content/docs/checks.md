@@ -52,9 +52,9 @@ Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a sp
 | `ENCLOSED_EMPTY_CELL` | A grid cell surrounded by rooms belongs to no room. |
 | `STOREY_NOT_REACHED` | No space on a storey can be reached from an entrance, because no connected stair arrives there. Reported once instead of a warning per room. |
 | `STAIR_NOT_CONNECTED` | A stair has no door or opening on one of the two storeys it joins. The message lists what it borders there. |
-| `STAIR_WRONG_END` | On the lower storey a stair is entered only away from its foot, or on the upper storey left only away from its head. For a half-turn stair the message names the end and the half. |
-| `STAIR_TOO_STEEP` | Even with risers of 200 mm, the flights leave treads shallower than 220 mm. The message gives the length needed. |
-| `STAIR_TOO_NARROW` | A flight is narrower than 800 mm: the stair's clear width, or half of it for a half-turn stair. |
+| `STAIR_WRONG_END` | On the lower storey a stair is entered only away from its foot, or on the upper storey left only away from its head. The message says where the foot or head is: an end, the half of a U, or the side of an L and the floor inside it. |
+| `STAIR_TOO_STEEP` | Even with risers of 200 mm, the straight flights leave treads shallower than 220 mm. The message gives the length needed. |
+| `STAIR_TOO_NARROW` | A flight is narrower than 800 mm: the stair's clear width, half of it for a U, or `WIDTH` for an L. |
 | `UNSUPPORTED_ROOM` | A room on an upper storey stands, at least in part, over no room or stair of the storey below, and is not marked `OVERHANG=TRUE`. |
 | `VOID_NOT_OVER_ROOM` | A `VOID` does not open onto a room of the storey below. |
 | `BEARING_NOT_STACKED` | A wall on a `BEARING` line of an upper storey has no wall under it on the storey below. |
