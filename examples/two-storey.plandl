@@ -1,6 +1,6 @@
 # A two-storey house on a 10 x 10 m block with an entrance porch.
 # Both storeys share one grid, so walls and the stair line up between floors.
-GRID LINES_X=[1.6m,4m,5.6m,9.3m] LINES_Y=[1.5m,+1.4m,+2.2m,+1.6m,+1.2m,10.8m]
+GRID LINES_X=[1.6m,4m,5.6m,9.3m] LINES_Y=[1.5m,+1.4m,+1.9m,+2.2m,+1.2m,10.8m]
 
 STOREY NAME=Ground HEIGHT=3.2m
 TERRACE NAME=Porch X=[2,3] Y=[0,1]
@@ -11,15 +11,16 @@ ROOM NAME=Hall TYPE=CIRCULATION X=[2,3] Y=[1,4]
 ROOM NAME=GuestBedroom TYPE=BEDROOM X=[3,4] Y=[1,3]
 ROOM NAME=Kitchen TYPE=KITCHEN X=[0,2] Y=[3,4]
 ROOM NAME=Living TYPE=LIVING X=[0,4] Y=[4,6] MERGE=[Kitchen]
-# The stair rises west from the living room to the landing on the storey above.
-STAIR NAME=Stair X=[3,4] Y=[3,4] UP=WEST
+# A half-turn stair: the first flight rises east from the living room, turns right on the landing
+# at the east end, and the second flight returns west to the landing on the storey above.
+STAIR NAME=Stair X=[3,4] Y=[3,4] UP=EAST TURN=RIGHT
 DOOR BETWEEN=[Porch,Hall] WIDTH=900mm AT=CENTER
 DOOR BETWEEN=[Hall,Boiler] WIDTH=800mm
 DOOR BETWEEN=[Hall,GuestBath] WIDTH=700mm
 DOOR BETWEEN=[Hall,GuestBedroom] WIDTH=800mm AT=END
 DOOR BETWEEN=[Kitchen,Pantry] WIDTH=700mm AT=END
 OPENING BETWEEN=[Hall,Living] WIDTH=1000mm AT=CENTER
-OPENING BETWEEN=[Living,Stair] WIDTH=1000mm AT=END
+OPENING BETWEEN=[Living,Stair] WIDTH=1000mm
 WINDOW WALL=Boiler_SOUTH OFFSET=1500mm WIDTH=900mm
 WINDOW WALL=GuestBedroom_SOUTH OFFSET=1200mm WIDTH=1500mm
 WINDOW WALL=Kitchen_WEST OFFSET=300mm WIDTH=900mm
@@ -28,7 +29,7 @@ WINDOW WALL=Living_NORTH OFFSET=6200mm WIDTH=1800mm
 WINDOW WALL=Living_EAST OFFSET=2800mm WIDTH=1500mm
 WINDOW WALL=Stair_EAST OFFSET=400mm WIDTH=700mm
 WASHER WALL=Boiler_WEST OFFSET=100mm WIDTH=600mm
-CABINET WALL=Pantry_WEST OFFSET=100mm WIDTH=2000mm DEPTH=400mm
+CABINET WALL=Pantry_WEST OFFSET=100mm WIDTH=1600mm DEPTH=400mm
 SHOWER WALL=GuestBath_NORTH OFFSET=0mm WIDTH=900mm DEPTH=900mm
 TOILET WALL=GuestBath_NORTH OFFSET=1100mm WIDTH=600mm
 SINK WALL=GuestBath_SOUTH OFFSET=300mm WIDTH=600mm DEPTH=450mm
@@ -49,8 +50,8 @@ ROOM NAME=Master TYPE=BEDROOM X=[2,4] Y=[1,3]
 ROOM NAME=Landing TYPE=CIRCULATION X=[2,3] Y=[3,5]
 ROOM NAME=Linen TYPE=STORAGE X=[2,3] Y=[5,6]
 ROOM NAME=BedroomEast TYPE=BEDROOM X=[3,4] Y=[4,6]
-# Stair, declared on Ground, arrives here at the same cells: its top end is WEST, next to the landing.
-OPENING BETWEEN=[Landing,Stair] WIDTH=1000mm AT=CENTER
+# Stair, declared on Ground, arrives here at the same cells: its head is the west end of its south half.
+OPENING BETWEEN=[Landing,Stair] WIDTH=900mm
 DOOR BETWEEN=[Landing,Master] WIDTH=800mm AT=CENTER
 DOOR BETWEEN=[Landing,Bath] WIDTH=700mm
 DOOR BETWEEN=[Landing,BedroomWest] WIDTH=800mm AT=CENTER
@@ -67,7 +68,7 @@ WINDOW WALL=Master_EAST OFFSET=1000mm WIDTH=1500mm
 WINDOW WALL=BedroomEast_NORTH OFFSET=1000mm WIDTH=1500mm
 WINDOW WALL=Stair_EAST OFFSET=400mm WIDTH=700mm
 WARDROBE WALL=Dressing_NORTH OFFSET=200mm WIDTH=2400mm
-BATHTUB WALL=MasterBath_WEST OFFSET=200mm WIDTH=1700mm DEPTH=750mm
+BATHTUB WALL=MasterBath_WEST OFFSET=50mm WIDTH=1700mm DEPTH=750mm
 TOILET WALL=MasterBath_SOUTH OFFSET=2200mm WIDTH=600mm
 SINK WALL=MasterBath_NORTH OFFSET=2000mm WIDTH=800mm DEPTH=500mm
 BATHTUB WALL=Bath_NORTH OFFSET=0mm WIDTH=1700mm DEPTH=750mm

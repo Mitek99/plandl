@@ -99,7 +99,7 @@ ROOM NAME=Landing TYPE=CIRCULATION X=[1,2] Y=[1,2]
 OPENING BETWEEN=[Landing,Stair] WIDTH=1m
 ```
 
-A `STAIR` is written once, under the storey it starts from, and takes the same cells on the storey above, where it is the stairwell; `UP` is the direction you walk going up. It keeps its name on both storeys, so each storey connects to it by name. Room names are unique across the building, so wall names such as `Landing_NORTH` need no storey prefix. A room upstairs that projects beyond the storey below is marked `OVERHANG=TRUE`; a terrace upstairs is a balcony; `VOID` opens a floor onto a double-height room below. `GRID`, `DEFAULT`, and `BEARING` apply to every storey. See `examples/two-storey.plandl`.
+A `STAIR` is written once, under the storey it starts from, and takes the same cells on the storey above, where it is the stairwell; `UP` is the direction you walk going up. `TURN=LEFT` or `TURN=RIGHT` makes it a half-turn stair, two flights side by side with a landing between them. It keeps its name on both storeys, so each storey connects to it by name. Room names are unique across the building, so wall names such as `Landing_NORTH` need no storey prefix. A room upstairs that projects beyond the storey below is marked `OVERHANG=TRUE`; a terrace upstairs is a balcony; `VOID` opens a floor onto a double-height room below. `GRID`, `DEFAULT`, and `BEARING` apply to every storey. See `examples/two-storey.plandl`.
 
 ## Wall thickness and bearing lines
 
@@ -115,7 +115,7 @@ Inner and bearing walls are centered on grid lines. Outer walls put half the app
 
 ## Inference
 
-`INFER` marks compiler-derived facts: grid outer size, area and perimeter (and total area with storeys); storey elevation and area; room inner size, area and access; stair risers, riser height and going; the wall, offset, hinge and swing chosen for `BETWEEN` doors, and what each door connects; standard furniture depths. `plandl infer` writes them into the source. Values you write after `INFER` are checked against the computed ones, and a difference is reported as `INFER_MISMATCH`. Resolved JSON always contains recomputed values, in millimetres and square millimetres.
+`INFER` marks compiler-derived facts: grid outer size, area and perimeter (and total area with storeys); storey elevation and area; room inner size, area and access; stair risers, riser height and tread depth; the wall, offset, hinge and swing chosen for `BETWEEN` doors, and what each door connects; standard furniture depths. `plandl infer` writes them into the source. Values you write after `INFER` are checked against the computed ones, and a difference is reported as `INFER_MISMATCH`. Resolved JSON always contains recomputed values, in millimetres and square millimetres.
 
 ## Checks
 
@@ -187,4 +187,4 @@ npm run site:deploy:aws
 
 ## Project scope
 
-PlanDL 0.4 supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight stairs, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture, windows, doors, openings, mirrored inner-door inference, relational checks, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.
+PlanDL 0.4 supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight or half-turn stairs, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture, windows, doors, openings, mirrored inner-door inference, relational checks, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.

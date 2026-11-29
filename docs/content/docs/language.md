@@ -85,11 +85,16 @@ All storeys share the one `GRID`, so a wall upstairs always lies on a grid line 
 
 ```text
 STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=EAST TURN=RIGHT
 ```
 
-A `STAIR` is written once, under the storey it starts from, and rises to the next storey. It takes the same grid cells on both storeys: on the lower one it is the flight, on the upper one the stairwell. Nothing else on either storey may use those cells. `UP` is the direction you walk going up, so the foot of this stair is its east end and its head is the west end. The stair keeps its name on both storeys: connect it with an `OPENING` (or `DOOR`) under each storey, near the foot on the lower one and near the head on the upper one.
+A `STAIR` is written once, under the storey it starts from, and rises to the next storey. It takes the same grid cells on both storeys: on the lower one it is the flight, on the upper one the stairwell. Nothing else on either storey may use those cells. The stair keeps its name on both storeys: connect it with an `OPENING` (or `DOOR`) under each storey, near its foot on the lower one and near its head on the upper one.
 
-The stair counts as circulation, and its floor area counts on the lower storey only. `plandl check` works out the flight from the lower storey's height and the clear run along `UP`: risers of at most 200 mm, and the tread depth (going) that the run leaves for them.
+`UP` is the direction you walk up the first flight. Without `TURN`, the stair is one straight flight: the first line above has its foot at the east end and its head at the west end.
+
+`TURN=LEFT` or `TURN=RIGHT` makes a half-turn stair: two flights side by side, each half the stair's width, with a landing across the `UP` end as deep as a flight is wide. You climb the first flight toward `UP`, turn on the landing, and climb the second flight back, so the foot and the head are both at the end opposite `UP`, on different halves. In the second line above you start at the west end of the north half, climb east, turn right on the landing, and arrive at the west end of the south half. A half-turn stair needs about half the length of a straight one.
+
+The stair counts as circulation, and its floor area counts on the lower storey only. `plandl check` works out the steps from the lower storey's height and the length of the flights: risers of 150–200 mm, treads (goings) of at least 220 mm, and as many risers as bring twice the riser plus the going closest to a 630 mm stride.
 
 ### Overhangs, balconies, and double height
 
@@ -133,7 +138,7 @@ The facts are:
 | `GRID` | `OUTER_DIMENSIONS`, `OUTER_AREA`, `PERIMETER`, and with storeys `TOTAL_AREA` (all storeys) |
 | `STOREY` | `ELEVATION` (floor level above the first storey), `AREA` (net area of its rooms and stairs) |
 | `ROOM`, `TERRACE` | `INNER_DIMENSIONS`, `AREA`, `ACCESS` (the spaces its doors and openings lead to) |
-| `STAIR` | `INNER_DIMENSIONS`, `RISERS`, `RISER`, `GOING`, `ACCESS` (on both storeys) |
+| `STAIR` | `INNER_DIMENSIONS`, `RISERS`, `RISER` (riser height), `GOING` (tread depth), `ACCESS` (on both storeys) |
 | `VOID` | `INNER_DIMENSIONS`, `AREA` |
 | `DOOR`, `OPENING` | `CONNECTS`, `SWINGS_INTO`, and for `BETWEEN` also `WALL`, `OFFSET`, `HINGE`, `OPENING` |
 | furniture | `DEPTH`, when the standard depth is used |
