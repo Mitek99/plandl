@@ -16,7 +16,7 @@ title: PlanDL
 </div>
 <div class="pd-hero-plan">
 
-{{< plandl-view name="small-house" alt="A small furnished house with a bedroom, a shower room, a store, and a living room with kitchen, converted from a raster plan" >}}
+{{< plandl-view name="headline-house" alt="A furnished two-bedroom house with a bathroom, a utility room, a hall, and a living room with an open kitchen, converted from a raster plan" >}}
 
 </div>
 </section>
