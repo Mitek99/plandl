@@ -490,22 +490,28 @@ def _line_profiles(geo: Geometry):
             mid_face = -(geo.outer / 2 - geo.inner / 2) if i == 0 else (geo.outer / 2 - geo.inner / 2)
             xp = geo.x_px(x + mid_face)
             half = max(2, int(0.3 * geo.outer * geo.sx))
+            need = half
         else:
             half = max(2, int(round((geo.half("x", i) + 40) * geo.sx)))
+            need = 0.6 * 2 * geo.half("x", i) * geo.sx
         xi = int(round(xp))
         band = walls[:, max(0, xi - half) : min(W, xi + half + 1)]
-        prof_v.append(band.mean(axis=1) > 0.5)
+        # covered when the band holds most of a wall's thickness; the band itself is
+        # wider than the wall to absorb snapping, so its mean would undercount thin walls
+        prof_v.append(band.sum(axis=1) >= max(1.0, min(need, band.shape[1] * 0.5)))
     for j, y in enumerate(geo.gy):
         if j in (0, len(geo.gy) - 1):
             mid_face = -(geo.outer / 2 - geo.inner / 2) if j == 0 else (geo.outer / 2 - geo.inner / 2)
             yp = geo.y_px(y + mid_face)
             half = max(2, int(0.3 * geo.outer * geo.sy))
+            need = half
         else:
             yp = geo.y_px(y)
             half = max(2, int(round((geo.half("y", j) + 40) * geo.sy)))
+            need = 0.6 * 2 * geo.half("y", j) * geo.sy
         yi = int(round(yp))
         band = walls[max(0, yi - half) : min(H, yi + half + 1), :]
-        prof_h.append(band.mean(axis=0) > 0.5)
+        prof_h.append(band.sum(axis=0) >= max(1.0, min(need, band.shape[0] * 0.5)))
     return prof_v, prof_h
 
 
