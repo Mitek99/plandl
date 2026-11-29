@@ -38,7 +38,7 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 ## Converting plan images
 
-`tools/raster-to-plandl` converts a raster floor plan (PNG, JPEG or WebP) into a `.plandl` file and scores the result against the image. It needs Python, OpenCV and Tesseract. See [Raster to PlanDL](../../history/raster-to-plandl/) for how it works and how accurate it is.
+`tools/raster-to-plandl` converts a raster floor plan (PNG, JPEG or WebP) into a `.plandl` file and scores the result against the image. It needs Python, OpenCV and Tesseract. See [Raster to PlanDL](../../blog/raster-to-plandl/) for how it works and how accurate it is.
 
 ## Furniture symbols
 

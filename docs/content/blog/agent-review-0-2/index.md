@@ -5,6 +5,8 @@ linkTitle: Agent review of 0.2
 date: 2026-11-27
 sidebar:
   hide: true
+aliases:
+  - /history/agent-review-0-2/
 ---
 
 {{< review-style >}}

@@ -6,6 +6,8 @@ linkTitle: Raster to PlanDL
 date: 2026-11-29
 sidebar:
   hide: true
+aliases:
+  - /history/raster-to-plandl/
 ---
 
 {{< review-style >}}
