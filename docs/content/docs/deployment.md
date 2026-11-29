@@ -12,7 +12,7 @@ The production documentation is available at [https://plandl.org/](https://pland
 - CloudFront distribution `EKCEZ0KPAOBOP` with HTTPS redirect and a managed caching policy. It serves `plandl.org` and `www.plandl.org` with an ACM certificate from `us-east-1`; its default domain is `d3eb034fkslao0.cloudfront.net`.
 - DNS for `plandl.org` is hosted at Porkbun: an `ALIAS` record for the root domain and a `CNAME` for `www`, both pointing to the CloudFront domain, plus the ACM validation `CNAME` records.
 - Origin access control allows only this distribution to read the bucket.
-- CloudFront Function `plandl-directory-index` (viewer request) redirects `www.plandl.org` to `plandl.org` with a 301, keeping the path and query, and maps directory URLs to Hugo's `index.html` documents.
+- CloudFront Function `plandl-directory-index` (viewer request) redirects `www.plandl.org` to `plandl.org` with a 301, keeping the path and query; redirects page URLs without a trailing slash (`/history`) to the slash form (`/history/`) so relative links on the page resolve correctly; and maps directory URLs to Hugo's `index.html` documents. Its source is `infra/cloudfront/plandl-directory-index.js`; publish changes with `node scripts/publish-cloudfront-function.mjs`, which runs as `app-deployer`.
 - The managed `SecurityHeadersPolicy` response headers policy adds `Strict-Transport-Security` (one year), `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `X-XSS-Protection` to every response.
 
 S3 and CloudFront usage can incur AWS charges.
