@@ -1,0 +1,7 @@
+{{- /*
+  The URL of a file in static/ with a hash of its content, so browsers fetch a new copy as soon as it changes
+  instead of keeping a cached one for up to an hour. Usage: {{ partial "versioned-url.html" "viewer.js" }}
+*/ -}}
+{{- $content := readFile (printf "static/%s" .) -}}
+{{- if not $content }}{{ errorf "versioned-url: static/%s not found; run npm run site:generate" . }}{{ end -}}
+{{- return printf "%s?v=%s" (relURL .) (substr (md5 $content) 0 10) -}}

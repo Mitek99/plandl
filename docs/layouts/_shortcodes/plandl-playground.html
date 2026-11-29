@@ -1,5 +1,5 @@
-{{ $script := "playground.js" | relURL }}
-{{ $styles := "playground.css" | relURL }}
+{{ $script := partial "versioned-url.html" "playground.js" }}
+{{ $styles := partial "versioned-url.html" "playground.css" }}
 <link rel="stylesheet" href="{{ $styles }}">
 <div class="plandl-playground">
   <div class="plandl-editor">
