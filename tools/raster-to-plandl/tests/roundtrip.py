@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round-trip test that needs no third-party plans: render examples/reference-house.plandl
+"""Round-trip test that needs no third-party plans: render tests/fixtures/roundtrip-house.plandl
 to SVG with the PlanDL compiler, rasterise it with ImageMagick, convert the raster back
 and check the result against the source plan.
 
@@ -25,7 +25,9 @@ from r2p.verify import verify  # noqa: E402
 
 
 def main() -> int:
-    src_plan = os.path.join(REPO, "examples", "reference-house.plandl")
+    # A fixed hand-written ten-room house (the reference house before it was itself converted by this tool),
+    # so the test does not change when the docs examples do.
+    src_plan = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "roundtrip-house.plandl")
     cli = ["node", os.path.join(REPO, "modules", "cli", "dist", "cli.js")]
     with tempfile.TemporaryDirectory() as tmp:
         svg, png, out = (os.path.join(tmp, n) for n in ("ref.svg", "ref.png", "ref.plandl"))

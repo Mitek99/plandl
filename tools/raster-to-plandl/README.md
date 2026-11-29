@@ -59,7 +59,7 @@ To score any `.plandl` against an image, including one written by hand or by a m
 ```
 
 To run the round-trip test, which needs no third-party plans, run this. It renders
-`examples/reference-house.plandl`, rasterises it, converts it back and checks the result.
+`tests/fixtures/roundtrip-house.plandl` (a hand-written ten-room house), rasterises it, converts it back and checks the result.
 
 ```bash
 .venv/bin/python tests/roundtrip.py
@@ -125,4 +125,5 @@ area label ("5,2" as "9,2"), which can merge two rooms.
 - **Labels and scale.** Rooms rely on one area label each. An unlabelled room is still found if walls or doors enclose it. A missed label can merge two rooms that are joined by an opening. Scale needs an overall dimension label or `--width-mm`. Chained dimension strings are not read.
 - **Semantics.** Fixtures need the semantic step; the heuristic mode adds none, so typed rooms would warn about missing fixtures. That is why it leaves most rooms untyped.
 - **Porches and terraces** drawn outside the walls are ignored.
+- **Labels under symbols.** An area label drawn on top of furniture is often not read, and its room then merges with a neighbour. Rendering the current `examples/reference-house.plandl` and converting it back shows this: the walk-in wardrobe's label sits on its wardrobe symbol, so the wardrobe joins the entrance hall. The same round trip also misses that plan's outward-opening entrance door.
 - **Speed.** A run takes 15–35 s, mostly door-arc scoring and calls to the PlanDL CLI.
