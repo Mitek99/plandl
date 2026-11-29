@@ -41,7 +41,7 @@ The pipeline has eight steps. Each one is a deterministic pass over the image ex
 
 ## Round trip on the reference house
 
-The test plans are third-party drawings, so this page shows only their numbers. The drawings here come from the [reference house](../../examples/reference-house/). It was rendered with `plandl compile`, rasterised at 900 × 900 pixels, and converted back with no model and no labels except the outer size. Its drawing style is unlike the test plans: rendered window frames, room names instead of area figures, and no door arcs, because the rasteriser drops them.
+The first check uses a plan whose truth is known exactly: the [reference house](../../examples/reference-house/). It was rendered with `plandl compile`, rasterised at 900 × 900 pixels, and converted back with no model and no labels except the outer size. Its drawing style is unlike the test plans: rendered window frames, room names instead of area figures, and no door arcs, because the rasteriser drops them.
 
 {{< review-sheet src="reference.svg" alt="The reference house as rendered from its source" label="source plan" src2="roundtrip.svg" alt2="The reference house converted back from a raster image" label2="converted back from 900 × 900 px" caption="round trip · geometry only, no model" >}}
 - All 10 rooms come back. Their areas are within 0.7% of the source on average and within 1.8% at worst.
@@ -76,6 +76,43 @@ The semantic step ran as a separate model agent that saw only the numbered rooms
 | Room areas within 5% of the label | 18 / 20 | 18 / 20 | 18 / 20 |
 
 Wall IoU compares each plan's walls, with openings cut out, to the walls measured on the image, after aligning the two by their outer envelope only. Without a model the converter has the same geometry but no fixtures, so it leaves most rooms untyped rather than guess.
+
+<style>
+  .r2p-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 1.5rem 0; }
+  @media (max-width: 760px) { .r2p-plans { grid-template-columns: minmax(0, 1fr); } }
+  .r2p-plans figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .r2p-plans .r2p-sheet { background: #ffffff; border: 1px solid rgba(127, 127, 127, 0.3); border-radius: 6px; padding: 8px; }
+  .r2p-plans img { width: 100%; height: auto; margin: 0 !important; display: block; }
+  .r2p-plans figcaption { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.72rem; opacity: 0.75; }
+</style>
+
+The three plans as the converter wrote them, rendered by `plandl compile`. These are PlanDL drawings, not the source images: the rooms, doors, windows and fixtures are the converter's output.
+
+<div class="r2p-plans">
+  <figure><div class="r2p-sheet"><img src="plan-a.svg" alt="Plan A as converted: ten rooms around a central living room" loading="lazy"></div><figcaption>plan A · 10 rooms · 11 875 × 10 000 mm</figcaption></figure>
+  <figure><div class="r2p-sheet"><img src="plan-b.svg" alt="Plan B as converted: two bedrooms, an open kitchen-living room, bathroom, hall and utility room" loading="lazy"></div><figcaption>plan B · 6 rooms · 8 750 × 8 750 mm</figcaption></figure>
+  <figure><div class="r2p-sheet"><img src="plan-c.svg" alt="Plan C as converted: a bedroom, an open kitchen-living room, bathroom and store" loading="lazy"></div><figcaption>plan C · 4 rooms · 8 125 × 6 000 mm</figcaption></figure>
+</div>
+
+Each plan's walls are compared below with the walls measured on its source image, first the converter's and then the direct model's. Grey is wall in both, red is wall only in the image, and blue is wall only in the plan.
+
+{{< review-sheet src="plan-a-walls.png" alt="Plan A: measured walls against the converter's walls" label="converter · IoU 0.905" src2="plan-a-direct-walls.png" alt2="Plan A: measured walls against the direct model's walls" label2="direct model · IoU 0.786" caption="plan A · walls" >}}
+The converter's walls sit on the drawn ones almost everywhere. It found the two thick bearing walls either side of the living room and marked their grid lines `BEARING`.
+
+The direct model drew every inner wall at 100 mm, so the bearing walls show as red strips beside its thinner ones. A few walls are also shifted. Together they bring its wall recall down to 0.83.
+{{< /review-sheet >}}
+
+{{< review-sheet src="plan-b-walls.png" alt="Plan B: measured walls against the converter's walls" label="converter · IoU 0.893" src2="plan-b-direct-walls.png" alt2="Plan B: measured walls against the direct model's walls" label2="direct model · IoU 0.856" caption="plan B · walls" >}}
+The red block in the middle is a partial wall behind the kitchen counter, which stops inside the open kitchen-living room. PlanDL has walls only between rooms, so neither plan can draw it. The thin red line above it is a TV unit that the wall filter kept in the measured walls. It counts against both plans equally.
+
+The direct model also drew the thick wall between the bedrooms and the living room at 100 mm, which leaves a red edge along it.
+{{< /review-sheet >}}
+
+{{< review-sheet src="plan-c-walls.png" alt="Plan C: measured walls against the converter's walls" label="converter · IoU 0.948" src2="plan-c-direct-walls.png" alt2="Plan C: measured walls against the direct model's walls" label2="direct model · IoU 0.898" caption="plan C · walls" >}}
+The red bar along the bottom right is a TV cabinet drawn against the outer wall, measured as wall in both comparisons.
+
+The direct model drew the thick wall between the bedroom and the living room at inner-wall thickness and slightly off its line, which shows as a red and blue seam.
+{{< /review-sheet >}}
 
 **Area labels are a weak yardstick.** Both of the converter's misses were rooms whose drawn walls, measured by hand, enclose a different area from the label (8% less and 6% more). The converter reports what is drawn. The direct model hit some labels more closely by moving walls away from where they are drawn, which shows up in its lower wall recall.
 
