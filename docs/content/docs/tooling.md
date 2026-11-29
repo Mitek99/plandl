@@ -36,6 +36,10 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 `compile` writes SVG to standard output unless `--output` or `-o` is supplied. `--grid` also draws the grid lines with numbered markers, X along the top and Y down the left, matching the indexes rooms use. A plan with storeys is drawn storey by storey, side by side and lowest first, each titled with its name, height, and area, and each stair with its treads and an UP or DN arrow; `--storey Upper` draws one storey. The documentation renders plans in the browser with the same renderer, a Grid lines toggle, and a Storey menu for plans with storeys. `describe` writes the complete resolved model. `spec` prints the compact grammar and semantic rules; a generated copy is available at [spec.txt](../../spec.txt).
 
+## Converting plan images
+
+`tools/raster-to-plandl` converts a raster floor plan (PNG, JPEG or WebP) into a `.plandl` file and scores the result against the image. It needs Python, OpenCV and Tesseract. See [Raster to PlanDL](../../history/raster-to-plandl/) for how it works and how accurate it is.
+
 ## Furniture symbols
 
 The renderer includes pictograms for `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, and `DISHWASHER`. Symbols use the declared footprint and rotate to point into the room from the host wall. Doors are drawn with their leaf and the arc it sweeps.
