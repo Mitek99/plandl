@@ -27,6 +27,8 @@ This is a deliberately broken 13-line plan with a defect on almost every line. A
 
 Errors cover syntax, unknown names and walls, the grid (unresolvable or non-increasing lines), overlapping spaces, rooms with no interior once walls are applied, invalid merges, furniture and openings that do not fit their wall or room, and `BETWEEN` spaces that share no wall or too little of it. See [Geometry and validation](../geometry/#validation).
 
+Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a space, door, or furniture line before the first `STOREY`; `DEFAULT` or `BEARING` inside a storey; a name used on two storeys; a line that names a room on another storey (`WRONG_STOREY`, which says where to move it); a `STAIR` on the top storey, with nowhere to rise to; a `VOID` on the first storey; and a room on the storey above a stair that uses the stair's cells. `STAIR` and `VOID` in a plan without `STOREY` lines are rejected with `STOREY_REQUIRED`.
+
 ## Warnings
 
 | Code | Reported when |
@@ -41,16 +43,26 @@ Errors cover syntax, unknown names and walls, the grid (unresolvable or non-incr
 | `MISSING_FIXTURE` | A typed room lacks its fixtures (see below). |
 | `MISPLACED_FIXTURE` | A toilet, shower, or bathtub stands in a dry room, or a bed in a kitchen, bathroom, WC, or hall. |
 | `ROOM_TOO_SMALL` | A typed room is below its minimum area or width. |
-| `CIRCULATION_SHARE` | `CIRCULATION` rooms take more than 20% of the net area. Typical homes use 10–15%. |
+| `CIRCULATION_SHARE` | `CIRCULATION` rooms and stairs take more than 20% of the net area. Typical homes use 10–15%. |
 | `FURNITURE_OVERLAP` | Two pieces of furniture overlap, most often in a corner between perpendicular walls. |
 | `FURNITURE_IN_DOOR_SWING` | Furniture stands in the quarter circle a door leaf sweeps. |
 | `DOOR_SWINGS_COLLIDE` | Two door leaves sweep the same floor. |
 | `OPENINGS_OVERLAP` | Two openings overlap on the same wall. |
 | `OPENING_SPANS_ROOMS` | A door or opening spans the walls of two different rooms. |
 | `ENCLOSED_EMPTY_CELL` | A grid cell surrounded by rooms belongs to no room. |
+| `STOREY_NOT_REACHED` | No space on a storey can be reached from an entrance, because no connected stair arrives there. Reported once instead of a warning per room. |
+| `STAIR_NOT_CONNECTED` | A stair has no door or opening on one of the two storeys it joins. The message lists what it borders there. |
+| `STAIR_WRONG_END` | On the lower storey a stair is entered only near its head, or on the upper storey it is left only near its foot. |
+| `STAIR_TOO_STEEP` | With risers of at most 200 mm, the stair's run leaves treads shallower than 220 mm. The message gives the run needed. |
+| `STAIR_TOO_NARROW` | A stair is narrower than 800 mm between its walls. |
+| `UNSUPPORTED_ROOM` | A room on an upper storey stands, at least in part, over no room or stair of the storey below, and is not marked `OVERHANG=TRUE`. |
+| `VOID_NOT_OVER_ROOM` | A `VOID` does not open onto a room of the storey below. |
+| `BEARING_NOT_STACKED` | A wall on a `BEARING` line of an upper storey has no wall under it on the storey below. |
 | `INFER_MISMATCH` | A value written after `INFER` differs from the computed one. |
 
 Overlaps smaller than 0.01 m² are treated as touching and not reported.
+
+With storeys, reachability, the circulation share, and the room table cover the whole building: a stair joins the storeys it connects, so `check` follows it from the entrance to every room upstairs. A terrace on the first storey is outdoor ground; one on an upper storey is a balcony and does not count as an entrance. The room, window, fixture, size, and collision checks run on each storey on its own. The room table gains a `STOREY` column and the net area of each storey.
 
 ## Room type rules
 

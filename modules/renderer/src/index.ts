@@ -1,4 +1,4 @@
-import { wallPoints } from "@plandl/core";
+import { allSpaces, storeyPlan, wallPoints } from "@plandl/core";
 import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
 import type { Frame } from "./frame.js";
 import { renderFurniture } from "./furniture.js";
@@ -107,6 +107,58 @@ function doorLeaf(opening: ResolvedOpening): { hinge: Point; end: Point } {
 export interface RenderOptions {
   /** Draw the grid lines with their index markers (X along the top, Y down the left). Off by default. */
   grid?: boolean;
+  /** For a plan with storeys: draw only this storey. Without it every storey is drawn side by side, lowest first. */
+  storey?: string;
+}
+
+/** Tread lines, the walking line with its arrow, and UP or DN, for one part of a stair. */
+function stairSymbol(stair: ResolvedRoom, inset: number, frame: Frame, labelSize: number): string {
+  const flight = stair.stair!;
+  const minX = stair.bounds.minX + inset;
+  const maxX = stair.bounds.maxX - inset;
+  const minY = stair.bounds.minY + inset;
+  const maxY = stair.bounds.maxY - inset;
+  const alongX = flight.up === "EAST" || flight.up === "WEST";
+  const ascending = flight.up === "EAST" || flight.up === "NORTH";
+  const start = alongX ? (ascending ? minX : maxX) : (ascending ? minY : maxY);
+  const direction = ascending ? 1 : -1;
+  const run = alongX ? maxX - minX : maxY - minY;
+  const treads = Math.max(1, flight.risers - 1);
+  const going = run / treads;
+  const at = (along: number, across: number): Point => alongX ? { x: along, y: across } : { x: across, y: along };
+  const [low, high] = alongX ? [minY, maxY] : [minX, maxX];
+  const output = ['<g class="plandl-stair">'];
+  const style = 'stroke="#4a5568" stroke-width="14"';
+  for (let tread = 1; tread < treads; tread += 1) {
+    const along = start + direction * going * tread;
+    output.push(line(at(along, low), at(along, high), frame, style));
+  }
+  // The walking line runs up the middle; on the upper storey it points down the flight.
+  const middle = (low + high) / 2;
+  const bottom = start + direction * going * 0.5;
+  const top = start + direction * (run - going * 0.5);
+  const [from, to] = flight.part === "BOTTOM" ? [bottom, top] : [top, bottom];
+  const sign = flight.part === "BOTTOM" ? direction : -direction;
+  const head = Math.min(going * 0.9, (high - low) * 0.25);
+  const arrow = 'stroke="#2d3748" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  output.push(line(at(from, middle), at(to, middle), frame, arrow));
+  output.push(`<polyline points="${pointsAttribute([at(to - sign * head, middle - head * 0.6), at(to, middle), at(to - sign * head, middle + head * 0.6)], frame)}" ${arrow}/>`);
+  output.push(`<circle cx="${format(project(at(from, middle), frame).x)}" cy="${format(project(at(from, middle), frame).y)}" r="45" fill="#2d3748"/>`);
+  // UP or DN sits just past the start of the walking line, beside it.
+  const labelAt = at(from + sign * Math.max(going * 1.5, labelSize * 1.2), middle - (high - low) * 0.22);
+  output.push(text({ x: labelAt.x, y: labelAt.y - labelSize * 0.35 }, frame, flight.part === "BOTTOM" ? "UP" : "DN", labelSize, 600));
+  output.push("</g>");
+  return output.join("");
+}
+
+/** The two diagonals drawn across an opening in the floor. */
+function voidSymbol(space: ResolvedRoom, inset: number, frame: Frame): string {
+  const { minX, maxX, minY, maxY } = space.bounds;
+  const style = 'stroke="#718096" stroke-width="14" stroke-dasharray="80 50"';
+  return [
+    line({ x: minX + inset, y: minY + inset }, { x: maxX - inset, y: maxY - inset }, frame, style),
+    line({ x: minX + inset, y: maxY - inset }, { x: maxX - inset, y: minY + inset }, frame, style)
+  ].join("");
 }
 
 function gridOverlay(
@@ -146,16 +198,14 @@ function gridOverlay(
   return output.join("\n");
 }
 
-export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): string {
-  if (plan.diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
-    throw new Error("Cannot render a plan with validation errors.");
-  }
-  if (!plan.grid) throw new Error("Cannot render a plan without a grid.");
+function storeyLabel(plan: ResolvedPlan, name: string): string {
+  const storey = plan.storeys?.find((candidate) => candidate.name === name);
+  return storey ? `${storey.name} · ${format(storey.height / 1000)} m · ${format(storey.area / 1e6)} m²` : name;
+}
 
-  const joins = wallJoins(plan);
-  const spaces = [...plan.rooms, ...plan.terraces];
-  const allPoints = [
-    ...spaces.flatMap(roomRectangle),
+function planPoints(plan: ResolvedPlan, joins: Point[][]): Point[] {
+  return [
+    ...allSpaces(plan).flatMap(roomRectangle),
     ...plan.walls.flatMap(wallPoints),
     ...plan.walls.flatMap((wall) => [wall.start, wall.end]),
     ...joins.flat(),
@@ -166,13 +216,32 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
       return [leaf.hinge, leaf.end];
     })
   ];
+}
+
+interface Bounds { minX: number; maxX: number; minY: number; maxY: number }
+
+/**
+ * Renders a plan as SVG. A plan without storeys is one drawing. A plan with storeys is drawn storey by storey,
+ * side by side and lowest first, each labelled with its name, height and area; options.storey draws just one.
+ * All storeys share one frame, so the same grid line sits at the same place in every drawing.
+ */
+export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): string {
+  if (plan.diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
+    throw new Error("Cannot render a plan with validation errors.");
+  }
+  if (!plan.grid) throw new Error("Cannot render a plan without a grid.");
+
+  const storeys = plan.storeys ? (options.storey ? [options.storey] : plan.storeys.map((storey) => storey.name)) : [undefined];
+  const parts = storeys.map((name) => name === undefined ? plan : storeyPlan(plan, name));
+  const joins = parts.map(wallJoins);
+  const allPoints = parts.flatMap((part, index) => planPoints(part, joins[index]!));
   if (allPoints.length === 0) {
     allPoints.push(
       { x: 0, y: 0 },
       { x: plan.grid.x[plan.grid.x.length - 1]!, y: plan.grid.y[plan.grid.y.length - 1]! }
     );
   }
-  const planBounds = {
+  const planBounds: Bounds = {
     minX: Math.min(...allPoints.map((point) => point.x)),
     maxX: Math.max(...allPoints.map((point) => point.x)),
     minY: Math.min(...allPoints.map((point) => point.y)),
@@ -181,10 +250,19 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   // Grid markers sit outside the plan: X markers above it, Y markers to its left.
   const gridRadius = Math.max(140, (planBounds.maxX - planBounds.minX) / 70);
   const gridSpace = options.grid ? gridRadius * 3.4 : 0;
+  const panelWidth = planBounds.maxX - planBounds.minX + gridSpace;
+  const gap = parts.length > 1 ? Math.max(1200, panelWidth * 0.12) : 0;
+  // Label sizes follow the drawing width so labels stay readable once the SVG is scaled to fit a page:
+  // a name is 1/32 of the width (about 18px when the drawing is shown 580px wide), never below the old fixed sizes.
+  // Storeys drawn side by side keep the size of a single storey, so labels still fit their rooms.
+  const sheetWidth = panelWidth + 1000;
+  const nameSize = Math.max(180, sheetWidth / 32);
+  const areaSize = Math.max(140, sheetWidth / 40);
+  const titleSpace = plan.storeys ? nameSize * 2.2 : 0;
   const minX = planBounds.minX - gridSpace;
-  const maxX = planBounds.maxX;
+  const maxX = minX + panelWidth * parts.length + gap * (parts.length - 1);
   const minY = planBounds.minY;
-  const maxY = planBounds.maxY + gridSpace;
+  const maxY = planBounds.maxY + gridSpace + titleSpace;
   const margin = 500;
   const frame: Frame = { minX, maxY, margin };
   const width = Math.max(1, maxX - minX + margin * 2);
@@ -195,9 +273,41 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
     `<title id="title">PlanDL floor plan</title>`,
     `<rect width="100%" height="100%" fill="white"/>`
   ];
+  parts.forEach((part, index) => {
+    const offset = index * (panelWidth + gap);
+    const storey = storeys[index];
+    if (storey !== undefined) {
+      output.push(`<g class="plandl-storey" data-storey="${escapeXml(storey)}" transform="translate(${format(offset)} 0)">`);
+      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, frame, storeyLabel(plan, storey), nameSize * 1.1, 700);
+      output.push(label.replace('text-anchor="middle"', 'text-anchor="start"'));
+    }
+    output.push(drawPart(part, joins[index]!, frame, options, planBounds, gridRadius, nameSize, areaSize));
+    if (storey !== undefined) output.push("</g>");
+  });
+  output.push("</svg>");
+  return `${output.join("\n")}\n`;
+}
 
+function drawPart(
+  plan: ResolvedPlan,
+  joins: Point[][],
+  frame: Frame,
+  options: RenderOptions,
+  planBounds: Bounds,
+  gridRadius: number,
+  nameSize: number,
+  areaSize: number
+): string {
+  const output: string[] = [];
+  const spaces = allSpaces(plan);
+  const inset = plan.defaults.innerThickness / 2;
   for (const room of spaces) {
-    output.push(polygon(roomRectangle(room), frame, `fill="${room.type === "ROOM" ? "#f7fafc" : "#edf2f7"}" stroke="none"`));
+    const fill = room.type === "TERRACE" ? "#edf2f7" : room.type === "VOID" ? "white" : "#f7fafc";
+    output.push(polygon(roomRectangle(room), frame, `fill="${fill}" stroke="none"`));
+  }
+  for (const room of spaces) {
+    if (room.type === "VOID") output.push(voidSymbol(room, inset, frame));
+    if (room.stair) output.push(stairSymbol(room, inset, frame, areaSize));
   }
   for (const wall of plan.walls) {
     if (wall.type === "TERRACE") {
@@ -237,10 +347,6 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   }
   if (options.grid) output.push(gridOverlay(plan, frame, planBounds, gridRadius));
 
-  // Label sizes follow the drawing width so labels stay readable once the SVG is scaled to fit a page:
-  // a name is 1/32 of the width (about 18px when the drawing is shown 580px wide), never below the old fixed sizes.
-  const nameSize = Math.max(180, width / 32);
-  const areaSize = Math.max(140, width / 40);
   const mergedChildren = new Set(spaces.flatMap((room) => room.merge));
   for (const room of spaces) {
     if (mergedChildren.has(room.name)) continue;
@@ -258,8 +364,9 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
       center.y /= weight;
     }
     output.push(text(center, frame, room.name, nameSize, 600));
-    output.push(text({ x: center.x, y: center.y - nameSize * 1.25 }, frame, `${format(room.area / 1e6)} m²`, areaSize));
+    // A stairwell and a void are holes in this floor: they have no floor area of their own here.
+    const note = room.type === "VOID" ? "open below" : room.stair?.part === "TOP" ? undefined : `${format(room.area / 1e6)} m²`;
+    if (note) output.push(text({ x: center.x, y: center.y - nameSize * 1.25 }, frame, note, areaSize));
   }
-  output.push("</svg>");
-  return `${output.join("\n")}\n`;
+  return output.join("\n");
 }

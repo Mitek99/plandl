@@ -22,7 +22,7 @@ PlanDL provides deterministic output, normalized data, structured diagnostics, g
 ```text
 plandl check <file> [--json] [--strict] [--quiet]
 plandl infer <file> [--write | -o file]
-plandl compile <file> [--output file.svg] [--grid]
+plandl compile <file> [--output file.svg] [--grid] [--storey name]
 plandl describe <file>
 plandl defaults [--json]
 plandl spec
@@ -34,7 +34,7 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 `infer` rewrites the source with the facts the compiler computes, after `INFER` on each line: areas and access for rooms, the chosen wall and offset for `BETWEEN` doors, standard furniture depths. It prints to standard output, or updates the file with `--write`. The loop that works well for agents is edit, `check`, `infer`, read the annotated source, and edit again.
 
-`compile` writes SVG to standard output unless `--output` or `-o` is supplied. `--grid` also draws the grid lines with numbered markers, X along the top and Y down the left, matching the indexes rooms use. The documentation renders plans in the browser with the same renderer and a Grid lines toggle. `describe` writes the complete resolved model. `spec` prints the compact grammar and semantic rules; a generated copy is available at [spec.txt](../../spec.txt).
+`compile` writes SVG to standard output unless `--output` or `-o` is supplied. `--grid` also draws the grid lines with numbered markers, X along the top and Y down the left, matching the indexes rooms use. A plan with storeys is drawn storey by storey, side by side and lowest first, each titled with its name, height, and area, and each stair with its treads and an UP or DN arrow; `--storey Upper` draws one storey. The documentation renders plans in the browser with the same renderer, a Grid lines toggle, and a Storey menu for plans with storeys. `describe` writes the complete resolved model. `spec` prints the compact grammar and semantic rules; a generated copy is available at [spec.txt](../../spec.txt).
 
 ## Furniture symbols
 

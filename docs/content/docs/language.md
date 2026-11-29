@@ -1,7 +1,7 @@
 ---
 title: Language
 seoTitle: "Language reference: grid, rooms, doors, windows"
-description: "PlanDL language reference: lexical rules and the GRID, ROOM, TERRACE, MERGE, DOOR, OPENING, WINDOW, and furniture commands, with parameters and examples."
+description: "PlanDL language reference: lexical rules and the GRID, ROOM, TERRACE, MERGE, STOREY, STAIR, VOID, DOOR, OPENING, WINDOW, and furniture commands, with parameters and examples."
 weight: 3
 ---
 
@@ -62,6 +62,49 @@ ROOM NAME=Bedroom X=[0,2] Y=[0,1] MERGE=[Wardrobe]
 
 A compound room combines rectangles into a more complex space. Each member is its own non-overlapping rectangle, and the parent lists its members in `MERGE`; never draw the parent as a bounding box around them, which is `ROOM_OVERLAP`. Walls between members of the compound are omitted. A member keeps its own name for its walls and can have its own `TYPE`, such as an open kitchen merged into a living room. Rooms can merge only rooms, and terraces only terraces. A space cannot have more than one merge parent, and merge cycles are invalid.
 
+## Storeys, stairs, and voids
+
+A plan without `STOREY` lines is a single storey, exactly as above. A house with several floors starts each floor with a `STOREY` line, lowest first. Every space, door, opening, window, and furniture line after it belongs to that storey, up to the next `STOREY`:
+
+```text
+GRID LINES_X=[4m,+1.6m,9.3m] LINES_Y=[3.6m,+1.6m,9.3m]
+
+STOREY NAME=Ground HEIGHT=3.2m
+ROOM NAME=Living TYPE=LIVING X=[0,3] Y=[2,3]
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
+OPENING BETWEEN=[Living,Stair] WIDTH=1m AT=END
+
+STOREY NAME=Upper HEIGHT=2.8m
+ROOM NAME=Landing TYPE=CIRCULATION X=[1,2] Y=[1,2]
+OPENING BETWEEN=[Landing,Stair] WIDTH=1m
+```
+
+All storeys share the one `GRID`, so a wall upstairs always lies on a grid line downstairs, and `X` and `Y` mean the same place on every floor. `GRID`, `DEFAULT`, and `BEARING` apply to the whole building and come before the first `STOREY`. `HEIGHT` is the floor-to-floor height and defaults to 3 m. Names are unique across the whole building, so `Landing_NORTH` and `BETWEEN=[Landing,Stair]` never need a storey prefix; a line that names a room on another storey is an error that says which storey to move it to.
+
+### Stairs
+
+```text
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
+```
+
+A `STAIR` is written once, under the storey it starts from, and rises to the next storey. It takes the same grid cells on both storeys: on the lower one it is the flight, on the upper one the stairwell. Nothing else on either storey may use those cells. `UP` is the direction you walk going up, so the foot of this stair is its east end and its head is the west end. The stair keeps its name on both storeys: connect it with an `OPENING` (or `DOOR`) under each storey, near the foot on the lower one and near the head on the upper one.
+
+The stair counts as circulation, and its floor area counts on the lower storey only. `plandl check` works out the flight from the lower storey's height and the clear run along `UP`: risers of at most 200 mm, and the tread depth (going) that the run leaves for them.
+
+### Overhangs, balconies, and double height
+
+Every room on an upper storey should stand over a room or stair of the storey below. A room that is meant to project beyond the storey below is marked `OVERHANG=TRUE`:
+
+```text
+ROOM NAME=Studio TYPE=OFFICE X=[0,2] Y=[3,4] OVERHANG=TRUE
+```
+
+A `TERRACE` on an upper storey is a balcony or roof terrace: it needs nothing below it, and it is not an entrance. A `VOID` is an opening in a floor over a room of the storey below, such as the upper half of a double-height living room. It has no floor area, no doors, and is drawn crossed:
+
+```text
+VOID NAME=LivingVoid X=[0,1] Y=[2,3]
+```
+
 ## Wall defaults and bearing lines
 
 ```text
@@ -70,7 +113,7 @@ BEARING X=[2,4]
 BEARING Y=[1]
 ```
 
-`DEFAULT` can override any of the three thicknesses and may appear once. `BEARING` marks complete vertical or horizontal grid lines; every wall on a marked line uses bearing thickness where applicable.
+`DEFAULT` can override any of the three thicknesses and may appear once. `BEARING` marks complete vertical or horizontal grid lines; every wall on a marked line uses bearing thickness where applicable. With storeys, both apply to every storey, and `plandl check` warns when a bearing wall upstairs has no wall under it.
 
 ## Inference
 
@@ -87,8 +130,11 @@ The facts are:
 
 | Line | Facts after `INFER` |
 |---|---|
-| `GRID` | `OUTER_DIMENSIONS`, `OUTER_AREA`, `PERIMETER` |
+| `GRID` | `OUTER_DIMENSIONS`, `OUTER_AREA`, `PERIMETER`, and with storeys `TOTAL_AREA` (all storeys) |
+| `STOREY` | `ELEVATION` (floor level above the first storey), `AREA` (net area of its rooms and stairs) |
 | `ROOM`, `TERRACE` | `INNER_DIMENSIONS`, `AREA`, `ACCESS` (the spaces its doors and openings lead to) |
+| `STAIR` | `INNER_DIMENSIONS`, `RISERS`, `RISER`, `GOING`, `ACCESS` (on both storeys) |
+| `VOID` | `INNER_DIMENSIONS`, `AREA` |
 | `DOOR`, `OPENING` | `CONNECTS`, `SWINGS_INTO`, and for `BETWEEN` also `WALL`, `OFFSET`, `HINGE`, `OPENING` |
 | furniture | `DEPTH`, when the standard depth is used |
 

@@ -2,14 +2,18 @@ import { resolvePlan } from "@plandl/core";
 import { parsePlan } from "@plandl/parser";
 import { renderSvg } from "@plandl/renderer";
 import { gridPreference, setGridPreference } from "./grid-preference.js";
+import { syncStoreyPicker } from "./storey-picker.js";
 
 // Renders every <figure class="plandl-view" data-source="..."> on the page in the browser,
 // with a "Grid lines" checkbox. The checkboxes stay in sync and the choice is remembered.
+// A plan with storeys also gets a storey select, which applies to its own figure only.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];
 const toggles = views
   .map((view) => view.querySelector<HTMLInputElement>(".plandl-grid-toggle"))
   .filter((toggle): toggle is HTMLInputElement => toggle !== null);
+
+let showGrid = gridPreference();
 
 function render(view: HTMLElement, index: number, grid: boolean): void {
   const canvas = view.querySelector<HTMLElement>(".plandl-view-canvas");
@@ -26,7 +30,10 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
     canvas.replaceChildren(message);
     return;
   }
-  canvas.innerHTML = renderSvg(plan, { grid });
+  const select = view.querySelector<HTMLSelectElement>(".plandl-storey-select");
+  const control = select?.closest<HTMLElement>(".plandl-storey-label");
+  const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
+  canvas.innerHTML = renderSvg(plan, { grid, storey });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
@@ -38,6 +45,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
 }
 
 function renderAll(grid: boolean): void {
+  showGrid = grid;
   views.forEach((view, index) => render(view, index, grid));
   for (const toggle of toggles) toggle.checked = grid;
 }
@@ -50,4 +58,8 @@ for (const toggle of toggles) {
   });
 }
 
-renderAll(gridPreference());
+views.forEach((view, index) => {
+  view.querySelector<HTMLSelectElement>(".plandl-storey-select")?.addEventListener("change", () => render(view, index, showGrid));
+});
+
+renderAll(showGrid);

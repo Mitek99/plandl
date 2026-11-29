@@ -21,7 +21,7 @@ function checkReport(source) {
   return warnings.map((warning) => `line ${warning.location?.line ?? "-"}: ${warning.code} ${warning.message}`).join("\n") + "\n";
 }
 
-for (const example of ["open-plan", "terrace", "auto-extend", "reference-house"]) {
+for (const example of ["open-plan", "terrace", "auto-extend", "reference-house", "two-storey"]) {
   checkAndCompile(`examples/${example}.plandl`, `${outputDirectory}/${example}.svg`);
   // The source is embedded in the page and rendered in the browser; the SVG is the no-JavaScript fallback.
   copyFileSync(`examples/${example}.plandl`, `${outputDirectory}/${example}.plandl`);

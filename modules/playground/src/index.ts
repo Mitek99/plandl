@@ -2,12 +2,15 @@ import { resolvePlan } from "@plandl/core";
 import { parsePlan } from "@plandl/parser";
 import { renderSvg } from "@plandl/renderer";
 import { gridPreference, setGridPreference } from "./grid-preference.js";
+import { syncStoreyPicker } from "./storey-picker.js";
 
 const editor = document.querySelector<HTMLTextAreaElement>("#plandl-editor");
 const preview = document.querySelector<HTMLDivElement>("#plandl-preview");
 const status = document.querySelector<HTMLParagraphElement>("#plandl-status");
 const diagnostics = document.querySelector<HTMLUListElement>("#plandl-diagnostics");
 const gridToggle = document.querySelector<HTMLInputElement>("#plandl-grid");
+const storeySelect = document.querySelector<HTMLSelectElement>("#plandl-storey");
+const storeyControl = storeySelect?.closest<HTMLElement>(".plandl-storey-label");
 
 if (editor && preview && status && diagnostics) {
   let scheduled = false;
@@ -30,9 +33,11 @@ if (editor && preview && status && diagnostics) {
       return;
     }
 
-    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false });
+    const storey = storeySelect && storeyControl ? syncStoreyPicker(storeySelect, storeyControl, plan) : undefined;
+    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, storey });
     const warnings = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
-    status.textContent = `Valid · ${plan.rooms.length} rooms · ${warnings.length === 0 ? "no warnings" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`}`;
+    const storeys = plan.storeys && plan.storeys.length > 1 ? `${plan.storeys.length} storeys · ` : "";
+    status.textContent = `Valid · ${storeys}${plan.rooms.length} rooms · ${warnings.length === 0 ? "no warnings" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`}`;
     status.dataset.state = warnings.length === 0 ? "valid" : "warning";
     for (const diagnostic of warnings) {
       const item = document.createElement("li");
@@ -53,6 +58,7 @@ if (editor && preview && status && diagnostics) {
   };
 
   editor.addEventListener("input", schedule);
+  storeySelect?.addEventListener("change", update);
   if (gridToggle) {
     gridToggle.checked = gridPreference();
     gridToggle.addEventListener("change", () => {

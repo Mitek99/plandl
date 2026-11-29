@@ -53,7 +53,8 @@ Errors reject a plan. The resolver checks, among other rules:
 - Furniture extending beyond its selected wall segment or room.
 - Openings extending beyond their selected wall or an adjoining room.
 - `BETWEEN` spaces that are unknown, merged together, share no wall, or share too little wall for the width.
+- With storeys: lines outside a `STOREY` block, names reused across storeys, references to a room on another storey, stairs on the top storey, and rooms in the cells of a stair arriving from below.
 
 A plan that resolves is then checked for relational problems, such as rooms without access, furniture in door swings, or bedrooms without windows. These are warnings; see [Checks](../checks/).
 
-Normalized JSON includes resolved grid coordinates, room bounds and types, aggregate areas, wall geometry, furniture footprints, openings, the connections between spaces, and structured diagnostics.
+Normalized JSON includes resolved grid coordinates, room bounds and types, aggregate areas, wall geometry, furniture footprints, openings, the connections between spaces, and structured diagnostics. A plan with storeys also has a `storeys` list (name, height, elevation, area) and `totalArea`, every space, wall, opening, furniture item and connection carries its `storey`, and `stairs` lists each stair twice: its flight (`part: "BOTTOM"`) with risers, riser height and going, and its stairwell on the storey above (`part: "TOP"`). `voids` lists the voids.
