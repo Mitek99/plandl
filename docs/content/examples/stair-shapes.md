@@ -1,7 +1,7 @@
 ---
 title: Stair shapes
-seoTitle: "Stair shapes: L and U stairs with landings and winders"
-description: "PlanDL stairs that turn: an L stair with a corner landing, an L with winder steps, and a U stair with winders, each joining two storeys and passing plandl check --strict."
+seoTitle: "Stair shapes: L and U stairs, landings, winders"
+description: "PlanDL stairs that turn: an L stair with a corner landing, an L with winders, and a U stair with winders, each joining two storeys and passing check."
 ---
 
 {{< plandl-view name="stair-shapes" alt="PlanDL plan with three stairs side by side: an L with a landing, an L with winders, and a U with winders, on two storeys" >}}

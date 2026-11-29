@@ -1,7 +1,7 @@
 ---
 title: Reference house
 seoTitle: "Reference house: a single-storey floor plan"
-description: "A single-storey house converted from a raster floor plan to PlanDL with raster-to-plandl: three bedrooms, two bathrooms, utility rooms, and a living room with kitchen, passing plandl check --strict."
+description: "A single-storey PlanDL house converted from a raster floor plan: three bedrooms, two bathrooms, and a living room with kitchen, passing plandl check --strict."
 aliases:
   - /reference-house/
 ---

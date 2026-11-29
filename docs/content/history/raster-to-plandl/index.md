@@ -1,6 +1,7 @@
 ---
 title: Raster to PlanDL
-description: "Converting floor-plan images to PlanDL: computer vision measures the geometry, a model names rooms and fixtures. Results on three plans against a model transcribing directly."
+seoTitle: "Raster to PlanDL: converting floor-plan images"
+description: "Converting floor-plan images to PlanDL: computer vision measures the walls, a model names the rooms. Results on three plans against direct transcription."
 linkTitle: Raster to PlanDL
 date: 2026-11-29
 sidebar:

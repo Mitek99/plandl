@@ -1,6 +1,7 @@
 ---
 title: AWS deployment
-description: "How the PlanDL documentation site is built with Hugo and published to Amazon S3 behind CloudFront at plandl.org."
+seoTitle: "Deploying the docs to AWS S3 and CloudFront"
+description: "How the PlanDL documentation site is built with Hugo, published to Amazon S3 behind CloudFront at plandl.org, and redirected, cached, and secured."
 weight: 8
 ---
 
