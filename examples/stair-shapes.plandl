@@ -1,8 +1,15 @@
-# Three stair shapes side by side, each rising south from the living room to its own bedroom.
-GRID LINES_X=[3m,6m,9m] LINES_Y=[2.5m,9.5m]
+# Five stair shapes round one living room, each rising to its own bedroom: two Ls on the north side, two Cs and a U
+# on the south side.
+GRID LINES_X=[3m,6m,9m] LINES_Y=[2.5m,7.5m,12.5m,15m]
 
 STOREY NAME=Ground HEIGHT=2.8m
-ROOM NAME=Living TYPE=LIVING X=[0,3] Y=[1,2]
+# The living room reaches north into a bay between the two L stairs, so each L is entered at its foot.
+ROOM NAME=Bay X=[1,2] Y=[3,4]
+ROOM NAME=Living TYPE=LIVING X=[0,3] Y=[1,3] MERGE=[Bay]
+# An L: west along the north side, a landing in the north-west corner, then south down the west side.
+STAIR NAME=LLanding X=[0,1] Y=[3,4] UP=WEST SHAPE=L TURN=LEFT
+# Its mirror image, turning on three winders instead of a landing: east along the north side, then south.
+STAIR NAME=LWinders X=[2,3] Y=[3,4] UP=EAST SHAPE=L TURN=RIGHT WINDERS=TRUE
 # A C: down the west side, a landing in the south-west corner, east along the south end, a landing in the south-east
 # corner, then back north up the east side.
 STAIR NAME=CLanding X=[0,1] Y=[0,1] UP=SOUTH SHAPE=C TURN=LEFT
@@ -11,27 +18,38 @@ STAIR NAME=CWinders X=[1,2] Y=[0,1] UP=SOUTH SHAPE=C TURN=LEFT WINDERS=TRUE
 # A U: down the west half, six winders across the south end, then back north along the east half.
 STAIR NAME=UWinders X=[2,3] Y=[0,1] UP=SOUTH SHAPE=U TURN=LEFT WINDERS=TRUE
 DOOR BETWEEN=[OUTSIDE,Living] SIDE=WEST WIDTH=900mm AT=CENTER
-# Each stair is entered at its foot, the north end of its west side.
+# The Ls are entered from the bay at the north end of their sides; the Cs and the U at the west end of their north
+# sides.
+OPENING BETWEEN=[Bay,LLanding] WIDTH=800mm AT=END
+OPENING BETWEEN=[Bay,LWinders] WIDTH=800mm AT=END
 OPENING BETWEEN=[Living,CLanding] WIDTH=800mm
 OPENING BETWEEN=[Living,CWinders] WIDTH=800mm
 OPENING BETWEEN=[Living,UWinders] WIDTH=800mm
-WINDOW WALL=Living_NORTH OFFSET=1000mm WIDTH=1800mm
-WINDOW WALL=Living_NORTH OFFSET=5500mm WIDTH=1800mm
+WINDOW WALL=Living_WEST OFFSET=1000mm WIDTH=1500mm
+WINDOW WALL=Living_WEST OFFSET=7000mm WIDTH=1500mm
 WINDOW WALL=Living_EAST OFFSET=2500mm WIDTH=1500mm
-SOFA WALL=Living_NORTH OFFSET=3200mm PADDING=200mm WIDTH=2400mm
-TABLE WALL=Living_EAST OFFSET=4500mm PADDING=900mm WIDTH=1600mm DEPTH=900mm
+SOFA WALL=Living_EAST OFFSET=5500mm PADDING=200mm WIDTH=2400mm
+TABLE WALL=Bay_NORTH OFFSET=650mm PADDING=500mm WIDTH=1600mm DEPTH=900mm
 
 STOREY NAME=Upper HEIGHT=2.8m
-ROOM NAME=BedroomA TYPE=BEDROOM X=[0,1] Y=[1,2]
-ROOM NAME=BedroomB TYPE=BEDROOM X=[1,2] Y=[1,2]
-ROOM NAME=BedroomC TYPE=BEDROOM X=[2,3] Y=[1,2]
-# Each head is at the north-east, at the top of the last flight, facing the door.
-OPENING BETWEEN=[BedroomA,CLanding] WIDTH=800mm AT=END
-OPENING BETWEEN=[BedroomB,CWinders] WIDTH=800mm AT=END
-OPENING BETWEEN=[BedroomC,UWinders] WIDTH=800mm AT=END
-WINDOW WALL=BedroomA_NORTH OFFSET=700mm WIDTH=1500mm
-WINDOW WALL=BedroomB_NORTH OFFSET=700mm WIDTH=1500mm
-WINDOW WALL=BedroomC_NORTH OFFSET=700mm WIDTH=1500mm
-BED WALL=BedroomA_WEST OFFSET=3000mm PADDING=50mm WIDTH=1600mm
-BED WALL=BedroomB_WEST OFFSET=3000mm PADDING=50mm WIDTH=1600mm
-BED WALL=BedroomC_WEST OFFSET=3000mm PADDING=50mm WIDTH=1600mm
+ROOM NAME=BedroomA TYPE=BEDROOM X=[0,1] Y=[2,3]
+ROOM NAME=BedroomB TYPE=BEDROOM X=[2,3] Y=[2,3]
+ROOM NAME=BedroomC TYPE=BEDROOM X=[0,1] Y=[1,2]
+ROOM NAME=BedroomD TYPE=BEDROOM X=[1,2] Y=[1,3]
+ROOM NAME=BedroomE TYPE=BEDROOM X=[2,3] Y=[1,2]
+# Each head is at the top of the last flight, facing the door: south from an L, north from a C or the U.
+OPENING BETWEEN=[BedroomA,LLanding] WIDTH=800mm AT=START
+OPENING BETWEEN=[BedroomB,LWinders] WIDTH=800mm AT=END
+OPENING BETWEEN=[BedroomC,CLanding] WIDTH=800mm AT=END
+OPENING BETWEEN=[BedroomD,CWinders] WIDTH=800mm AT=END
+OPENING BETWEEN=[BedroomE,UWinders] WIDTH=800mm AT=END
+WINDOW WALL=BedroomA_WEST OFFSET=1000mm WIDTH=1500mm
+WINDOW WALL=BedroomB_EAST OFFSET=1000mm WIDTH=1500mm
+WINDOW WALL=BedroomC_WEST OFFSET=1000mm WIDTH=1500mm
+WINDOW WALL=BedroomD_NORTH OFFSET=700mm WIDTH=1500mm
+WINDOW WALL=BedroomE_EAST OFFSET=1000mm WIDTH=1500mm
+BED WALL=BedroomA_EAST OFFSET=900mm PADDING=50mm WIDTH=1600mm
+BED WALL=BedroomB_WEST OFFSET=900mm PADDING=50mm WIDTH=1600mm
+BED WALL=BedroomC_EAST OFFSET=900mm PADDING=50mm WIDTH=1600mm
+BED WALL=BedroomD_WEST OFFSET=3000mm PADDING=50mm WIDTH=1600mm
+BED WALL=BedroomE_WEST OFFSET=900mm PADDING=50mm WIDTH=1600mm
