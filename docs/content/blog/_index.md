@@ -8,6 +8,10 @@ aliases:
 
 How PlanDL got its shape: the versions, the reviews that tested them, and the decisions that followed. Newest first.
 
+## Notes
+
+- [Clearances](clearances/) (30 November 2026). Furniture needs free floor to be used: an aisle in front of a counter, room to pull out a chair, space round a bed. `check` now models that floor as clearances, keeps furniture and walls out of them, and lets them overlap. Every example plan failed the new check at first.
+
 ## Reviews
 
 - [Raster to PlanDL](raster-to-plandl/) (29 November 2026). A converter from floor-plan images to PlanDL, where computer vision measures the geometry and a model names rooms and fixtures. On three test plans it passed `check` with no warnings and got every room, door link and swing right. Its walls fit the drawings better than a model transcribing directly.
