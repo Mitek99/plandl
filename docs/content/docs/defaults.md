@@ -25,20 +25,22 @@ Each furniture command has a standard depth, used when `DEPTH` is omitted. `plan
 
 | Command | Standard depth | Typical width along the wall |
 |---|---:|---|
-| `BED` | 2000mm | 900mm single, 1400–1800mm double |
+| `BED` | 2000mm | 900mm single, 1400–1800mm double, plus 450mm for each nightstand (`NIGHTSTANDS=START`, `END` or `BOTH`; a nightstand is 400mm deep) |
 | `DESK` | 600mm | 1200–1600mm; `WIDTH` × `DEPTH` is the desktop, and a chair is drawn in front of it, so keep about 600mm clear there |
 | `CABINET` | 600mm | any; kitchen base units 600mm each |
 | `SINK` | 600mm | 600–1000mm |
 | `FRIDGE` | 700mm | 600–700mm |
 | `OVEN` | 600mm | 600mm |
-| `SOFA` | 900mm | 1800–2600mm |
+| `SOFA` | 900mm | 1800–2600mm; a `CORNER` or `CHAISE` sofa 2400–3000mm, its deeper end reaching `RETURN` from the wall (1700mm for a corner, 1600mm for a chaise) |
+| `ARMCHAIR` | 850mm | 800–950mm |
 | `TABLE` | 900mm | 1200–1800mm; `WIDTH` × `DEPTH` is the tabletop, and chairs are drawn around it, so keep about 600mm clear on each side |
 | `ISLAND` | 900mm | 1200–2000mm |
 | `TOILET` | 700mm | 400–600mm |
 | `SHOWER` | 900mm | 800–1000mm |
 | `BATHTUB` | 800mm | 1500–1800mm |
-| `WARDROBE` | 600mm | 1000–2400mm |
+| `WARDROBE` | 700mm | 1000–2400mm; never less than 600mm deep |
 | `WASHER` | 600mm | 600mm |
 | `DISHWASHER` | 600mm | 450–600mm |
+| `LOUNGER` | 1900mm | 650–750mm; a sun lounger for a terrace |
 
 Use `plandl defaults --json` for the machine-readable wall defaults. A generated copy is also available at [defaults.json](../../defaults.json).

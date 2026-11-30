@@ -59,8 +59,8 @@ Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING`
 
 ## 7. Bedroom furniture
 
-{{< plandl-step name="07-bedroom-furniture" alt="A bed against the internal wall and a wardrobe on the east wall" >}}
+{{< plandl-step name="07-bedroom-furniture" alt="A bed with two nightstands against the internal wall and a wardrobe on the east wall" >}}
 
-The bed's headboard sits on the padding line, so this bed stands against the internal wall, clear of the door at the other end of it. The `WARDROBE` stands on the east wall. `check` now reports no warnings: the house can be entered, every room can be reached, each has daylight, and nothing blocks a door.
+The bed's headboard sits on the padding line, so this bed stands against the internal wall, clear of the door at the other end of it. `NIGHTSTANDS=BOTH` puts a nightstand on each side of the headboard; they are part of the bed, so `check` counts them too. The `WARDROBE` stands on the east wall. `check` now reports no warnings: the house can be entered, every room can be reached, each has daylight, and nothing blocks a door.
 
 Run `plandl infer` on the last step to see the computed facts written into the source: each room's inner size, area, and the spaces it opens onto, and the wall and offset the compiler chose for each `BETWEEN` door.

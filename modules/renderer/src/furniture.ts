@@ -1,3 +1,4 @@
+import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH } from "@plandl/core";
 import type { ResolvedFurniture } from "@plandl/core";
 import type { Frame } from "./frame.js";
 
@@ -35,6 +36,73 @@ function bed(width: number, height: number): string {
     path(`M 0 ${format(height * 0.42)} L ${format(width * 0.48)} ${format(height * 0.7)} L ${format(width)} ${format(height * 0.42)}`),
     line(width * 0.48, height * 0.7, width * 0.48, height)
   ].join("");
+}
+
+/** A nightstand beside the headboard, with a lamp on it. (x, 0) is its corner against the wall. */
+function nightstand(x: number): string {
+  return [
+    rect(x, 0, NIGHTSTAND_WIDTH, NIGHTSTAND_DEPTH, OUTLINE, 30),
+    ellipse(x + NIGHTSTAND_WIDTH / 2, NIGHTSTAND_DEPTH / 2, 110, 110, FILLED_DETAIL)
+  ].join("");
+}
+
+/** Divides a seat running from `from` to `to` (along x or y) into cushions about 700mm long. */
+function cushionLines(from: number, to: number, line: (at: number) => string): string[] {
+  const count = Math.max(1, Math.round((to - from) / 700));
+  const lines: string[] = [];
+  for (let index = 1; index < count; index += 1) lines.push(line(from + (to - from) * index / count));
+  return lines;
+}
+
+/**
+ * A corner or chaise sofa drawn with its deeper end at x = width: WIDTH along the wall, DEPTH the seat,
+ * and that end reaching `reach` from the wall. A corner sofa has a backrest down the outside of its second
+ * side and an arm across its end; a chaise has a low arm along its outside and an open foot.
+ */
+function shapedSofa(width: number, depth: number, shape: "CORNER" | "CHAISE", reach: number): string {
+  const back = depth * 0.2;
+  const arm = depth * 0.2;
+  const inner = width - depth;
+  const shapes = [
+    path(`M 0 0 H ${format(width)} V ${format(reach)} H ${format(inner)} V ${format(depth)} H 0 Z`, OUTLINE),
+    rect(0, 0, width, back, FILLED_DETAIL, back * 0.25),
+    rect(0, depth * 0.15, arm, depth * 0.85, FILLED_DETAIL, arm * 0.2),
+    ...cushionLines(arm, inner, (x) => line(x, back, x, depth)),
+    line(inner, back, inner, depth)
+  ];
+  if (shape === "CORNER") {
+    shapes.push(rect(width - back, 0, back, reach, FILLED_DETAIL, back * 0.25));
+    shapes.push(rect(inner, reach - arm, depth, arm, FILLED_DETAIL, arm * 0.2));
+    shapes.push(line(inner, depth, width - back, depth));
+    shapes.push(...cushionLines(depth, reach - arm, (y) => line(inner, y, width - back, y)));
+  } else {
+    const low = arm * 0.6;
+    shapes.push(rect(width - low, depth * 0.15, low, reach - depth * 0.15, FILLED_DETAIL, low * 0.3));
+    shapes.push(line(inner + depth * 0.1, reach - depth * 0.12, width - low - depth * 0.1, reach - depth * 0.12));
+  }
+  return shapes.join("");
+}
+
+function armchair(width: number, depth: number): string {
+  return [
+    rect(0, 0, width, depth, OUTLINE, depth * 0.1),
+    rect(0, 0, width, depth * 0.25, FILLED_DETAIL, depth * 0.06),
+    rect(0, depth * 0.15, width * 0.18, depth * 0.85, FILLED_DETAIL, depth * 0.05),
+    rect(width * 0.82, depth * 0.15, width * 0.18, depth * 0.85, FILLED_DETAIL, depth * 0.05),
+    line(width * 0.18, depth * 0.85, width * 0.82, depth * 0.85)
+  ].join("");
+}
+
+/** A sun lounger, head against the wall: a raised backrest, then slats down to the foot. */
+function lounger(width: number, depth: number): string {
+  const shapes = [
+    rect(0, 0, width, depth, OUTLINE, width * 0.1),
+    rect(width * 0.08, depth * 0.03, width * 0.84, depth * 0.3, FILLED_DETAIL, width * 0.08)
+  ];
+  for (let y = depth * 0.42; y < depth * 0.96; y += depth * 0.08) {
+    shapes.push(line(width * 0.12, y, width * 0.88, y));
+  }
+  return shapes.join("");
 }
 
 function sofa(width: number, height: number): string {
@@ -188,11 +256,25 @@ function fridge(width: number, height: number): string {
   ].join("");
 }
 
+/** Draws a piece mirrored along its wall, so a part at its START is drawn like one at its END. */
+function mirrored(width: number, body: string): string {
+  return `<g transform="matrix(-1 0 0 1 ${format(width)} 0)">${body}</g>`;
+}
+
 function symbol(furniture: ResolvedFurniture): string {
-  const { width, depth } = furniture;
+  const { width, depth, wing } = furniture;
   switch (furniture.type) {
-    case "BED": return bed(width, depth);
-    case "SOFA": return sofa(width, depth);
+    case "BED": return [
+      ...(furniture.nightstands ?? []).map((end) => nightstand(end === "START" ? -NIGHTSTAND_WIDTH : width)),
+      bed(width, depth)
+    ].join("");
+    case "SOFA": {
+      if (!wing) return sofa(width, depth);
+      const body = shapedSofa(width, depth, wing.shape, wing.reach);
+      return wing.at === "END" ? body : mirrored(width, body);
+    }
+    case "ARMCHAIR": return armchair(width, depth);
+    case "LOUNGER": return lounger(width, depth);
     case "TABLE": return table(width, depth);
     case "SINK": return sink(width, depth);
     case "TOILET": return toilet(width, depth);
@@ -220,5 +302,6 @@ function transform(furniture: ResolvedFurniture, frame: Frame): string {
 }
 
 export function renderFurniture(furniture: ResolvedFurniture, frame: Frame): string {
-  return `<g data-furniture="${furniture.type}" transform="${transform(furniture, frame)}">${symbol(furniture)}</g>`;
+  const shape = furniture.wing ? ` data-shape="${furniture.wing.shape}"` : "";
+  return `<g data-furniture="${furniture.type}"${shape} transform="${transform(furniture, frame)}">${symbol(furniture)}</g>`;
 }

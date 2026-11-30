@@ -42,7 +42,7 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 ## Furniture symbols
 
-The renderer includes pictograms for `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, and `DISHWASHER`. Symbols use the declared footprint and rotate to point into the room from the host wall. Doors are drawn with their leaf and the arc it sweeps.
+The renderer includes pictograms for `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`. Symbols use the declared footprint and rotate to point into the room from the host wall. Doors are drawn with their leaf and the arc it sweeps.
 
 ## Deliberate non-goals
 

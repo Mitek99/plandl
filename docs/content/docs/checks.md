@@ -46,6 +46,7 @@ Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a sp
 | `CIRCULATION_SHARE` | `CIRCULATION` rooms and stairs take more than 20% of the net area. Typical homes use 10–15%. |
 | `FURNITURE_OVERLAP` | Two pieces of furniture overlap, most often in a corner between perpendicular walls. |
 | `FURNITURE_IN_DOOR_SWING` | Furniture stands in the quarter circle a door leaf sweeps. |
+| `WARDROBE_TOO_SHALLOW` | A `WARDROBE` is less than 600 mm deep, too shallow for coat hangers. 700 mm is usual. |
 | `DOOR_SWINGS_COLLIDE` | Two door leaves sweep the same floor. |
 | `OPENINGS_OVERLAP` | Two openings overlap on the same wall. |
 | `OPENING_SPANS_ROOMS` | A door or opening spans the walls of two different rooms. |
