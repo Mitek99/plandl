@@ -238,7 +238,11 @@ function storeyLabel(plan: ResolvedPlan, name: string): string {
 }
 
 function planPoints(plan: ResolvedPlan, joins: Point[][]): Point[] {
+  const grid = plan.grid!;
   return [
+    // The whole grid stays in view, even where the plan does not reach its outer lines.
+    { x: 0, y: 0 },
+    { x: grid.x[grid.x.length - 1]!, y: grid.y[grid.y.length - 1]! },
     ...allSpaces(plan).flatMap(roomRectangle),
     ...plan.walls.flatMap(wallPoints),
     ...plan.walls.flatMap((wall) => [wall.start, wall.end]),
@@ -269,12 +273,6 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   const parts = storeys.map((name) => name === undefined ? plan : storeyPlan(plan, name));
   const joins = parts.map(wallJoins);
   const allPoints = parts.flatMap((part, index) => planPoints(part, joins[index]!));
-  if (allPoints.length === 0) {
-    allPoints.push(
-      { x: 0, y: 0 },
-      { x: plan.grid.x[plan.grid.x.length - 1]!, y: plan.grid.y[plan.grid.y.length - 1]! }
-    );
-  }
   const planBounds: Bounds = {
     minX: Math.min(...allPoints.map((point) => point.x)),
     maxX: Math.max(...allPoints.map((point) => point.x)),
