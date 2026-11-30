@@ -9,6 +9,7 @@ const preview = document.querySelector<HTMLDivElement>("#plandl-preview");
 const status = document.querySelector<HTMLParagraphElement>("#plandl-status");
 const diagnostics = document.querySelector<HTMLUListElement>("#plandl-diagnostics");
 const gridToggle = document.querySelector<HTMLInputElement>("#plandl-grid");
+const clearanceToggle = document.querySelector<HTMLInputElement>("#plandl-clearances");
 const storeySelect = document.querySelector<HTMLSelectElement>("#plandl-storey");
 const storeyControl = storeySelect?.closest<HTMLElement>(".plandl-storey-label");
 
@@ -34,7 +35,7 @@ if (editor && preview && status && diagnostics) {
     }
 
     const storey = storeySelect && storeyControl ? syncStoreyPicker(storeySelect, storeyControl, plan) : undefined;
-    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, storey });
+    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, storey });
     const warnings = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
     const storeys = plan.storeys && plan.storeys.length > 1 ? `${plan.storeys.length} storeys · ` : "";
     status.textContent = `Valid · ${storeys}${plan.rooms.length} rooms · ${warnings.length === 0 ? "no warnings" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`}`;
@@ -59,6 +60,7 @@ if (editor && preview && status && diagnostics) {
 
   editor.addEventListener("input", schedule);
   storeySelect?.addEventListener("change", update);
+  clearanceToggle?.addEventListener("change", update);
   if (gridToggle) {
     gridToggle.checked = gridPreference();
     gridToggle.addEventListener("change", () => {

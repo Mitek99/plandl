@@ -61,6 +61,6 @@ Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING`
 
 {{< plandl-step name="07-bedroom-furniture" alt="A bed against the internal wall and a wardrobe on the east wall" >}}
 
-The bed's headboard sits on the padding line, so this bed stands against the internal wall, clear of the door at the other end of it. The `WARDROBE` stands on the east wall. `check` now reports no warnings: the house can be entered, every room can be reached, each has daylight, and nothing blocks a door.
+The bed's headboard sits on the padding line, so this bed stands against the internal wall, clear of the door at the other end of it. The `WARDROBE` stands on the east wall, and `CURTAINS=TRUE` hangs curtains at the east window, which take 150 mm of floor along the wall. `check` now reports no warnings: the house can be entered, every room can be reached, each has daylight, nothing blocks a door, and every piece of furniture keeps its [clearance](../../docs/language/#clearances): 600 mm round the double bed, 900 mm in front of the wardrobe. Turn on Clearances under the drawing to see them.
 
 Run `plandl infer` on the last step to see the computed facts written into the source: each room's inner size, area, and the spaces it opens onto, and the wall and offset the compiler chose for each `BETWEEN` door.

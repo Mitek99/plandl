@@ -41,4 +41,26 @@ Each furniture command has a standard depth, used when `DEPTH` is omitted. `plan
 | `WASHER` | 600mm | 600mm |
 | `DISHWASHER` | 600mm | 450–600mm |
 
+## Clearances
+
+Each command keeps a [clearance](../language/#clearances): floor no other furniture may take. `CLEARANCE` on the line overrides the depth. The values follow common ergonomic guidance (Neufert's *Architects' Data*, the NKBA kitchen and bath planning guidelines, and BS 6465 activity spaces), rounded to plan in.
+
+| Command | Clearance | Where |
+|---|---:|---|
+| `BED` | 600mm | at the foot, and on both sides of a double bed (`WIDTH` 1200mm or more) |
+| `DESK` | 900mm | in front, to pull out the chair |
+| `CABINET`, `OVEN`, `FRIDGE`, `DISHWASHER` | 1000mm | in front: the kitchen work aisle and open doors |
+| `SINK` | 1000mm | in front; 700mm for a basin in a `BATHROOM`, `WC`, or `UTILITY` room |
+| `SOFA` | 600mm | in front |
+| `TABLE` | 900mm | on every side of the top, to pull out the chairs and walk behind them |
+| `ISLAND` | 1000mm | on both long sides |
+| `TOILET` | 600mm | in front, at least 800mm wide and centred |
+| `SHOWER`, `BATHTUB` | 700mm | in front, to step out and dry off |
+| `WARDROBE` | 900mm | in front, for the open doors |
+| `WASHER` | 900mm | in front, to load it |
+| `DOOR`, `OPENING` | 800mm | on each side that has a space, as wide as the opening |
+| `WINDOW` | 600mm | in front, kept free of tall furniture (`WARDROBE`, `FRIDGE`) only |
+
+`WINDOW ... CURTAINS=TRUE` adds curtains 150mm deep that run 200mm past each side of the window.
+
 Use `plandl defaults --json` for the machine-readable wall defaults. A generated copy is also available at [defaults.json](../../defaults.json).

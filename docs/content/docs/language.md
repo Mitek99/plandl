@@ -173,7 +173,7 @@ When the spaces share more than one wall, which is always the case with `OUTSIDE
 ### On a named wall
 
 ```text
-WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=2m
+WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=2m CURTAINS=TRUE
 DOOR WALL=Bedroom_WEST OFFSET=3m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
 OPENING WALL=Living_WEST OFFSET=1m WIDTH=3m
 ```
@@ -191,6 +191,10 @@ Resolved JSON includes both definitions. The generated one has `inferred: true` 
 
 Windows belong in outer walls, the walls to the outside or to a terrace. Doors and openings are what connect rooms: every room needs one, and the plan needs a door to `OUTSIDE`.
 
+### Curtains
+
+`CURTAINS=TRUE` on a `WINDOW` hangs curtains in front of it. They take floor like furniture: 150 mm out from the inner wall face, and 200 mm past each side of the window so they can be drawn clear of the glass, as far as the wall goes. Furniture may not stand there (`CURTAINS_BLOCKED`), so a desk or a counter under a curtained window needs `PADDING=150mm` or more. Drawings show the curtains as a gathered line along the wall.
+
 ## Furniture
 
 The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, and `DISHWASHER`. Their standard depths and typical widths are listed in the [specification](../../spec.txt) and on the [Defaults](../defaults/) page.
@@ -202,3 +206,25 @@ BED WALL=Bedroom_SOUTH OFFSET=1m PADDING=50mm WIDTH=1.8m
 `WALL` combines a room name with `NORTH`, `SOUTH`, `EAST`, or `WEST`. `OFFSET` runs along the inner wall face from its lowest X or Y coordinate. `PADDING` is the gap from that face and defaults to zero. `WIDTH` runs along the wall; optional `DEPTH` extends into the room and otherwise uses the furniture type's standard depth.
 
 Furniture must fit on one wall segment and within the room perpendicular to the wall. `OFFSET` starts at the inside corner, not at the grid line: a room between grid lines X=0 and X=4m has inner faces at 50 mm and 3950 mm, so its north and south walls are 3.9 m long. Items on perpendicular walls meet in the corner, and a door of width W sweeps a quarter circle of radius W, so keep furniture clear of both; `plandl check` reports overlaps and furniture in door swings.
+
+## Clearances
+
+Furniture is only usable with free floor next to it: an aisle to work at a counter, room to pull out a chair, space to walk round a bed. PlanDL calls that floor a **clearance**. Every piece of furniture, door, opening, and window has one, and `plandl check` keeps it free:
+
+- No other furniture may stand in a clearance (`CLEARANCE_BLOCKED`).
+- A clearance may not run into a wall (`CLEARANCE_INTO_WALL`): a kitchen counter needs 1 m of floor in front of it, not a wall at 800 mm.
+- Clearances may overlap each other. One aisle serves the counters on both sides of a galley, and a bed's side and a wardrobe's front can share the same strip of floor.
+
+Each furniture type has a standard clearance, measured from its footprint (for `TABLE` and `DESK`, from the top, so the chairs stand in it). The values are listed on the [Defaults](../defaults/#clearances) page: 1 m in front of kitchen units, 900 mm in front of a desk or a wardrobe and all round a dining table, 600 mm at the foot of a bed and on both sides of a double bed, and an activity space 800 mm wide and 600 mm deep in front of a toilet. Kitchen units on perpendicular walls meet in the corner of an L and do not block each other; neither do two wardrobes.
+
+Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space; the leaf's swing is checked on its own. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, or a counter may stand under a window, a wardrobe may not.
+
+`CLEARANCE` overrides the standard depth on every side the item has one, and `CLEARANCE=0` turns it off. Use it for a deliberate exception, and say why in a comment:
+
+```text
+# A walk-in dressing room: 700mm in front of the rail is enough.
+WARDROBE WALL=Dressing_NORTH OFFSET=200mm WIDTH=2400mm CLEARANCE=700mm
+DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm CLEARANCE=1.2m
+```
+
+`plandl compile --clearances` shades every clearance (furniture amber, doors and openings green, windows blue), and the documentation viewers have a Clearances toggle. Resolved JSON lists each item's `clearance` as rectangles with the side they are on (`FRONT`, `BACK`, `START`, `END`) and their depth.

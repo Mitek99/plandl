@@ -5,7 +5,7 @@ import { gridPreference, setGridPreference } from "./grid-preference.js";
 import { syncStoreyPicker } from "./storey-picker.js";
 
 // Renders every <figure class="plandl-view" data-source="..."> on the page in the browser,
-// with a "Grid lines" checkbox. The checkboxes stay in sync and the choice is remembered.
+// with "Grid lines" and "Clearances" checkboxes. Each kind stays in sync across the page; the grid choice is remembered.
 // A plan with storeys also gets a storey select, which applies to its own figure only.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];
@@ -13,7 +13,12 @@ const toggles = views
   .map((view) => view.querySelector<HTMLInputElement>(".plandl-grid-toggle"))
   .filter((toggle): toggle is HTMLInputElement => toggle !== null);
 
+const clearanceToggles = views
+  .map((view) => view.querySelector<HTMLInputElement>(".plandl-clearance-toggle"))
+  .filter((toggle): toggle is HTMLInputElement => toggle !== null);
+
 let showGrid = gridPreference();
+let showClearances = false;
 
 function render(view: HTMLElement, index: number, grid: boolean): void {
   const canvas = view.querySelector<HTMLElement>(".plandl-view-canvas");
@@ -33,7 +38,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const select = view.querySelector<HTMLSelectElement>(".plandl-storey-select");
   const control = select?.closest<HTMLElement>(".plandl-storey-label");
   const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
-  canvas.innerHTML = renderSvg(plan, { grid, storey });
+  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
@@ -55,6 +60,14 @@ for (const toggle of toggles) {
   toggle.addEventListener("change", () => {
     setGridPreference(toggle.checked);
     renderAll(toggle.checked);
+  });
+}
+
+for (const toggle of clearanceToggles) {
+  toggle.addEventListener("change", () => {
+    showClearances = toggle.checked;
+    for (const other of clearanceToggles) other.checked = showClearances;
+    renderAll(showGrid);
   });
 }
 

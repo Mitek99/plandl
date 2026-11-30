@@ -47,6 +47,9 @@ Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a sp
 | `FURNITURE_OVERLAP` | Two pieces of furniture overlap, most often in a corner between perpendicular walls. |
 | `FURNITURE_IN_DOOR_SWING` | Furniture stands in the quarter circle a door leaf sweeps. |
 | `DOOR_SWINGS_COLLIDE` | Two door leaves sweep the same floor. |
+| `CLEARANCE_BLOCKED` | Furniture stands in another item's [clearance](../language/#clearances): the aisle in front of a counter, the space round a table or a bed, the landing at a door. For a window, only tall furniture (`WARDROBE`, `FRIDGE`) counts. |
+| `CLEARANCE_INTO_WALL` | A clearance runs into a wall. The message says how far away the wall is, or how much it cuts off the side. |
+| `CURTAINS_BLOCKED` | Furniture stands where a window's curtains hang. |
 | `OPENINGS_OVERLAP` | Two openings overlap on the same wall. |
 | `OPENING_SPANS_ROOMS` | A door or opening spans the walls of two different rooms. |
 | `ENCLOSED_EMPTY_CELL` | A grid cell surrounded by rooms belongs to no room. |

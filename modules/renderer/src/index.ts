@@ -1,4 +1,4 @@
-import { allSpaces, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
+import { allSpaces, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
 import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
 import type { Frame } from "./frame.js";
 import { renderFurniture } from "./furniture.js";
@@ -75,33 +75,68 @@ function wallJoins(plan: ResolvedPlan): Point[][] {
   return joins;
 }
 
+/** The cut an opening makes through its wall, from the outer face to the inner face. */
 function openingGap(opening: ResolvedOpening): Point[] {
-  const dx = opening.end.x - opening.start.x;
-  const dy = opening.end.y - opening.start.y;
-  const length = Math.hypot(dx, dy);
-  const left = { x: -dy / length, y: dx / length };
-  const depth = Math.max(10, opening.wallThickness + 2);
-  const shift = (point: Point, amount: number): Point => ({ x: point.x + left.x * amount, y: point.y + left.y * amount });
-  return [shift(opening.start, depth), shift(opening.end, depth), shift(opening.end, -depth), shift(opening.start, -depth)];
+  const inward = inwardOf(opening.side);
+  const inside = Math.max(5, opening.faces.inside + 1);
+  const outside = Math.max(5, opening.faces.outside + 1);
+  const shift = (point: Point, amount: number): Point => ({ x: point.x + inward.x * amount, y: point.y + inward.y * amount });
+  return [shift(opening.start, inside), shift(opening.end, inside), shift(opening.end, -outside), shift(opening.start, -outside)];
 }
 
-function inwardNormal(opening: ResolvedOpening): Point {
-  if (opening.side === "SOUTH") return { x: 0, y: 1 };
-  if (opening.side === "NORTH") return { x: 0, y: -1 };
-  if (opening.side === "WEST") return { x: 1, y: 0 };
-  return { x: -1, y: 0 };
-}
-
-function doorLeaf(opening: ResolvedOpening): { hinge: Point; end: Point } {
+/** The door leaf, open, hinged at the wall face on the side it swings to; and where its free end rests when closed. */
+function doorLeaf(opening: ResolvedOpening): { hinge: Point; end: Point; closed: Point } {
   const leftAtEnd = opening.side === "SOUTH" || opening.side === "EAST";
   const atEnd = opening.hinge === "LEFT" ? leftAtEnd : !leftAtEnd;
-  const hinge = atEnd ? opening.end : opening.start;
-  const inward = inwardNormal(opening);
+  const inward = inwardOf(opening.side);
   const direction = opening.swing === "INWARD" ? 1 : -1;
+  const face = opening.swing === "INWARD" ? opening.faces.inside : opening.faces.outside;
+  const atFace = (point: Point): Point => ({ x: point.x + inward.x * face * direction, y: point.y + inward.y * face * direction });
+  const hinge = atFace(atEnd ? opening.end : opening.start);
   return {
     hinge,
-    end: { x: hinge.x + inward.x * opening.width * direction, y: hinge.y + inward.y * opening.width * direction }
+    end: { x: hinge.x + inward.x * opening.width * direction, y: hinge.y + inward.y * opening.width * direction },
+    closed: atFace(atEnd ? opening.start : opening.end)
   };
+}
+
+/** Curtains: a gathered zigzag along the wall face, as far as they run past the window. */
+function curtainSymbol(area: Point[], frame: Frame): string {
+  const [a, b, , d] = area as [Point, Point, Point, Point];
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const depth = Math.hypot(d.x - a.x, d.y - a.y);
+  if (length <= 0 || depth <= 0) return "";
+  const along = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+  const out = { x: (d.x - a.x) / depth, y: (d.y - a.y) / depth };
+  const at = (s: number, t: number): Point => ({ x: a.x + along.x * s + out.x * t, y: a.y + along.y * s + out.y * t });
+  const folds = Math.max(2, Math.round(length / 90));
+  const points: Point[] = [];
+  for (let index = 0; index <= folds; index += 1) points.push(at(length * index / folds, index % 2 === 0 ? depth * 0.2 : depth * 0.85));
+  return [
+    '<g class="plandl-curtains">',
+    line(at(0, depth * 0.1), at(length, depth * 0.1), frame, 'stroke="#975a16" stroke-width="10"'),
+    `<polyline points="${pointsAttribute(points, frame)}" fill="none" stroke="#975a16" stroke-width="12" stroke-linejoin="round"/>`,
+    "</g>"
+  ].join("");
+}
+
+/**
+ * Every clearance, translucent so that where two overlap the floor shows darker, with a dashed edge:
+ * amber for furniture, green for the landings at doors and openings, blue in front of windows.
+ */
+function clearanceOverlay(plan: ResolvedPlan, frame: Frame): string {
+  const style = (fill: string, stroke: string): string => `fill="${fill}" fill-opacity="0.16" stroke="${stroke}" stroke-width="10" stroke-dasharray="50 35"`;
+  const output = ['<g class="plandl-clearances">'];
+  for (const item of plan.furniture) {
+    for (const clearance of item.clearance) output.push(polygon(clearance.area, frame, style("#d69e2e", "#b7791f")));
+  }
+  for (const opening of plan.openings) {
+    if (opening.inferred) continue;
+    const colours = opening.type === "WINDOW" ? style("#4299e1", "#3182ce") : style("#48bb78", "#2f855a");
+    for (const clearance of opening.clearance) output.push(polygon(clearance.area, frame, colours));
+  }
+  output.push("</g>");
+  return output.join("");
 }
 
 export interface RenderOptions {
@@ -109,6 +144,8 @@ export interface RenderOptions {
   grid?: boolean;
   /** For a plan with storeys: draw only this storey. Without it every storey is drawn side by side, lowest first. */
   storey?: string;
+  /** Shade the clear floor furniture, doors and windows need (their clearances). Off by default. */
+  clearances?: boolean;
 }
 
 /**
@@ -364,7 +401,7 @@ function drawPart(
     } else if (opening.type === "DOOR") {
       const leaf = doorLeaf(opening);
       // The quarter arc the leaf sweeps, from the open leaf back to the closed position.
-      const closed = leaf.hinge === opening.end ? opening.start : opening.end;
+      const closed = leaf.closed;
       const h = project(leaf.hinge, frame);
       const a = project(leaf.end, frame);
       const b = project(closed, frame);
@@ -377,6 +414,10 @@ function drawPart(
   for (const room of spaces) {
     if (room.stair) output.push(stairSymbol(plan, room, inset, frame, areaSize));
   }
+  for (const opening of plan.openings) {
+    if (opening.curtains) output.push(curtainSymbol(opening.curtains, frame));
+  }
+  if (options.clearances) output.push(clearanceOverlay(plan, frame));
   for (const furniture of plan.furniture) {
     output.push(renderFurniture(furniture, frame));
   }

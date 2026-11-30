@@ -20,6 +20,7 @@ node modules/cli/dist/cli.js check examples/open-plan.plandl
 node modules/cli/dist/cli.js infer examples/open-plan.plandl
 node modules/cli/dist/cli.js compile examples/open-plan.plandl -o open-plan.svg --grid
 node modules/cli/dist/cli.js compile examples/two-storey.plandl -o upper.svg --storey Upper
+node modules/cli/dist/cli.js compile examples/reference-house.plandl -o clearances.svg --clearances
 ```
 
 Other commands:
@@ -121,7 +122,7 @@ Inner and bearing walls are centered on grid lines. Outer walls put half the app
 
 ## Checks
 
-`plandl check` rejects plans with errors, and reports warnings on valid plans: rooms without access, rooms entered through a bathroom or kitchen, doors swinging into corridors or into each other, furniture overlapping or blocking a door swing, windows in inner walls or missing from habitable rooms, missing fixtures, undersized rooms, a high share of circulation, and `INFER` values that do not match. With storeys it follows stairs from the entrance to every storey, and reports stairs that are not connected on both storeys, entered at the wrong end, too steep or too narrow, upper rooms standing over nothing, and bearing walls with nothing under them. It then prints a room table with areas and access. `--strict` makes warnings fail the command.
+`plandl check` rejects plans with errors, and reports warnings on valid plans: rooms without access, rooms entered through a bathroom or kitchen, doors swinging into corridors or into each other, furniture overlapping, blocking a door swing, standing in another item's clearance or in front of curtains, windows in inner walls or missing from habitable rooms, missing fixtures, undersized rooms, a high share of circulation, and `INFER` values that do not match. With storeys it follows stairs from the entrance to every storey, and reports stairs that are not connected on both storeys, entered at the wrong end, too steep or too narrow, upper rooms standing over nothing, and bearing walls with nothing under them. It then prints a room table with areas and access. `--strict` makes warnings fail the command.
 
 ## Furniture
 
@@ -133,6 +134,8 @@ SOFA WALL=Living_NORTH OFFSET=500mm WIDTH=2.5m DEPTH=900mm
 ```
 
 `WALL` combines a room name with `NORTH`, `SOUTH`, `EAST`, or `WEST`. `OFFSET` and `WIDTH` run along the inner wall face from its lowest X or Y coordinate. `PADDING` defaults to zero. `DEPTH` extends into the room and uses the furniture type's standard depth when omitted.
+
+Furniture, doors, and windows keep a **clearance**: floor that must stay free for them to be used, such as the 1 m work aisle in front of a kitchen counter, 900 mm to pull out a desk chair, 600 mm around a double bed, or an 800 mm landing on each side of a door. No other furniture may stand in a clearance and a clearance may not run into a wall, but clearances may overlap each other. `CLEARANCE=length` overrides the standard depth, and `compile --clearances` shades them all.
 
 ## Windows, doors, and openings
 
@@ -147,12 +150,12 @@ OPENING BETWEEN=[Kitchen,Dining] WIDTH=1.2m AT=CENTER
 The door is placed near the start (default), centre, or end of the shared stretch, hinged on the corner side, and swings into the second space. `OUTSIDE` names the exterior, and `SIDE` picks a side of the second space when they share several walls. Doors and openings can also be placed on a named wall, which is the only form for windows:
 
 ```text
-WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=2m
+WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=2m CURTAINS=TRUE
 DOOR WALL=Bedroom_WEST OFFSET=1m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
 OPENING WALL=Living_WEST OFFSET=1m WIDTH=3m
 ```
 
-Openings use the same wall coordinates as furniture. `HINGE` is `LEFT` or `RIGHT` as seen from inside the named room and defaults to `LEFT`. `OPENING` is `INWARD` or `OUTWARD` relative to that room and defaults to `INWARD`.
+Openings use the same wall coordinates as furniture. `CURTAINS=TRUE` hangs curtains at a window: they take 150 mm from the wall and run 200 mm past each side, and furniture may not stand there. `HINGE` is `LEFT` or `RIGHT` as seen from inside the named room and defaults to `LEFT`. `OPENING` is `INWARD` or `OUTWARD` relative to that room and defaults to `INWARD`.
 
 A door on an inner wall generates a mirrored definition for the adjoining room. The compass side, hinge, and swing are reversed, and the offset is recomputed from the adjoining room's inner wall face. Resolved JSON includes explicit and inferred openings with an `inferred` flag. Leading `INFER DOOR`, `INFER WINDOW`, and `INFER OPENING` definitions are also accepted for generated source.
 
