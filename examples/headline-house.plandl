@@ -25,9 +25,9 @@ WINDOW WALL=Living_EAST OFFSET=2745mm WIDTH=2460mm
 WINDOW WALL=BedroomWest_NORTH OFFSET=1485mm WIDTH=1850mm
 WINDOW WALL=BedroomEast_NORTH OFFSET=865mm WIDTH=1850mm
 BED WALL=BedroomWest_WEST OFFSET=600mm WIDTH=1600mm DEPTH=2040mm
-WARDROBE WALL=BedroomWest_EAST OFFSET=160mm WIDTH=2520mm DEPTH=540mm
+WARDROBE WALL=BedroomWest_EAST OFFSET=160mm WIDTH=2520mm DEPTH=600mm
 BED WALL=BedroomEast_WEST OFFSET=600mm WIDTH=1600mm DEPTH=2040mm
-WARDROBE WALL=BedroomEast_EAST OFFSET=160mm WIDTH=2520mm DEPTH=550mm
+WARDROBE WALL=BedroomEast_EAST OFFSET=160mm WIDTH=2520mm DEPTH=600mm
 # The measured bathroom fits four fixtures into 5.9 m²: the basin stands where you would step out of the bath,
 # so the bath keeps only the 200mm the basin leaves instead of the standard 700mm.
 BATHTUB WALL=Bathroom_NORTH OFFSET=0mm WIDTH=1790mm DEPTH=710mm CLEARANCE=200mm

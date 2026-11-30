@@ -25,8 +25,8 @@ TYPE_NAMES = {
 }
 FURNITURE_DEPTH = {
     "BED": 2000, "DESK": 600, "CABINET": 600, "SINK": 600, "FRIDGE": 700, "OVEN": 600, "SOFA": 900,
-    "TABLE": 900, "ISLAND": 900, "TOILET": 700, "SHOWER": 900, "BATHTUB": 800, "WARDROBE": 600,
-    "WASHER": 600, "DISHWASHER": 600,
+    "TABLE": 900, "ISLAND": 900, "TOILET": 700, "SHOWER": 900, "BATHTUB": 800, "WARDROBE": 700,
+    "WASHER": 600, "DISHWASHER": 600, "ARMCHAIR": 850, "LOUNGER": 1900,
 }
 
 
@@ -263,7 +263,8 @@ def furniture_items(geo: Geometry, rooms: list[RoomOut], fixtures: list[dict]) -
         if pad < 120:
             pad = 0.0
         width = max(300.0, along_hi - along_lo)
-        depth = max(250.0, across) if t not in ("TABLE",) else max(600.0, across)
+        # a wardrobe is never shallower than 600mm, however thin the drawing makes it
+        depth = max(600.0, across) if t in ("TABLE", "WARDROBE") else max(250.0, across)
         params = {"DEPTH": round(depth / 10) * 10}
         if pad:
             params["PADDING"] = round(pad / 10) * 10

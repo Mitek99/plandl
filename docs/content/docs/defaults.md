@@ -25,21 +25,23 @@ Each furniture command has a standard depth, used when `DEPTH` is omitted. `plan
 
 | Command | Standard depth | Typical width along the wall |
 |---|---:|---|
-| `BED` | 2000mm | 900mm single, 1400–1800mm double |
+| `BED` | 2000mm | 900mm single, 1400–1800mm double, plus 450mm for each nightstand (`NIGHTSTANDS=START`, `END` or `BOTH`; a nightstand is 400mm deep) |
 | `DESK` | 600mm | 1200–1600mm; `WIDTH` × `DEPTH` is the desktop, and a chair is drawn in front of it, so keep about 600mm clear there |
 | `CABINET` | 600mm | any; kitchen base units 600mm each |
 | `SINK` | 600mm | 600–1000mm |
 | `FRIDGE` | 700mm | 600–700mm |
 | `OVEN` | 600mm | 600mm |
-| `SOFA` | 900mm | 1800–2600mm |
+| `SOFA` | 900mm | 1800–2600mm; a `CORNER` or `CHAISE` sofa 2400–3000mm, its deeper end reaching `RETURN` from the wall (1700mm for a corner, 1600mm for a chaise) |
+| `ARMCHAIR` | 850mm | 800–950mm |
 | `TABLE` | 900mm | 1200–1800mm; `WIDTH` × `DEPTH` is the tabletop, and chairs are drawn around it, so keep about 600mm clear on each side |
 | `ISLAND` | 900mm | 1200–2000mm |
 | `TOILET` | 700mm | 400–600mm |
 | `SHOWER` | 900mm | 800–1000mm |
 | `BATHTUB` | 800mm | 1500–1800mm |
-| `WARDROBE` | 600mm | 1000–2400mm |
+| `WARDROBE` | 700mm | 1000–2400mm; never less than 600mm deep |
 | `WASHER` | 600mm | 600mm |
 | `DISHWASHER` | 600mm | 450–600mm |
+| `LOUNGER` | 1900mm | 650–750mm; a sun lounger for a terrace |
 
 ## Clearances
 
@@ -51,13 +53,14 @@ Each command keeps a [clearance](../language/#clearances): floor no other furnit
 | `DESK` | 900mm | in front, to pull out the chair |
 | `CABINET`, `OVEN`, `FRIDGE`, `DISHWASHER` | 1000mm | in front: the kitchen work aisle and open doors |
 | `SINK` | 1000mm | in front; 700mm for a basin in a `BATHROOM`, `WC`, or `UTILITY` room |
-| `SOFA` | 600mm | in front |
+| `SOFA`, `ARMCHAIR` | 600mm | in front |
 | `TABLE` | 900mm | on every side of the top, to pull out the chairs and walk behind them |
 | `ISLAND` | 1000mm | on both long sides |
 | `TOILET` | 600mm | in front, at least 800mm wide and centred |
 | `SHOWER`, `BATHTUB` | 700mm | in front, to step out and dry off |
 | `WARDROBE` | 900mm | in front, for the open doors |
 | `WASHER` | 900mm | in front, to load it |
+| `LOUNGER` | 600mm | beside it on both sides, to get on and off |
 | `DOOR`, `OPENING` | 800mm | on each side that has a space, as wide as the opening |
 | `WINDOW` | 600mm | in front, kept free of tall furniture (`WARDROBE`, `FRIDGE`) only |
 

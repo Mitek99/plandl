@@ -197,7 +197,7 @@ Windows belong in outer walls, the walls to the outside or to a terrace. Doors a
 
 ## Furniture
 
-The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, and `DISHWASHER`. Their standard depths and typical widths are listed in the [specification](../../spec.txt) and on the [Defaults](../defaults/) page.
+The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`. Their standard depths and typical widths are listed in the [specification](../../spec.txt) and on the [Defaults](../defaults/) page.
 
 ```text
 BED WALL=Bedroom_SOUTH OFFSET=1m PADDING=50mm WIDTH=1.8m
@@ -206,6 +206,20 @@ BED WALL=Bedroom_SOUTH OFFSET=1m PADDING=50mm WIDTH=1.8m
 `WALL` combines a room name with `NORTH`, `SOUTH`, `EAST`, or `WEST`. `OFFSET` runs along the inner wall face from its lowest X or Y coordinate. `PADDING` is the gap from that face and defaults to zero. `WIDTH` runs along the wall; optional `DEPTH` extends into the room and otherwise uses the furniture type's standard depth.
 
 Furniture must fit on one wall segment and within the room perpendicular to the wall. `OFFSET` starts at the inside corner, not at the grid line: a room between grid lines X=0 and X=4m has inner faces at 50 mm and 3950 mm, so its north and south walls are 3.9 m long. Items on perpendicular walls meet in the corner, and a door of width W sweeps a quarter circle of radius W, so keep furniture clear of both; `plandl check` reports overlaps and furniture in door swings.
+
+A bed's nightstands are part of the bed. `NIGHTSTANDS=START`, `END`, or `BOTH` puts a 450 mm wide, 400 mm deep nightstand against the wall beside the headboard. `START` is the end at the lowest X or Y coordinate. `OFFSET` and `WIDTH` stay the bed's own, so the nightstands stand on the wall beyond them. They must fit on that wall, and `plandl check` counts them for overlaps and door swings.
+
+```text
+BED WALL=Bedroom_NORTH OFFSET=1m WIDTH=1.6m NIGHTSTANDS=BOTH
+SOFA WALL=Living_NORTH OFFSET=0 WIDTH=2.8m CORNER=START
+SOFA WALL=Living_SOUTH OFFSET=0 WIDTH=2.6m CHAISE=END RETURN=1.7m
+ARMCHAIR WALL=Living_EAST OFFSET=1m WIDTH=850mm
+LOUNGER WALL=Patio_NORTH OFFSET=500mm WIDTH=700mm
+```
+
+`CORNER=START` or `CORNER=END` makes a sofa L-shaped. `WIDTH` is its whole length on the wall, `DEPTH` is the seat, and at that end a second seated side reaches `RETURN` from the wall (1700 mm by default). Put that end in the room's corner and the sofa uses both walls. `CHAISE=START` or `CHAISE=END` adds a chaise longue at that end instead, with `RETURN` 1600 mm by default. `ARMCHAIR` is a single seat. `LOUNGER` is a sun lounger for a terrace, drawn with its backrest against the wall.
+
+A `WARDROBE` is 700 mm deep unless `DEPTH` says otherwise, and never less than 600 mm: `plandl check` warns `WARDROBE_TOO_SHALLOW` below that.
 
 ## Clearances
 
