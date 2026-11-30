@@ -87,6 +87,7 @@ All storeys share the one `GRID`, so a wall upstairs always lies on a grid line 
 STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
 STAIR NAME=Stair X=[2,3] Y=[1,2] UP=EAST SHAPE=U TURN=RIGHT
 STAIR NAME=Stair X=[2,3] Y=[1,2] UP=SOUTH SHAPE=L TURN=LEFT WIDTH=900mm WINDERS=TRUE
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=SOUTH SHAPE=C TURN=LEFT
 ```
 
 A `STAIR` is written once, under the storey it starts from, and rises to the next storey. It takes the same grid cells on both storeys: on the lower one it is the flight, on the upper one the stairwell. Nothing else on either storey may use those cells. The stair keeps its name on both storeys: connect it with an `OPENING` (or `DOOR`) under each storey, near its foot on the lower one and near its head on the upper one.
@@ -96,8 +97,9 @@ A `STAIR` is written once, under the storey it starts from, and rises to the nex
 - `SHAPE=STRAIGHT`, the default, is one flight filling the rectangle. The first line above has its foot at the east end and its head at the west end.
 - `SHAPE=U` is a half-turn stair: two flights side by side, each half the stair's width, with the turn across the `UP` end, as deep as a flight is wide. You climb the first flight toward `UP`, turn, and climb the second flight back, so the foot and the head are both at the end opposite `UP`, on different halves. In the second line above you start at the west end of the north half, climb east, turn right, and arrive at the west end of the south half. `TURN` without `SHAPE` means `SHAPE=U`.
 - `SHAPE=L` is a quarter-turn stair. The first flight runs toward `UP` along one side, turns in the far corner, and the second flight runs along the `UP` end to the other corner, where the head is. Each flight is `WIDTH` wide (900 mm by default). The rest of the rectangle, inside the L, is floor on both storeys, so an opening onto it reaches the foot from below and the head from above. In the third line you start at the north end of the west side, climb south, turn left in the south-west corner, and arrive at the east end of the south side.
+- `SHAPE=C` is an L that turns once more. The first flight runs toward `UP` along one side, the second along the `UP` end, and the third comes back along the other side, so the head is at the end opposite `UP` and you step off facing that way. Each flight is `WIDTH` wide (900 mm by default), and the rest of the rectangle, inside the C, is floor on both storeys. In the fourth line you start at the north end of the west side, climb south, turn left in the south-west corner, climb east, turn left in the south-east corner, and arrive at the north end of the east side.
 
-`TURN` is the way you turn between the flights, so the second flight lies on that side of the first. The turn of an L or U is a flat landing, or with `WINDERS=TRUE` a fan of winder steps, three for each quarter turn. The [stair shapes example](../../examples/stair-shapes/) shows an L with a landing, an L with winders, and a U with winders.
+`TURN` is the way you turn between the flights, so each flight lies on that side of the one before. Each turn of an L, U, or C is a flat landing, or with `WINDERS=TRUE` a fan of winder steps, three for each quarter turn. The [stair shapes example](../../examples/stair-shapes/) shows a C with landings, a C with winders, and a U with winders.
 
 The stair counts as circulation, and its floor area counts on the lower storey only. `plandl check` works out the steps from the lower storey's height and the length of the straight flights: risers of 150–200 mm, treads (goings) of at least 220 mm, and as many risers as bring twice the riser plus the going closest to a 630 mm stride. Winders take three of the risers at each quarter turn.
 
