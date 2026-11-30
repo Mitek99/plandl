@@ -1,5 +1,7 @@
 # PlanDL
 
+**Documentation, examples and a live playground: [plandl.org](https://plandl.org/).** The whole language for an agent's prompt: [plandl.org/spec.txt](https://plandl.org/spec.txt).
+
 PlanDL is a small, strict, LLM-friendly language for grid-based floor plans. Plans define a rectangular grid, typed rooms and terraces by grid-index ranges, doors that connect named rooms, wall-attached furniture and windows, and wall thicknesses. The compiler validates the geometry, then checks the plan as a home: every room reachable, nothing in the way of a door, windows and fixtures where the room type needs them. Every warning carries the numbers needed to fix it. It infers dimensions, areas, and access, can write those facts back into the source, emits normalized JSON, and renders deterministic SVG.
 
 The language exists so that AI agents can produce coherent floor plans. The grid and wall-relative placement remove most geometric errors; the checker reports the relational ones a model cannot see.
