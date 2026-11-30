@@ -54,6 +54,6 @@ The inline policy `PlanDLDeployment` on `app-deployer` grants them, and also let
 | CloudFront | `cloudfront:GetResponseHeadersPolicy`, `cloudfront:GetCachePolicy` | response headers and cache policies |
 | CloudFront | `cloudfront:ListFunctions`, `cloudfront:ListDistributions`, `cloudfront:ListResponseHeadersPolicies`, `cloudfront:ListCachePolicies` | `*` (list actions take no resource) |
 
-One-time changes, such as adding a domain to CloudFront, attaching a policy to the distribution, or requesting a certificate, need an administrator sign-in instead.
+`app-deployer` can also set up new sites whose buckets are named `plandl-*`. The managed policy `PlanDLHosting` grants every S3 action on those buckets and requesting and deleting ACM certificates. An account-wide deploy policy lets it create and change CloudFront distributions, functions, and origin access controls. Changes to IAM itself, such as widening these policies, need an administrator sign-in.
 
 The other defaults can be overridden with `PLANDL_AWS_BUCKET`, `PLANDL_AWS_DISTRIBUTION`, `PLANDL_AWS_DOMAIN`, and `PLANDL_AWS_REGION`.
