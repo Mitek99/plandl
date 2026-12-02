@@ -63,15 +63,18 @@ WARDROBE WALL=MainBedroom_BOTTOM OFFSET=975mm WIDTH=2.2m DEPTH=600mm
 # The study: a sofa in the bottom left corner, a desk in the top left corner under the window.
 SOFA WALL=Study_BOTTOM OFFSET=0mm WIDTH=2m
 DESK WALL=Study_TOP OFFSET=0mm WIDTH=1.4m DEPTH=700mm
-TOILET WALL=Bathroom_TOP OFFSET=130mm PADDING=180mm WIDTH=520mm DEPTH=600mm
-SHOWER WALL=Bathroom_TOP OFFSET=655mm WIDTH=800mm DEPTH=830mm
-SINK WALL=Bathroom_RIGHT OFFSET=970mm WIDTH=600mm DEPTH=370mm
-# The bathroom fits a bath, a shower, a toilet and a basin into 4.9 m²: the basin stands where you would step out of
-# the bath, so the bath's clearance is turned off rather than the basin moved into another fixture's way.
-BATHTUB WALL=Bathroom_BOTTOM OFFSET=35mm WIDTH=1.78m DEPTH=930mm CLEARANCE=0
-SINK WALL=ShowerRoom_TOP OFFSET=50mm WIDTH=310mm DEPTH=560mm
-SHOWER WALL=ShowerRoom_TOP OFFSET=775mm WIDTH=850mm DEPTH=910mm
-TOILET WALL=ShowerRoom_RIGHT OFFSET=275mm PADDING=270mm WIDTH=540mm DEPTH=560mm
+# The bathroom fits a bath, a shower, a toilet and a basin into 4.9 m² with every clearance kept: a quadrant shower
+# in the top left corner, entered across it, needs floor only in front of its curved door, so the toilet fits in the
+# top right corner, a compact 1.5m bath runs under the window and the basin stands beside the door.
+SHOWER WALL=Bathroom_TOP OFFSET=0mm WIDTH=800mm DEPTH=800mm QUADRANT=START
+TOILET WALL=Bathroom_TOP OFFSET=1165mm WIDTH=520mm DEPTH=560mm
+BATHTUB WALL=Bathroom_RIGHT OFFSET=0mm WIDTH=1.5m DEPTH=700mm
+SINK WALL=Bathroom_LEFT OFFSET=200mm WIDTH=600mm DEPTH=400mm
+# The shower room: a quadrant shower in the top right corner, the toilet below it against the right wall, and a
+# full-size basin on the top wall where the shower used to stand.
+SHOWER WALL=ShowerRoom_TOP OFFSET=1555mm WIDTH=900mm QUADRANT=END
+TOILET WALL=ShowerRoom_RIGHT OFFSET=275mm WIDTH=540mm DEPTH=560mm
+SINK WALL=ShowerRoom_TOP OFFSET=300mm WIDTH=600mm DEPTH=450mm
 # The bed stands on the left wall, clear of the wardrobe that runs from the door to the right wall.
 BED WALL=Bedroom3_LEFT OFFSET=600mm WIDTH=1.6m DEPTH=2.05m NIGHTSTANDS=BOTH
 WARDROBE WALL=Bedroom3_TOP OFFSET=1.2m WIDTH=1975mm DEPTH=600mm

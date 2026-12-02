@@ -37,7 +37,7 @@ Each furniture command has a standard depth, used when `DEPTH` is omitted. `plan
 | `TABLE` | 900mm | 1200–1800mm; `WIDTH` × `DEPTH` is the tabletop, and chairs are drawn around it: one per 650mm on the front and back, and one at each end of a table 700mm or more deep |
 | `ISLAND` | 900mm | 1200–2000mm |
 | `TOILET` | 700mm | 400–600mm |
-| `SHOWER` | 900mm | 800–1000mm |
+| `SHOWER` | 900mm | 800–1000mm; a `QUADRANT`, `PENTAGON` or `CORNER` tray 800×800 to 1000×1000 (write `DEPTH` for an offset one, such as 1200×800), a `WALK_IN` tray 1200–1700mm |
 | `BATHTUB` | 800mm | 1500–1800mm |
 | `WARDROBE` | 700mm | 1000–2400mm; never less than 600mm deep |
 | `WASHER` | 600mm | 600mm |
@@ -59,12 +59,23 @@ Each command keeps a [clearance](../language/#clearances): floor no other furnit
 | `TABLE` | 1100mm | on every side of the top that has chairs, to pull a chair out and walk behind it; 700mm on a side without chairs (the ends of a table under 700mm deep); the corners too |
 | `ISLAND` | 1000mm | on both long sides |
 | `TOILET` | 600mm | in front, at least 800mm wide and centred |
-| `SHOWER`, `BATHTUB` | 700mm | in front, to step out and dry off |
+| `SHOWER`, `BATHTUB` | 700mm | in front, to step out and dry off; a shaped shower keeps the smaller space below instead |
 | `WARDROBE` | 900mm | in front, for the open doors |
 | `WASHER` | 900mm | in front, to load it |
 | `LOUNGER` | 600mm | beside it on both sides, to get on and off |
 | `DOOR`, `OPENING` | 800mm | on each side that has a space, as wide as the opening; on the side a door swings into, at least as deep as the door is wide, so it covers the swing |
 | `WINDOW` | 600mm | in front, kept free of tall furniture (`WARDROBE`, `FRIDGE`) only |
+
+### Shaped showers
+
+A shaped `SHOWER` keeps an activity space in front of its entry instead of a strip along its whole front. BS 6465-2 gives a shower a 900×700mm activity space and lets it be moved off the centre line and turned to suit the entry; 700mm is the usual clear depth in front of a shower door, 600mm the least. A corner shower is entered through one door across the corner, about 700mm wide with its frame, so it keeps a 700×700mm square in front of that door, turned to face it. A walk-in keeps the full 900×700mm, but only at its open end. `CLEARANCE` sets the depth.
+
+| Shape | Activity space | Where | Typical trays |
+|---|---:|---|---|
+| `QUADRANT` | 700×700mm | in front of the curved door, turned to face it | 800×800, 900×900, 1000×1000; offset 1000×800, 1200×800, 1200×900 |
+| `PENTAGON` | 700×700mm | in front of the diagonal door, turned to face it | 800×800, 900×900, 1000×1000; offset 1200×900 |
+| `CORNER` | 700×700mm | in front of the outer corner, where the two sliding doors meet, turned to face it | 760×760, 800×800, 900×900, 1000×1000 |
+| `WALK_IN` | 900×700mm | in front of the open entry, running back along the screen from that end | 1200×800, 1400×900, 1600×900, 1700×800 |
 
 `WINDOW ... CURTAINS=TRUE` adds curtains 150mm deep that run 200mm past each side of the window.
 

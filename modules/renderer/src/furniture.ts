@@ -1,4 +1,4 @@
-import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH, tableChairs } from "@plandl/core";
+import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH, showerGeometry, tableChairs } from "@plandl/core";
 import type { ResolvedFurniture } from "@plandl/core";
 import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
@@ -223,6 +223,62 @@ function shower(width: number, height: number): string {
   ].join("");
 }
 
+/**
+ * A shaped shower tray, drawn with its closed end at x = 0: the corner it stands in, or for WALK_IN the end away from
+ * the open entry. QUADRANT has a curved sliding door, PENTAGON a door on the diagonal, CORNER two sliding doors that
+ * meet at the outer corner, each front half panel and half door; WALK_IN a fixed screen along the front up to the entry.
+ */
+function shapedShower(furniture: ResolvedFurniture): string {
+  const { width, depth } = furniture;
+  const { shape, at } = furniture.enclosure!;
+  const geometry = showerGeometry(width, depth, shape, at);
+  const short = Math.min(width, depth);
+  const inset = short * 0.07;
+  const drain = (x: number, y: number): string => ellipse(x, y, short * 0.07, short * 0.07, FILLED_DETAIL);
+  const glass = 'stroke="#2d3748" stroke-width="36" stroke-linecap="round"';
+  const body: string[] = [];
+  if (shape === "QUADRANT") {
+    const radius = geometry.radius!;
+    const cx = width - radius;
+    const cy = depth - radius;
+    body.push(path(`M 0 0 H ${format(width)} V ${format(cy)} A ${format(radius)} ${format(radius)} 0 0 1 ${format(cx)} ${format(depth)} H 0 Z`, OUTLINE));
+    const rim = radius - inset;
+    body.push(path(`M ${format(inset)} ${format(inset)} H ${format(width - inset)} V ${format(cy)} A ${format(rim)} ${format(rim)} 0 0 1 ${format(cx)} ${format(depth - inset)} H ${format(inset)} Z`));
+    // The sliding door, on the curve.
+    const point = (angle: number, r: number): string => `${format(cx + r * Math.cos(angle))} ${format(cy + r * Math.sin(angle))}`;
+    const door = radius - inset / 2;
+    body.push(path(`M ${point(Math.PI / 12, door)} A ${format(door)} ${format(door)} 0 0 1 ${point(Math.PI * 5 / 12, door)}`, `fill="none" ${glass}`));
+    body.push(drain(cx * 0.75, cy * 0.75));
+  } else if (shape === "PENTAGON") {
+    const cut = geometry.cut!;
+    body.push(path(`M 0 0 H ${format(width)} V ${format(depth - cut)} L ${format(width - cut)} ${format(depth)} H 0 Z`, OUTLINE));
+    const slant = inset * (Math.SQRT2 - 1);
+    body.push(path(`M ${format(inset)} ${format(inset)} H ${format(width - inset)} V ${format(depth - cut - slant)} L ${format(width - cut - slant)} ${format(depth - inset)} H ${format(inset)} Z`));
+    // The door, along the middle of the diagonal.
+    const along = (share: number): [number, number] => [width - cut * share - inset * 0.35, depth - cut + cut * share - inset * 0.35];
+    const [x1, y1] = along(0.2);
+    const [x2, y2] = along(0.8);
+    body.push(line(x1, y1, x2, y2, glass));
+    body.push(drain((width - cut) * 0.6, (depth - cut) * 0.6));
+  } else if (shape === "CORNER") {
+    body.push(rect(0, 0, width, depth));
+    // Each front side: a fixed panel from the wall, and a door sliding past it to the outer corner.
+    const panel = inset * 0.5;
+    const door = inset * 1.3;
+    body.push(line(panel, depth - panel, width * 0.55, depth - panel, glass));
+    body.push(line(width * 0.45, depth - door, width - door, depth - door, glass));
+    body.push(line(width - panel, panel, width - panel, depth * 0.55, glass));
+    body.push(line(width - door, depth * 0.45, width - door, depth - door, glass));
+    body.push(drain(width * 0.4, depth * 0.4));
+  } else {
+    body.push(rect(0, 0, width, depth), line(0, 0, width, depth), line(width, 0, 0, depth));
+    // The fixed screen along the front, from the closed end to the open entry.
+    body.push(line(inset * 0.5, depth - inset * 0.5, width - geometry.entry!, depth - inset * 0.5, glass));
+    body.push(drain(width * 0.5, depth * 0.5));
+  }
+  return geometry.mirrored ? mirrored(width, body.join("")) : body.join("");
+}
+
 function wardrobe(width: number, height: number): string {
   // Hanging rail along the middle with coat hangers across it; doors face into the room (y = depth).
   const shapes = [rect(0, 0, width, height), line(width * 0.04, height * 0.5, width * 0.96, height * 0.5)];
@@ -301,7 +357,7 @@ function symbol(furniture: ResolvedFurniture): string {
     case "WASHER": return washer(width, depth);
     case "DISHWASHER": return dishwasher(width, depth);
     case "OVEN": return oven(width, depth);
-    case "SHOWER": return shower(width, depth);
+    case "SHOWER": return furniture.enclosure ? shapedShower(furniture) : shower(width, depth);
     case "DESK": return desk(width, depth);
     case "ISLAND": return [rect(0, 0, width, depth, FILLED_DETAIL), rect(width * 0.08, depth * 0.08, width * 0.84, depth * 0.84)].join("");
   }
@@ -319,6 +375,7 @@ function transform(furniture: ResolvedFurniture, frame: Frame): string {
 }
 
 export function renderFurniture(furniture: ResolvedFurniture, frame: Frame): string {
-  const shape = furniture.wing ? ` data-shape="${furniture.wing.shape}"` : "";
+  const shaped = furniture.wing?.shape ?? furniture.enclosure?.shape;
+  const shape = shaped ? ` data-shape="${shaped}"` : "";
   return `<g data-furniture="${furniture.type}"${shape} transform="${transform(furniture, frame)}">${symbol(furniture)}</g>`;
 }
