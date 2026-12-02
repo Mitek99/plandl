@@ -47,6 +47,7 @@ Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a sp
 | `FURNITURE_OVERLAP` | Two pieces of furniture overlap, most often in a corner between perpendicular walls. |
 | `FURNITURE_IN_DOOR_SWING` | Furniture stands in the quarter circle a door leaf sweeps. |
 | `WARDROBE_TOO_SHALLOW` | A `WARDROBE` is less than 600 mm deep, too shallow for coat hangers. 700 mm is usual. |
+| `WARDROBE_WALL_GAP` | A `WARDROBE` end stops less than 150 mm short of a wall, a slot too narrow to use or clean. The message gives the `OFFSET` and `WIDTH` that run it to the wall. A piece of furniture standing in the gap is fine. |
 | `DOOR_SWINGS_COLLIDE` | Two door leaves sweep the same floor. |
 | `CLEARANCE_BLOCKED` | Furniture stands in another item's [clearance](../language/#clearances): the aisle in front of a counter, the space round a table or a bed, the landing at a door. For a window, only tall furniture (`WARDROBE`, `FRIDGE`) counts. |
 | `CLEARANCE_INTO_WALL` | A clearance runs into a wall. The message says how far away the wall is, or how much it cuts off the side. |

@@ -33,6 +33,7 @@ Each furniture command has a standard depth, used when `DEPTH` is omitted. `plan
 | `OVEN` | 600mm | 600mm |
 | `SOFA` | 900mm | 1800–2600mm; a `CORNER` or `CHAISE` sofa 2400–3000mm, its deeper end reaching `RETURN` from the wall (1700mm for a corner, 1600mm for a chaise) |
 | `ARMCHAIR` | 850mm | 800–950mm |
+| `TV_STAND` | 450mm | 1200–2000mm; a low cabinet with the screen standing at its back, about 200mm wider than the screen |
 | `TABLE` | 900mm | 1200–1800mm; `WIDTH` × `DEPTH` is the tabletop, and chairs are drawn around it: one per 650mm on the front and back, and one at each end of a table 700mm or more deep |
 | `ISLAND` | 900mm | 1200–2000mm |
 | `TOILET` | 700mm | 400–600mm |
@@ -54,6 +55,7 @@ Each command keeps a [clearance](../language/#clearances): floor no other furnit
 | `CABINET`, `OVEN`, `FRIDGE`, `DISHWASHER` | 1000mm | in front: the kitchen work aisle and open doors |
 | `SINK` | 1000mm | in front; 700mm for a basin in a `BATHROOM`, `WC`, or `UTILITY` room |
 | `SOFA`, `ARMCHAIR` | 600mm | in front |
+| `TV_STAND` | 1200mm | in front: the viewing zone, so nothing stands between the screen and the seats and no seat is closer than about 1.6m to the screen; a sofa facing it usually sits 2–3m away |
 | `TABLE` | 1100mm | on every side of the top that has chairs, to pull a chair out and walk behind it; 700mm on a side without chairs (the ends of a table under 700mm deep); the corners too |
 | `ISLAND` | 1000mm | on both long sides |
 | `TOILET` | 600mm | in front, at least 800mm wide and centred |
