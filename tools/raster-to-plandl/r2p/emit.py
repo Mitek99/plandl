@@ -176,7 +176,7 @@ def _member_for(geo: Geometry, room: RoomOut, axis: str, line: int, along_mm: fl
 
 
 def _hinge(side: str, hinge_high: bool) -> str:
-    left_at_end = side in ("SOUTH", "EAST")
+    left_at_end = side in ("BOTTOM", "RIGHT")
     return "LEFT" if hinge_high == left_at_end else "RIGHT"
 
 
@@ -204,7 +204,7 @@ def gap_items(geo: Geometry, rooms: list[RoomOut]) -> tuple[list[Item], list[str
                 notes.append(f"door at {g.orient}{g.line} {g.lo_mm:.0f}-{g.hi_mm:.0f} has no owning wall")
                 continue
             member, _ = found
-            side = ("EAST" if low_side else "WEST") if axis == "x" else ("NORTH" if low_side else "SOUTH")
+            side = ("RIGHT" if low_side else "LEFT") if axis == "x" else ("TOP" if low_side else "BOTTOM")
             params = {"HINGE": _hinge(side, g.hinge_high)}
             if opening == "OUTWARD":
                 params["OPENING"] = "OUTWARD"
@@ -219,7 +219,7 @@ def gap_items(geo: Geometry, rooms: list[RoomOut]) -> tuple[list[Item], list[str
             if not found:
                 continue
             member, _ = found
-            side = "WEST" if axis == "x" else "SOUTH"
+            side = "LEFT" if axis == "x" else "BOTTOM"
             items.append(Item("OPENING", member, side, width, g.lo_mm, {}, between=(by_id[lo_room].name, room.name), source="gap without arc"))
         elif g.kind == "window":
             owner = hi_room if lo_room == -1 else lo_room
@@ -229,7 +229,7 @@ def gap_items(geo: Geometry, rooms: list[RoomOut]) -> tuple[list[Item], list[str
             if not found:
                 continue
             member, _ = found
-            side = ("EAST" if low_side else "WEST") if axis == "x" else ("NORTH" if low_side else "SOUTH")
+            side = ("RIGHT" if low_side else "LEFT") if axis == "x" else ("TOP" if low_side else "BOTTOM")
             items.append(Item("WINDOW", member, side, width, g.lo_mm, {}, source="outer wall gap"))
     return items, notes
 
@@ -254,20 +254,20 @@ def furniture_items(geo: Geometry, rooms: list[RoomOut], fixtures: list[dict]) -
             continue
         i0, i1, j0, j1 = room.rects[best]
         faces = {
-            "WEST": geo.gx[i0] + geo.half("x", i0),
-            "EAST": geo.gx[i1] - geo.half("x", i1),
-            "SOUTH": geo.gy[j0] + geo.half("y", j0),
-            "NORTH": geo.gy[j1] - geo.half("y", j1),
+            "LEFT": geo.gx[i0] + geo.half("x", i0),
+            "RIGHT": geo.gx[i1] - geo.half("x", i1),
+            "BOTTOM": geo.gy[j0] + geo.half("y", j0),
+            "TOP": geo.gy[j1] - geo.half("y", j1),
         }
         dist = {
-            "WEST": x0 - faces["WEST"], "EAST": faces["EAST"] - x1,
-            "SOUTH": y0 - faces["SOUTH"], "NORTH": faces["NORTH"] - y1,
+            "LEFT": x0 - faces["LEFT"], "RIGHT": faces["RIGHT"] - x1,
+            "BOTTOM": y0 - faces["BOTTOM"], "TOP": faces["TOP"] - y1,
         }
         t = fx["type"]
         # long items (beds, tubs, wardrobes) stand on a short or long side by type
         side = fx.get("wall") or min(dist, key=lambda s: dist[s])
-        along_lo, along_hi = (x0, x1) if side in ("NORTH", "SOUTH") else (y0, y1)
-        across = (y1 - y0) if side in ("NORTH", "SOUTH") else (x1 - x0)
+        along_lo, along_hi = (x0, x1) if side in ("TOP", "BOTTOM") else (y0, y1)
+        across = (y1 - y0) if side in ("TOP", "BOTTOM") else (x1 - x0)
         pad = max(0.0, dist[side])
         if pad < 120:
             pad = 0.0
@@ -325,7 +325,7 @@ def _resolved_lo(entry: dict, side: str) -> float | None:
     pts = [p for p in pts if p]
     if not pts:
         return None
-    key = "x" if side in ("NORTH", "SOUTH") else "y"
+    key = "x" if side in ("TOP", "BOTTOM") else "y"
     return min(p[key] for p in pts)
 
 
@@ -348,9 +348,9 @@ def wall_segments(geo: Geometry, rooms: list[RoomOut], member: str, side: str) -
     segs = []
     for (x0, x1, y0, y1) in rects:
         pieces = []
-        if side in ("SOUTH", "NORTH"):
-            j = y0 if side == "SOUTH" else y1 - 1
-            nj = j - 1 if side == "SOUTH" else j + 1
+        if side in ("BOTTOM", "TOP"):
+            j = y0 if side == "BOTTOM" else y1 - 1
+            nj = j - 1 if side == "BOTTOM" else j + 1
             for i in range(x0, x1):
                 if same(i, nj):
                     continue
@@ -358,8 +358,8 @@ def wall_segments(geo: Geometry, rooms: list[RoomOut], member: str, side: str) -
                 east = 0 if same(i + 1, j) else geo.half("x", i + 1)
                 pieces.append((geo.gx[i] + west, geo.gx[i + 1] - east))
         else:
-            i = x0 if side == "WEST" else x1 - 1
-            ni = i - 1 if side == "WEST" else i + 1
+            i = x0 if side == "LEFT" else x1 - 1
+            ni = i - 1 if side == "LEFT" else i + 1
             for j in range(y0, y1):
                 if same(ni, j):
                     continue
@@ -459,13 +459,13 @@ def _footprint(geo: Geometry, rooms: list[RoomOut], it: Item) -> tuple[float, fl
     pad = it.params.get("PADDING", 0)
     depth = it.params.get("DEPTH", FURNITURE_DEPTH.get(it.kind, 600))
     lo, hi = it.target_lo, it.target_lo + it.width
-    if it.side == "SOUTH":
+    if it.side == "BOTTOM":
         f = geo.gy[y0] + geo.half("y", y0) + pad
         return lo, hi, f, f + depth
-    if it.side == "NORTH":
+    if it.side == "TOP":
         f = geo.gy[y1] - geo.half("y", y1) - pad
         return lo, hi, f - depth, f
-    if it.side == "WEST":
+    if it.side == "LEFT":
         f = geo.gx[x0] + geo.half("x", x0) + pad
         return f, f + depth, lo, hi
     f = geo.gx[x1] - geo.half("x", x1) - pad
@@ -498,7 +498,7 @@ def resolve_overlaps(geo: Geometry, rooms: list[RoomOut], items: list[Item], not
                 area_a = (fa[1] - fa[0]) * (fa[3] - fa[2])
                 area_b = (fb[1] - fb[0]) * (fb[3] - fb[2])
                 loser, winner, fl, fw = (a, b, fa, fb) if (pa, area_a) < (pb, area_b) else (b, a, fb, fa)
-                along_x = loser.side in ("NORTH", "SOUTH")
+                along_x = loser.side in ("TOP", "BOTTOM")
                 l_lo, l_hi = (fl[0], fl[1]) if along_x else (fl[2], fl[3])
                 w_lo, w_hi = (fw[0], fw[1]) if along_x else (fw[2], fw[3])
                 left = (l_lo, min(l_hi, w_lo))
@@ -507,7 +507,7 @@ def resolve_overlaps(geo: Geometry, rooms: list[RoomOut], items: list[Item], not
                 # depth fix: the winner stands in front of the loser's wall face
                 d_lo, d_hi = (fl[2], fl[3]) if along_x else (fl[0], fl[1])
                 e_lo, e_hi = (fw[2], fw[3]) if along_x else (fw[0], fw[1])
-                face_low = loser.side in ("SOUTH", "WEST")
+                face_low = loser.side in ("BOTTOM", "LEFT")
                 room_depth = (e_lo - d_lo) if face_low else (d_hi - e_hi)
                 if keep and (keep[0][1] - keep[0][0]) + (keep[-1][1] - keep[-1][0] if len(keep) > 1 else 0) >= 0.5 * (l_hi - l_lo) or (keep and loser.kind == "CABINET"):
                     pieces = []

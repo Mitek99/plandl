@@ -19,7 +19,7 @@ node modules/cli/dist/cli.js check examples/step-by-step/04-partition.plandl
 
 {{< plandl-step name="01-shell" alt="A single rectangular room enclosed by four exterior walls" >}}
 
-`GRID` lays down the grid lines. There is always a line at 0, so `LINES_X=[9m]` gives vertical lines at 0 and 9 m, and `LINES_Y=[6m]` gives horizontal lines at 0 and 6 m. The Y axis points north.
+`GRID` lays down the grid lines. There is always a line at 0, so `LINES_X=[9m]` gives vertical lines at 0 and 9 m, and `LINES_Y=[6m]` gives horizontal lines at 0 and 6 m. X runs to the right and Y runs up the drawing.
 
 `ROOM` selects a rectangle by grid-line index, not by length: `X=[0,1] Y=[0,1]` is the whole 9 × 6 m grid. You don't write the walls yourself; the compiler puts an exterior wall on each side that has no neighbouring room. A default exterior wall is 400 mm thick, 50 mm inside the grid line and 350 mm outside, which leaves an 8.9 × 5.9 m interior.
 
@@ -27,15 +27,15 @@ node modules/cli/dist/cli.js check examples/step-by-step/04-partition.plandl
 
 ## 2. A front door
 
-{{< plandl-step name="02-front-door" alt="The room with a hinged front door in the south wall" >}}
+{{< plandl-step name="02-front-door" alt="The room with a hinged front door in the bottom wall" >}}
 
-`DOOR BETWEEN=[OUTSIDE,Living]` names the two spaces the door connects, and the compiler finds the wall between them. `OUTSIDE` borders the room on all four sides, so `SIDE=SOUTH` picks the south wall. The door goes 100 mm from the corner at the start of that wall, is hinged on the corner side, and swings into the second space, the living room. The entrance warning is gone.
+`DOOR BETWEEN=[OUTSIDE,Living]` names the two spaces the door connects, and the compiler finds the wall between them. `OUTSIDE` borders the room on all four sides, so `SIDE=BOTTOM` picks the bottom wall. The door goes 100 mm from the corner at the start of that wall, is hinged on the corner side, and swings into the second space, the living room. The entrance warning is gone.
 
 ## 3. Windows
 
-{{< plandl-step name="03-windows" alt="The room with windows on the north, west and south walls" >}}
+{{< plandl-step name="03-windows" alt="The room with windows on the top, left and bottom walls" >}}
 
-Windows are placed on a named wall: `Living_NORTH` is the north side of `Living`. `OFFSET` runs along the inner face of the wall from its lowest X or Y end, the inside corner, so on the north wall it counts from the west corner and on the west wall from the south corner. With a window in an outer wall, the room passes every check.
+Windows are placed on a named wall: `Living_TOP` is the top side of `Living`. Sides are named as drawn, not by compass, so they still fit when the plan is turned to suit a site. `OFFSET` runs along the inner face of the wall from its lowest X or Y end, the inside corner, so on the top wall it counts from the left corner and on the left wall from the bottom corner. With a window in an outer wall, the room passes every check.
 
 ## 4. A second room
 
@@ -49,18 +49,18 @@ Because the bedroom has `TYPE=BEDROOM`, `check` lists what it is missing: a door
 
 {{< plandl-step name="05-bedroom-openings" alt="A door in the internal wall and two bedroom windows" >}}
 
-`DOOR BETWEEN=[Living,Bedroom]` finds the wall the two rooms share. `AT=END` puts the door near the north end of that wall, and because the bedroom is listed second, the door swings into the bedroom. The compiler also records the door for the living-room side, so it is written only once. Only the bed is still missing.
+`DOOR BETWEEN=[Living,Bedroom]` finds the wall the two rooms share. `AT=END` puts the door near the top end of that wall, and because the bedroom is listed second, the door swings into the bedroom. The compiler also records the door for the living-room side, so it is written only once. Only the bed is still missing.
 
 ## 6. Living room furniture
 
 {{< plandl-step name="06-living-furniture" alt="A sofa, a kitchen run and a dining table in the living room" >}}
 
-Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING` is the gap from the wall face, and `DEPTH` runs into the room. Without `DEPTH`, the type's standard depth is used. The dining table has `PADDING=1200mm`, so it stands in the room, away from the north wall. `check` would report any piece that overlapped another or stood in a door's swing; here everything is clear, and only the bedroom's bed is still missing.
+Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING` is the gap from the wall face, and `DEPTH` runs into the room. Without `DEPTH`, the type's standard depth is used. The dining table has `PADDING=1200mm`, so it stands in the room, away from the top wall. `check` would report any piece that overlapped another or stood in a door's swing; here everything is clear, and only the bedroom's bed is still missing.
 
 ## 7. Bedroom furniture
 
-{{< plandl-step name="07-bedroom-furniture" alt="A bed with two nightstands against the internal wall and a wardrobe on the east wall" >}}
+{{< plandl-step name="07-bedroom-furniture" alt="A bed with two nightstands against the internal wall and a wardrobe on the right wall" >}}
 
-The bed's headboard sits on the padding line, so this bed stands against the internal wall, clear of the door at the other end of it. `NIGHTSTANDS=BOTH` puts a nightstand on each side of the headboard; they are part of the bed, so `check` counts them too. The `WARDROBE` stands on the east wall, and `CURTAINS=TRUE` hangs curtains at the east window, which take 150 mm of floor along the wall. `check` now reports no warnings: the house can be entered, every room can be reached, each has daylight, nothing blocks a door, and every piece of furniture keeps its [clearance](../../docs/language/#clearances): 600 mm round the double bed, 900 mm in front of the wardrobe. Turn on Clearances under the drawing to see them.
+The bed's headboard sits on the padding line, so this bed stands against the internal wall, clear of the door at the other end of it. `NIGHTSTANDS=BOTH` puts a nightstand on each side of the headboard; they are part of the bed, so `check` counts them too. The `WARDROBE` stands on the right wall, and `CURTAINS=TRUE` hangs curtains at the right-hand window, which take 150 mm of floor along the wall. `check` now reports no warnings: the house can be entered, every room can be reached, each has daylight, nothing blocks a door, and every piece of furniture keeps its [clearance](../../docs/language/#clearances): 600 mm round the double bed, 900 mm in front of the wardrobe. Turn on Clearances under the drawing to see them.
 
 Run `plandl infer` on the last step to see the computed facts written into the source: each room's inner size, area, and the spaces it opens onto, and the wall and offset the compiler chose for each `BETWEEN` door.

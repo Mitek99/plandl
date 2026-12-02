@@ -21,7 +21,7 @@ import numpy as np
 from .ocr import Label, find_labels
 from .raster import Bar, binarize, wall_kernel, clean_walls, extract_bars, footprint_mask, load_gray, wall_mask
 
-SIDES = ("NORTH", "SOUTH", "EAST", "WEST")
+SIDES = ("TOP", "BOTTOM", "RIGHT", "LEFT")
 
 
 class ConversionError(RuntimeError):

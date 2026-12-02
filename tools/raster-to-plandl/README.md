@@ -69,7 +69,7 @@ To run the round-trip test, which needs no third-party plans, run this. It rende
 
 ```json
 {"rooms": {"R0": {"type": "BEDROOM", "name": "Bedroom"}, "R1": {"type": "LIVING", "name": "Living"}},
- "fixtures": [{"room": "R0", "type": "BED", "box": [92, 205, 213, 276], "wall": "WEST"},
+ "fixtures": [{"room": "R0", "type": "BED", "box": [92, 205, 213, 276], "wall": "LEFT"},
               {"room": "R1", "type": "TABLE", "box": [330, 290, 455, 395], "wall": null}]}
 ```
 

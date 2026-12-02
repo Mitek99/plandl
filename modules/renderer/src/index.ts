@@ -86,7 +86,7 @@ function openingGap(opening: ResolvedOpening): Point[] {
 
 /** The door leaf, open, hinged at the wall face on the side it swings to; and where its free end rests when closed. */
 function doorLeaf(opening: ResolvedOpening): { hinge: Point; end: Point; closed: Point } {
-  const leftAtEnd = opening.side === "SOUTH" || opening.side === "EAST";
+  const leftAtEnd = opening.side === "BOTTOM" || opening.side === "RIGHT";
   const atEnd = opening.hinge === "LEFT" ? leftAtEnd : !leftAtEnd;
   const inward = inwardOf(opening.side);
   const direction = opening.swing === "INWARD" ? 1 : -1;

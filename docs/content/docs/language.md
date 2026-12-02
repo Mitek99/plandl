@@ -46,7 +46,7 @@ ROOM NAME=Bedroom TYPE=BEDROOM X=[1,3] Y=[1,2]
 TERRACE NAME=Patio X=[0,1] Y=[0,1]
 ```
 
-`X` and `Y` contain start and end grid-line indices. The selected rectangle must be nonempty, and every wall lies on a grid line. Names are unique across rooms and terraces. The Y axis points north.
+`X` and `Y` contain start and end grid-line indices. The selected rectangle must be nonempty, and every wall lies on a grid line. Names are unique across rooms and terraces. X runs to the right and Y runs up the drawing, so a room's `TOP` side is at its high Y and its `RIGHT` side at its high X.
 
 ### Room types
 
@@ -71,7 +71,7 @@ GRID LINES_X=[4m,+1.6m,9.3m] LINES_Y=[3.6m,+1.6m,9.3m]
 
 STOREY NAME=Ground HEIGHT=3.2m
 ROOM NAME=Living TYPE=LIVING X=[0,3] Y=[2,3]
-STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=LEFT
 OPENING BETWEEN=[Living,Stair] WIDTH=1m AT=END
 
 STOREY NAME=Upper HEIGHT=2.8m
@@ -79,25 +79,25 @@ ROOM NAME=Landing TYPE=CIRCULATION X=[1,2] Y=[1,2]
 OPENING BETWEEN=[Landing,Stair] WIDTH=1m
 ```
 
-All storeys share the one `GRID`, so a wall upstairs always lies on a grid line downstairs, and `X` and `Y` mean the same place on every floor. `GRID`, `DEFAULT`, and `BEARING` apply to the whole building and come before the first `STOREY`. `HEIGHT` is the floor-to-floor height and defaults to 3 m. Names are unique across the whole building, so `Landing_NORTH` and `BETWEEN=[Landing,Stair]` never need a storey prefix; a line that names a room on another storey is an error that says which storey to move it to.
+All storeys share the one `GRID`, so a wall upstairs always lies on a grid line downstairs, and `X` and `Y` mean the same place on every floor. `GRID`, `DEFAULT`, and `BEARING` apply to the whole building and come before the first `STOREY`. `HEIGHT` is the floor-to-floor height and defaults to 3 m. Names are unique across the whole building, so `Landing_TOP` and `BETWEEN=[Landing,Stair]` never need a storey prefix; a line that names a room on another storey is an error that says which storey to move it to.
 
 ### Stairs
 
 ```text
-STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
-STAIR NAME=Stair X=[2,3] Y=[1,2] UP=EAST SHAPE=U TURN=RIGHT
-STAIR NAME=Stair X=[2,3] Y=[1,2] UP=SOUTH SHAPE=L TURN=LEFT WIDTH=900mm WINDERS=TRUE
-STAIR NAME=Stair X=[2,3] Y=[1,2] UP=SOUTH SHAPE=C TURN=LEFT
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=LEFT
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=RIGHT SHAPE=U TURN=RIGHT
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=BOTTOM SHAPE=L TURN=LEFT WIDTH=900mm WINDERS=TRUE
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=BOTTOM SHAPE=C TURN=LEFT
 ```
 
 A `STAIR` is written once, under the storey it starts from, and rises to the next storey. It takes the same grid cells on both storeys: on the lower one it is the flight, on the upper one the stairwell. Nothing else on either storey may use those cells. The stair keeps its name on both storeys: connect it with an `OPENING` (or `DOOR`) under each storey, near its foot on the lower one and near its head on the upper one.
 
 `UP` is the direction you walk up the first flight, and `SHAPE` says how the stair turns:
 
-- `SHAPE=STRAIGHT`, the default, is one flight filling the rectangle. The first line above has its foot at the east end and its head at the west end.
-- `SHAPE=U` is a half-turn stair: two flights side by side, each half the stair's width, with the turn across the `UP` end, as deep as a flight is wide. You climb the first flight toward `UP`, turn, and climb the second flight back, so the foot and the head are both at the end opposite `UP`, on different halves. In the second line above you start at the west end of the north half, climb east, turn right, and arrive at the west end of the south half. `TURN` without `SHAPE` means `SHAPE=U`.
-- `SHAPE=L` is a quarter-turn stair. The first flight runs toward `UP` along one side, turns in the far corner, and the second flight runs along the `UP` end to the other corner, where the head is. Each flight is `WIDTH` wide (900 mm by default). The rest of the rectangle, inside the L, is floor on both storeys, so an opening onto it reaches the foot from below and the head from above. In the third line you start at the north end of the west side, climb south, turn left in the south-west corner, and arrive at the east end of the south side.
-- `SHAPE=C` is an L that turns once more. The first flight runs toward `UP` along one side, the second along the `UP` end, and the third comes back along the other side, so the head is at the end opposite `UP` and you step off facing that way. Each flight is `WIDTH` wide (900 mm by default), and the rest of the rectangle, inside the C, is floor on both storeys. In the fourth line you start at the north end of the west side, climb south, turn left in the south-west corner, climb east, turn left in the south-east corner, and arrive at the north end of the east side.
+- `SHAPE=STRAIGHT`, the default, is one flight filling the rectangle. The first line above has its foot at the right end and its head at the left end.
+- `SHAPE=U` is a half-turn stair: two flights side by side, each half the stair's width, with the turn across the `UP` end, as deep as a flight is wide. You climb the first flight toward `UP`, turn, and climb the second flight back, so the foot and the head are both at the end opposite `UP`, on different halves. In the second line above you start at the left end of the top half, climb toward the right, turn right, and arrive at the left end of the bottom half. `TURN` without `SHAPE` means `SHAPE=U`.
+- `SHAPE=L` is a quarter-turn stair. The first flight runs toward `UP` along one side, turns in the far corner, and the second flight runs along the `UP` end to the other corner, where the head is. Each flight is `WIDTH` wide (900 mm by default). The rest of the rectangle, inside the L, is floor on both storeys, so an opening onto it reaches the foot from below and the head from above. In the third line you start at the top end of the left side, climb toward the bottom, turn left in the bottom-left corner, and arrive at the right end of the bottom side.
+- `SHAPE=C` is an L that turns once more. The first flight runs toward `UP` along one side, the second along the `UP` end, and the third comes back along the other side, so the head is at the end opposite `UP` and you step off facing that way. Each flight is `WIDTH` wide (900 mm by default), and the rest of the rectangle, inside the C, is floor on both storeys. In the fourth line you start at the top end of the left side, climb toward the bottom, turn left in the bottom-left corner, climb toward the right, turn left in the bottom-right corner, and arrive at the top end of the right side.
 
 `TURN` is the way you turn between the flights, so each flight lies on that side of the one before. Each turn of an L, U, or C is a flat landing, or with `WINDERS=TRUE` a fan of winder steps, three for each quarter turn. The [stair shapes example](../../examples/stair-shapes/) shows L stairs with a landing and with winders, C stairs with landings and with winders, and a U with winders.
 
@@ -134,8 +134,8 @@ BEARING Y=[1]
 ```text
 GRID LINES_X=[+3m,+2m,+3m] LINES_Y=[+1m,+3m] INFER OUTER_DIMENSIONS=[8.7m,4.7m] OUTER_AREA=40.89sqm PERIMETER=26.8m
 ROOM NAME=Bedroom TYPE=BEDROOM X=[1,3] Y=[1,2] INFER INNER_DIMENSIONS=[4.9m,2.9m] AREA=14.21sqm ACCESS=[Hall]
-DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm INFER WALL=Bedroom_WEST OFFSET=100mm HINGE=LEFT OPENING=INWARD CONNECTS=[Bedroom,Hall] SWINGS_INTO=Bedroom
-BED WALL=Bedroom_SOUTH OFFSET=1m WIDTH=1.6m INFER DEPTH=2000mm
+DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm INFER WALL=Bedroom_LEFT OFFSET=100mm HINGE=LEFT OPENING=INWARD CONNECTS=[Bedroom,Hall] SWINGS_INTO=Bedroom
+BED WALL=Bedroom_BOTTOM OFFSET=1m WIDTH=1.6m INFER DEPTH=2000mm
 ```
 
 Everything after `INFER` describes facts the compiler computes. You never have to write them: `plandl infer` rewrites the source with the current values, so the facts sit next to the line they describe. Normalized output always uses recomputed values.
@@ -159,7 +159,7 @@ If you write a value after `INFER` yourself, `plandl check` compares it with the
 ### Between two spaces
 
 ```text
-DOOR BETWEEN=[OUTSIDE,Hall] SIDE=SOUTH WIDTH=900mm
+DOOR BETWEEN=[OUTSIDE,Hall] SIDE=BOTTOM WIDTH=900mm
 DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm AT=END
 OPENING BETWEEN=[Kitchen,Dining] WIDTH=1.2m AT=CENTER
 ```
@@ -173,9 +173,9 @@ When the spaces share more than one wall, which is always the case with `OUTSIDE
 ### On a named wall
 
 ```text
-WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=2m CURTAINS=TRUE
-DOOR WALL=Bedroom_WEST OFFSET=3m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
-OPENING WALL=Living_WEST OFFSET=1m WIDTH=3m
+WINDOW WALL=Bedroom_RIGHT OFFSET=1m WIDTH=2m CURTAINS=TRUE
+DOOR WALL=Bedroom_LEFT OFFSET=3m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
+OPENING WALL=Living_LEFT OFFSET=1m WIDTH=3m
 ```
 
 Windows are always written this way, and doors and openings can be when the exact position matters. All three use the same wall and offset coordinates as furniture. `HINGE` is `LEFT` or `RIGHT` as seen from inside the named room and defaults to `LEFT`. `OPENING` is `INWARD` or `OUTWARD` relative to that room and defaults to `INWARD`.
@@ -183,8 +183,8 @@ Windows are always written this way, and doors and openings can be when the exac
 A door on an inner wall generates a mirrored definition for the adjoining room. Its compass side, hinge, and swing are reversed, and its offset is recomputed from the adjoining room's inner wall face:
 
 ```text
-DOOR WALL=Bedroom_WEST OFFSET=1m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
-INFER DOOR WALL=Hall_EAST OFFSET=1m WIDTH=0.8m HINGE=RIGHT OPENING=OUTWARD
+DOOR WALL=Bedroom_LEFT OFFSET=1m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
+INFER DOOR WALL=Hall_RIGHT OFFSET=1m WIDTH=0.8m HINGE=RIGHT OPENING=OUTWARD
 ```
 
 Resolved JSON includes both definitions. The generated one has `inferred: true` and identifies `inferredFrom`. Declare each door once, from either side, never from both. Leading `INFER` is accepted for complete opening definitions so generated source can be read without recursively creating another counterpart.
@@ -200,21 +200,21 @@ Windows belong in outer walls, the walls to the outside or to a terrace. Doors a
 The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`. Their standard depths and typical widths are listed in the [specification](../../spec.txt) and on the [Defaults](../defaults/) page.
 
 ```text
-BED WALL=Bedroom_SOUTH OFFSET=1m PADDING=50mm WIDTH=1.8m
+BED WALL=Bedroom_BOTTOM OFFSET=1m PADDING=50mm WIDTH=1.8m
 ```
 
-`WALL` combines a room name with `NORTH`, `SOUTH`, `EAST`, or `WEST`. `OFFSET` runs along the inner wall face from its lowest X or Y coordinate. `PADDING` is the gap from that face and defaults to zero. `WIDTH` runs along the wall; optional `DEPTH` extends into the room and otherwise uses the furniture type's standard depth.
+`WALL` combines a room name with `TOP`, `BOTTOM`, `LEFT`, or `RIGHT`, the room's sides as drawn. They are not compass directions: a plan can be turned to suit its site, and the wall names stay the same. `OFFSET` runs along the inner wall face from its lowest X or Y coordinate. `PADDING` is the gap from that face and defaults to zero. `WIDTH` runs along the wall; optional `DEPTH` extends into the room and otherwise uses the furniture type's standard depth.
 
-Furniture must fit on one wall segment and within the room perpendicular to the wall. `OFFSET` starts at the inside corner, not at the grid line: a room between grid lines X=0 and X=4m has inner faces at 50 mm and 3950 mm, so its north and south walls are 3.9 m long. Items on perpendicular walls meet in the corner, and a door of width W sweeps a quarter circle of radius W, so keep furniture clear of both; `plandl check` reports overlaps and furniture in door swings.
+Furniture must fit on one wall segment and within the room perpendicular to the wall. `OFFSET` starts at the inside corner, not at the grid line: a room between grid lines X=0 and X=4m has inner faces at 50 mm and 3950 mm, so its top and bottom walls are 3.9 m long. Items on perpendicular walls meet in the corner, and a door of width W sweeps a quarter circle of radius W, so keep furniture clear of both; `plandl check` reports overlaps and furniture in door swings.
 
 A bed's nightstands are part of the bed. `NIGHTSTANDS=START`, `END`, or `BOTH` puts a 450 mm wide, 400 mm deep nightstand against the wall beside the headboard. `START` is the end at the lowest X or Y coordinate. `OFFSET` and `WIDTH` stay the bed's own, so the nightstands stand on the wall beyond them. They must fit on that wall, and `plandl check` counts them for overlaps and door swings.
 
 ```text
-BED WALL=Bedroom_NORTH OFFSET=1m WIDTH=1.6m NIGHTSTANDS=BOTH
-SOFA WALL=Living_NORTH OFFSET=0 WIDTH=2.8m CORNER=START
-SOFA WALL=Living_SOUTH OFFSET=0 WIDTH=2.6m CHAISE=END RETURN=1.7m
-ARMCHAIR WALL=Living_EAST OFFSET=1m WIDTH=850mm
-LOUNGER WALL=Patio_NORTH OFFSET=500mm WIDTH=700mm
+BED WALL=Bedroom_TOP OFFSET=1m WIDTH=1.6m NIGHTSTANDS=BOTH
+SOFA WALL=Living_TOP OFFSET=0 WIDTH=2.8m CORNER=START
+SOFA WALL=Living_BOTTOM OFFSET=0 WIDTH=2.6m CHAISE=END RETURN=1.7m
+ARMCHAIR WALL=Living_RIGHT OFFSET=1m WIDTH=850mm
+LOUNGER WALL=Patio_TOP OFFSET=500mm WIDTH=700mm
 ```
 
 `CORNER=START` or `CORNER=END` makes a sofa L-shaped. `WIDTH` is its whole length on the wall, `DEPTH` is the seat, and at that end a second seated side reaches `RETURN` from the wall (1700 mm by default). Put that end in the room's corner and the sofa uses both walls. `CHAISE=START` or `CHAISE=END` adds a chaise longue at that end instead, with `RETURN` 1600 mm by default. `ARMCHAIR` is a single seat. `LOUNGER` is a sun lounger for a terrace, drawn with its backrest against the wall.
@@ -237,7 +237,7 @@ Doors and openings keep a landing 800 mm deep and as wide as the opening, on eac
 
 ```text
 # A walk-in dressing room: 700mm in front of the rail is enough.
-WARDROBE WALL=Dressing_NORTH OFFSET=200mm WIDTH=2400mm CLEARANCE=700mm
+WARDROBE WALL=Dressing_TOP OFFSET=200mm WIDTH=2400mm CLEARANCE=700mm
 DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm CLEARANCE=1.2m
 ```
 

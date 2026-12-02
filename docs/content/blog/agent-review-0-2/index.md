@@ -42,15 +42,15 @@ GRID STEPS_X=[4m,3m,1.3m] STEPS_Y=[4m]
 ROOM NAME=Kitchen X=[0,1] Y=[0,1]
 ROOM NAME=Bedroom X=[1,2] Y=[0,1]
 ROOM NAME=Bedroom2 X=[2,3] Y=[0,1]
-DOOR WALL=Kitchen_SOUTH OFFSET=1m WIDTH=900mm
-WINDOW WALL=Kitchen_EAST OFFSET=1m WIDTH=1.5m
-DOOR WALL=Bedroom_SOUTH OFFSET=500mm WIDTH=800mm
-DOOR WALL=Bedroom_SOUTH OFFSET=900mm WIDTH=800mm
-CABINET WALL=Bedroom_SOUTH OFFSET=400mm WIDTH=1200mm DEPTH=600mm
-BED WALL=Bedroom_NORTH OFFSET=500mm WIDTH=1600mm
-SOFA WALL=Bedroom_WEST OFFSET=1000mm WIDTH=2000mm
-TOILET WALL=Kitchen_NORTH OFFSET=500mm WIDTH=600mm
-BED WALL=Bedroom2_NORTH OFFSET=0 WIDTH=1100mm
+DOOR WALL=Kitchen_BOTTOM OFFSET=1m WIDTH=900mm
+WINDOW WALL=Kitchen_RIGHT OFFSET=1m WIDTH=1.5m
+DOOR WALL=Bedroom_BOTTOM OFFSET=500mm WIDTH=800mm
+DOOR WALL=Bedroom_BOTTOM OFFSET=900mm WIDTH=800mm
+CABINET WALL=Bedroom_BOTTOM OFFSET=400mm WIDTH=1200mm DEPTH=600mm
+BED WALL=Bedroom_TOP OFFSET=500mm WIDTH=1600mm
+SOFA WALL=Bedroom_LEFT OFFSET=1000mm WIDTH=2000mm
+TOILET WALL=Kitchen_TOP OFFSET=500mm WIDTH=600mm
+BED WALL=Bedroom2_TOP OFFSET=0 WIDTH=1100mm
 ```
 
 - {{< pin 1 >}}Bedroom2, 1.2 m wide, has no door at all.
@@ -104,7 +104,7 @@ Red pins are hard defects and amber pins are blocked approaches. The drawings ar
 This shows the gap was not about LLMs. Without relational checks, a careful human author ships the same defects.
 
 - {{< pin 1 >}}Wardrobe, {{< pin 2 >}}Laundry and {{< pin 3 >}}Shower have no door or opening.
-- {{< pin 4 >}}MainBedroom's only door opens into the WC: `OFFSET=3000mm` on its south wall lands on the WC's wall.
+- {{< pin 4 >}}MainBedroom's only door opens into the WC: `OFFSET=3000mm` on its bottom wall lands on the WC's wall.
 - {{< pin 6 >}}The living-room cabinet and the kitchen fridge overlap by 0.40 m². The island also touches the fridge {{< pin 7 >}} and the table {{< pin 5 >}}.
 - {{< pin 8 >}}The bathtub fills the swing of the bathroom door; the room is only 1.53 m deep.
 - {{< pin 9 >}}The WC basin is inside the WC door's swing, and {{< pin 10 >}} the entrance and bedroom doors collide in the hall.
@@ -115,8 +115,8 @@ This shows the gap was not about LLMs. Without relational checks, a careful huma
 
 Each wall is its own one-dimensional coordinate system. Nothing floats in mid-air any more, but agents never reason about the corner where two walls meet. **All four furniture collisions** in agent plans are between items on perpendicular walls, and so are all three cases of furniture inside a door swing.
 
-- {{< pin 1 >}}A cabinet on the west wall overlaps a desk on the north wall.
-- {{< pin 2 >}}The sofa on the east wall sits in the swing of the bath door and {{< pin 3 >}} of the balcony door.
+- {{< pin 1 >}}A cabinet on the left wall overlaps a desk on the top wall.
+- {{< pin 2 >}}The sofa on the right wall sits in the swing of the bath door and {{< pin 3 >}} of the balcony door.
 - {{< pin 4 >}}The kitchen has a sink but no cooker or fridge. The agent left them out because the spec did not give default sizes.
 {{< /review-sheet >}}
 
@@ -128,7 +128,7 @@ Each wall is its own one-dimensional coordinate system. Nothing floats in mid-ai
 - {{< pin 3 soft >}}A hall cabinet partly blocks the opening into the living room.
 {{< /review-sheet >}}
 
-{{< review-sheet src="h2.svg" alt="Three-bedroom house with a very wide central hall and three identical rooms along the north" caption="H2 · 3-bed house · Haiku · 1 check" >}}
+{{< review-sheet src="h2.svg" alt="Three-bedroom house with a very wide central hall and three identical rooms along the top" caption="H2 · 3-bed house · Haiku · 1 check" >}}
 ### The grid pulls agents toward uniform bands
 
 9 of 11 plans are horizontal bands of rooms, and 7 of those run a corridor band through the middle. Agents chose coarse grids, and a row has one depth, so every room in a band shares that depth whatever its purpose. Here Bed2, the family bathroom and the en-suite are each exactly 9.86 m². The hall takes 34.5 m², 23% of the plan.
@@ -137,7 +137,7 @@ Each wall is its own one-dimensional coordinate system. Nothing floats in mid-ai
 - {{< pin "–" text >}}Bed3 at 8.4 m² sits beside a 20 m² master bedroom. Sizes follow column widths, not the brief.
 {{< /review-sheet >}}
 
-{{< review-sheet src="r1-before.svg" alt="R1 before: door leaves swing into the hall" label="attempt 2: doors on Hall_SOUTH, default INWARD" src2="r1.svg" alt2="R1 after: door leaves swing into the rooms" label2="final: the same doors with OPENING=OUTWARD" caption="R1 · 2-bed flat · Sonnet with render loop · before and after the first render" >}}
+{{< review-sheet src="r1-before.svg" alt="R1 before: door leaves swing into the hall" label="attempt 2: doors on Hall_BOTTOM, default INWARD" src2="r1.svg" alt2="R1 after: door leaves swing into the rooms" label2="final: the same doors with OPENING=OUTWARD" caption="R1 · 2-bed flat · Sonnet with render loop · before and after the first render" >}}
 ### One door, two ways to write it, opposite keywords
 
 R1 declared the bedroom and bath doors from the hall side. Under the spec, `OPENING=INWARD` (the default) then meant "into the hall", so three 0.8–1.0 m leaves swung into a 1.2 m corridor. `check` passed, and only the render showed it. Mirrored inference is elegant for the compiler, but it let an author state the same physical door from either room, and the keywords flipped meaning with the choice.
@@ -192,8 +192,8 @@ The three wall thicknesses worked invisibly. `INFER` existed for generated sourc
 
    ```text
    reference-house.plandl:8:1   warning UNREACHABLE_ROOM   Laundry has no door or opening. Neighbours: Wardrobe (S), Hall (E), WC (E), Shower (N).
-   reference-house.plandl:40:1  warning FURNITURE_OVERLAP  CABINET on Living_WEST overlaps FRIDGE on Kitchen_WEST by 0.40 m².
-   reference-house.plandl:47:1  warning DOOR_SWING_BLOCKED BATHTUB (depth 800) is inside the 800 mm swing of the door on Bathroom_SOUTH; room depth is 1525 mm.
+   reference-house.plandl:40:1  warning FURNITURE_OVERLAP  CABINET on Living_LEFT overlaps FRIDGE on Kitchen_LEFT by 0.40 m².
+   reference-house.plandl:47:1  warning DOOR_SWING_BLOCKED BATHTUB (depth 800) is inside the 800 mm swing of the door on Bathroom_BOTTOM; room depth is 1525 mm.
    reference-house.plandl: valid, 3 warnings
    ```
 

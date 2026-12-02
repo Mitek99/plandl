@@ -43,17 +43,17 @@ Lengths accept `mm`, `cm`, and `m`; unitless lengths are millimetres. Areas acce
 GRID LINES_X=[1.6m,9m] LINES_Y=[4m]
 ROOM NAME=Hall TYPE=CIRCULATION X=[0,1] Y=[0,1]
 ROOM NAME=Bedroom TYPE=BEDROOM X=[1,2] Y=[0,1]
-DOOR BETWEEN=[OUTSIDE,Hall] SIDE=SOUTH WIDTH=900mm AT=CENTER
+DOOR BETWEEN=[OUTSIDE,Hall] SIDE=BOTTOM WIDTH=900mm AT=CENTER
 DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm
-WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=1.8m
-BED WALL=Bedroom_NORTH OFFSET=3m PADDING=50mm WIDTH=1.6m
+WINDOW WALL=Bedroom_RIGHT OFFSET=1m WIDTH=1.8m
+BED WALL=Bedroom_TOP OFFSET=3m PADDING=50mm WIDTH=1.6m
 ```
 
 `plandl check` reports `valid` with a room table. `plandl infer` rewrites it with the computed facts, for example:
 
 ```text
 ROOM NAME=Bedroom TYPE=BEDROOM X=[1,2] Y=[0,1] INFER INNER_DIMENSIONS=[7.3m,3.9m] AREA=28.47sqm ACCESS=[Hall]
-DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm INFER WALL=Bedroom_WEST OFFSET=100mm HINGE=LEFT OPENING=INWARD CONNECTS=[Bedroom,Hall] SWINGS_INTO=Bedroom
+DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm INFER WALL=Bedroom_LEFT OFFSET=100mm HINGE=LEFT OPENING=INWARD CONNECTS=[Bedroom,Hall] SWINGS_INTO=Bedroom
 ```
 
 ## Grid
@@ -64,7 +64,7 @@ A plan starts with one `GRID` definition:
 GRID LINES_X=[1m,+2m] LINES_Y=[3m]
 ```
 
-There is always a grid line at 0, and `LINES_X`/`LINES_Y` list the lines after it. Each entry is absolute (`3m`), measured from the previous line (`+3m`), or measured back to the next line (`-3m`), and the forms can be mixed: `[3m,6m,9m,12m]`, `[+3m,+3m,+3m,+3m]`, and `[3m,+3m,-3m,12m]` all give lines at 0, 3, 6, 9, and 12m. This example creates vertical lines at X=0, X=1m, and X=3m, and horizontal lines at Y=0 and Y=3m. The Y axis points north. Wall thickness does not change grid coordinates.
+There is always a grid line at 0, and `LINES_X`/`LINES_Y` list the lines after it. Each entry is absolute (`3m`), measured from the previous line (`+3m`), or measured back to the next line (`-3m`), and the forms can be mixed: `[3m,6m,9m,12m]`, `[+3m,+3m,+3m,+3m]`, and `[3m,+3m,-3m,12m]` all give lines at 0, 3, 6, 9, and 12m. This example creates vertical lines at X=0, X=1m, and X=3m, and horizontal lines at Y=0 and Y=3m. X runs to the right and Y runs up the drawing. Wall thickness does not change grid coordinates.
 
 ## Rooms, terraces, and compound spaces
 
@@ -94,7 +94,7 @@ GRID LINES_X=[4m,+1.6m,9.3m] LINES_Y=[3.6m,+1.6m,9.3m]
 
 STOREY NAME=Ground HEIGHT=3.2m
 ROOM NAME=Living TYPE=LIVING X=[0,3] Y=[2,3]
-STAIR NAME=Stair X=[2,3] Y=[1,2] UP=WEST
+STAIR NAME=Stair X=[2,3] Y=[1,2] UP=LEFT
 OPENING BETWEEN=[Living,Stair] WIDTH=1m AT=END
 
 STOREY NAME=Upper HEIGHT=2.8m
@@ -102,7 +102,7 @@ ROOM NAME=Landing TYPE=CIRCULATION X=[1,2] Y=[1,2]
 OPENING BETWEEN=[Landing,Stair] WIDTH=1m
 ```
 
-A `STAIR` is written once, under the storey it starts from, and takes the same cells on the storey above, where it is the stairwell; `UP` is the direction you walk going up. `SHAPE=U` or `SHAPE=L` with `TURN=LEFT|RIGHT` makes a half-turn or quarter-turn stair, two flights joined by a landing, or by winder steps with `WINDERS=TRUE`; `SHAPE=C` turns twice, three flights round three sides; `WIDTH` sets the flight width of an L or C. It keeps its name on both storeys, so each storey connects to it by name. Room names are unique across the building, so wall names such as `Landing_NORTH` need no storey prefix. A room upstairs that projects beyond the storey below is marked `OVERHANG=TRUE`; a terrace upstairs is a balcony; `VOID` opens a floor onto a double-height room below. `GRID`, `DEFAULT`, and `BEARING` apply to every storey. See `examples/two-storey.plandl`.
+A `STAIR` is written once, under the storey it starts from, and takes the same cells on the storey above, where it is the stairwell; `UP` is the direction you walk going up. `SHAPE=U` or `SHAPE=L` with `TURN=LEFT|RIGHT` makes a half-turn or quarter-turn stair, two flights joined by a landing, or by winder steps with `WINDERS=TRUE`; `SHAPE=C` turns twice, three flights round three sides; `WIDTH` sets the flight width of an L or C. It keeps its name on both storeys, so each storey connects to it by name. Room names are unique across the building, so wall names such as `Landing_TOP` need no storey prefix. A room upstairs that projects beyond the storey below is marked `OVERHANG=TRUE`; a terrace upstairs is a balcony; `VOID` opens a floor onto a double-height room below. `GRID`, `DEFAULT`, and `BEARING` apply to every storey. See `examples/two-storey.plandl`.
 
 ## Wall thickness and bearing lines
 
@@ -129,13 +129,13 @@ Inner and bearing walls are centered on grid lines. Outer walls put half the app
 The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`:
 
 ```text
-BED WALL=Bedroom_SOUTH OFFSET=1m PADDING=50mm WIDTH=1.8m
-SOFA WALL=Living_NORTH OFFSET=500mm WIDTH=2.5m DEPTH=900mm
+BED WALL=Bedroom_BOTTOM OFFSET=1m PADDING=50mm WIDTH=1.8m
+SOFA WALL=Living_TOP OFFSET=500mm WIDTH=2.5m DEPTH=900mm
 ```
 
 `BED` takes `NIGHTSTANDS=START|END|BOTH`, nightstands that are part of the bed. `SOFA` takes `CORNER=START|END` for an L-shaped corner sofa or `CHAISE=START|END` for a chaise longue, with an optional `RETURN` for how far that end reaches from the wall. `ARMCHAIR` is a single seat and `LOUNGER` a sun lounger for terraces. A `WARDROBE` is 700 mm deep by default and never less than 600 mm.
 
-`WALL` combines a room name with `NORTH`, `SOUTH`, `EAST`, or `WEST`. `OFFSET` and `WIDTH` run along the inner wall face from its lowest X or Y coordinate. `PADDING` defaults to zero. `DEPTH` extends into the room and uses the furniture type's standard depth when omitted.
+`WALL` combines a room name with `TOP`, `BOTTOM`, `LEFT`, or `RIGHT`, the room's sides as drawn. They are not compass directions, so a plan can be turned to suit its site without renaming anything. `OFFSET` and `WIDTH` run along the inner wall face from its lowest X or Y coordinate. `PADDING` defaults to zero. `DEPTH` extends into the room and uses the furniture type's standard depth when omitted.
 
 Furniture, doors, and windows keep a **clearance**: floor that must stay free for them to be used, such as the 1 m work aisle in front of a kitchen counter, 900 mm to pull out a desk chair, 600 mm around a double bed, or an 800 mm landing on each side of a door. No other furniture may stand in a clearance and a clearance may not run into a wall, but clearances may overlap each other. `CLEARANCE=length` overrides the standard depth, and `compile --clearances` shades them all.
 
@@ -144,7 +144,7 @@ Furniture, doors, and windows keep a **clearance**: floor that must stay free fo
 Doors and openings usually name the two spaces they connect, and the compiler finds the shared wall:
 
 ```text
-DOOR BETWEEN=[OUTSIDE,Hall] SIDE=SOUTH WIDTH=900mm
+DOOR BETWEEN=[OUTSIDE,Hall] SIDE=BOTTOM WIDTH=900mm
 DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm AT=END
 OPENING BETWEEN=[Kitchen,Dining] WIDTH=1.2m AT=CENTER
 ```
@@ -152,9 +152,9 @@ OPENING BETWEEN=[Kitchen,Dining] WIDTH=1.2m AT=CENTER
 The door is placed near the start (default), centre, or end of the shared stretch, hinged on the corner side, and swings into the second space. `OUTSIDE` names the exterior, and `SIDE` picks a side of the second space when they share several walls. Doors and openings can also be placed on a named wall, which is the only form for windows:
 
 ```text
-WINDOW WALL=Bedroom_EAST OFFSET=1m WIDTH=2m CURTAINS=TRUE
-DOOR WALL=Bedroom_WEST OFFSET=1m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
-OPENING WALL=Living_WEST OFFSET=1m WIDTH=3m
+WINDOW WALL=Bedroom_RIGHT OFFSET=1m WIDTH=2m CURTAINS=TRUE
+DOOR WALL=Bedroom_LEFT OFFSET=1m WIDTH=0.8m HINGE=LEFT OPENING=INWARD
+OPENING WALL=Living_LEFT OFFSET=1m WIDTH=3m
 ```
 
 Openings use the same wall coordinates as furniture. `CURTAINS=TRUE` hangs curtains at a window: they take 150 mm from the wall and run 200 mm past each side, and furniture may not stand there. `HINGE` is `LEFT` or `RIGHT` as seen from inside the named room and defaults to `LEFT`. `OPENING` is `INWARD` or `OUTWARD` relative to that room and defaults to `INWARD`.

@@ -10,9 +10,9 @@ weight: 5
 ```text
 $ plandl check house.plandl
 house.plandl: valid, 13 warnings
-house.plandl:4:1: warning UNREACHABLE_ROOM Bedroom2 (BEDROOM) has no door or opening. It borders: Bedroom (BEDROOM) W, outside E/S/N.
-house.plandl:6:1: warning WINDOW_IN_INNER_WALL The window on Kitchen_EAST is in the inner wall shared with Bedroom. Windows belong in outer walls.
-house.plandl:2:1: warning NO_WINDOW Kitchen (KITCHEN) has no window. It has outer walls on side W, S, N; add for example WINDOW WALL=Kitchen_WEST OFFSET=500mm WIDTH=1200mm.
+house.plandl:4:1: warning UNREACHABLE_ROOM Bedroom2 (BEDROOM) has no door or opening. It borders: Bedroom (BEDROOM) LEFT, outside RIGHT/BOTTOM/TOP.
+house.plandl:6:1: warning WINDOW_IN_INNER_WALL The window on Kitchen_RIGHT is in the inner wall shared with Bedroom. Windows belong in outer walls.
+house.plandl:2:1: warning NO_WINDOW Kitchen (KITCHEN) has no window. It has outer walls on side LEFT, BOTTOM, TOP; add for example WINDOW WALL=Kitchen_LEFT OFFSET=500mm WIDTH=1200mm.
 ...
 ROOM      TYPE     INNER SIZE   AREA      ACCESS   WINDOWS
 Kitchen   KITCHEN  3.9 x 3.9 m  15.21 m²  OUTSIDE  1

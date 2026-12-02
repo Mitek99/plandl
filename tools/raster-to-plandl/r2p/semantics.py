@@ -11,7 +11,7 @@ three interchangeable sources, all producing the same JSON:
 
 JSON shape (pixel boxes are in the ORIGINAL image):
   {"rooms": {"R0": {"type": "BEDROOM", "name": "Bedroom"}, ...},
-   "fixtures": [{"room": "R0", "type": "BED", "box": [x0, y0, x1, y1], "wall": "NORTH"}, ...]}
+   "fixtures": [{"room": "R0", "type": "BED", "box": [x0, y0, x1, y1], "wall": "TOP"}, ...]}
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ PROMPT = """You are labelling a residential floor plan for a converter that has 
 the walls, rooms, doors and windows. Do not measure anything else; only say what things are.
 
 Read two images with the Read tool:
-1. {image} - the original plan ({w}x{h} pixels). North is up.
+1. {image} - the original plan ({w}x{h} pixels).
 2. {annotated} - the same plan with each detected room tinted and tagged R0, R1, ...
 
 Rooms detected: {rooms}
@@ -120,7 +120,7 @@ Fixtures: list every drawn fixture and piece of furniture. FIXTURE is one of {fi
 A cooktop or cooker is OVEN, a fridge (often a snowflake symbol) is FRIDGE, a plain kitchen
 counter run is CABINET, a washing machine is WASHER. Text such as a shower label marks a SHOWER.
 box is the item's bounding box in pixels of image 1 (x right, y down), as tight as you can.
-wall is the room side the item's back stands against: NORTH (top), SOUTH, EAST (right), WEST,
+wall is the room side the item's back stands against, as drawn in image 1: TOP, BOTTOM, LEFT, RIGHT,
 or null for free-standing items such as dining tables.
 """
 
@@ -205,6 +205,8 @@ def apply(geo: Geometry, sem: dict) -> tuple[dict, dict, list, list]:
         if claimed is not None and str(claimed).lstrip("R") != str(rid):
             notes.append(f"{t}: model said {claimed}, box centre is in R{rid}; using R{rid}")
         wall = f.get("wall")
-        fixtures.append({"type": t, "room": rid, "box_mm": mm, "wall": wall if wall in ("NORTH", "SOUTH", "EAST", "WEST") else None,
+        # Older semantics files and some models answer with compass words; north is the top of the image.
+        wall = {"NORTH": "TOP", "SOUTH": "BOTTOM", "WEST": "LEFT", "EAST": "RIGHT"}.get(wall, wall)
+        fixtures.append({"type": t, "room": rid, "box_mm": mm, "wall": wall if wall in ("TOP", "BOTTOM", "RIGHT", "LEFT") else None,
                          "source": sem.get("source", "")})
     return types, names, fixtures, notes
