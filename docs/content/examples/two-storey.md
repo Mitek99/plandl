@@ -4,7 +4,7 @@ seoTitle: "Two-storey house: storeys, a stair, and a porch"
 description: "A two-storey house in PlanDL: two storeys on one grid, a half-turn stair with two flights and a landing, and a porch, passing plandl check --strict."
 ---
 
-{{< plandl-view name="two-storey" alt="PlanDL plan of a two-storey house, ground and upper storeys side by side, joined by a two-flight stair" >}}
+{{< plandl-view name="two-storey" alt="PlanDL plan of a two-storey house, ground and upper storeys side by side, joined by a two-flight stair" source=true >}}
 
 This is a schematic two-storey house on a 10 × 10 m block, with an entrance porch at the bottom of the plan. Use the **Storey** menu under the drawing to show one storey at a time.
 
@@ -24,5 +24,3 @@ STAIR NAME=Stair X=[3,4] Y=[3,4] UP=RIGHT TURN=RIGHT
 You step on at the left end of its top half, from the living room, climb toward the right, turn right on the landing at the right end, and climb back along the bottom half to the landing upstairs. The stair occupies the same cells on the storey above, where it is the stairwell, and keeps its name there. An opening on each storey connects it: `OPENING BETWEEN=[Living,Stair]` on its top side at the foot, and `OPENING BETWEEN=[Landing,Stair]` on its left side at the head. `plandl check` follows the stair from the porch to every room upstairs, and works out the steps: 19 risers of 168 mm, 300 mm treads, flights 1.05 m wide. The stair counts toward the circulation share on the ground storey; the stairwell above it has no floor area.
 
 Every upper room stands over a ground-floor room, so no `OVERHANG` is needed. The plan passes `plandl check --strict`.
-
-{{< plandl-source name="two-storey" >}}

@@ -7,8 +7,6 @@ aliases:
   - /compound-rooms/
 ---
 
-{{< plandl-view name="auto-extend" alt="Bedroom with a merged wardrobe" >}}
+{{< plandl-view name="auto-extend" alt="Bedroom with a merged wardrobe" source=true >}}
 
 `Bedroom` merges `Wardrobe`, so the wall between them is omitted and the bedroom's area includes both rectangles. Each member is its own rectangle; the parent lists its members in `MERGE` rather than covering them. The wardrobe keeps its own name for its walls (`Wardrobe_TOP`) and its own type.
-
-{{< plandl-source name="auto-extend" >}}
