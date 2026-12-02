@@ -53,9 +53,9 @@ Because the bedroom has `TYPE=BEDROOM`, `check` lists what it is missing: a door
 
 ## 6. Living room furniture
 
-{{< plandl-step name="06-living-furniture" alt="A sofa, a kitchen run and a dining table in the living room" >}}
+{{< plandl-step name="06-living-furniture" alt="A sofa, a kitchen run and a dining table against the top wall in the living room" >}}
 
-Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING` is the gap from the wall face, and `DEPTH` runs into the room. Without `DEPTH`, the type's standard depth is used. The dining table has `PADDING=1700mm`, so it stands in the room, away from the top wall: its chairs need 1100mm clear all round, and that keeps the clear floor behind them, corners included, off the kitchen run. `check` would report any piece that overlapped another, stood in a door's swing or in another's clearance; here everything is clear, and only the bedroom's bed is still missing.
+Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING` is the gap from the wall face, and `DEPTH` runs into the room. Without `DEPTH`, the type's standard depth is used. The sofa has `PADDING=100mm`, a small gap behind it. The dining table stands against the top wall, beside the kitchen run, so `CHAIRS=[FRONT,END]` puts chairs only on its open sides: two along the front and one at the right-hand end. Without `CHAIRS`, a table has chairs all round, and `check` would ask for 1100 mm of floor behind the ones against the wall. Each side with chairs keeps 1100 mm clear, enough to pull a chair out and walk behind it; the end facing the kitchen run has no chair and keeps a 700 mm walkway. `check` would report any piece that overlapped another, stood in a door's swing or in another's clearance; here everything is clear, and only the bedroom's bed is still missing.
 
 ## 7. Bedroom furniture
 

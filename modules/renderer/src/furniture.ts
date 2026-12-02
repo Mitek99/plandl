@@ -1,5 +1,5 @@
 import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH, tableChairs } from "@plandl/core";
-import type { ResolvedFurniture } from "@plandl/core";
+import type { FurnitureFace, ResolvedFurniture } from "@plandl/core";
 import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
 
@@ -137,22 +137,22 @@ function chairSymbol(x: number, y: number, back: "top" | "bottom" | "left" | "ri
 }
 
 /**
- * WIDTH x DEPTH is the tabletop. Chairs keep their real size and sit around it, tucked slightly under, where
- * tableChairs puts them (the core makes the clearance deeper on those sides): one per 650mm along the front and
- * the back, and one at each end when the table is at least 700mm deep.
+ * WIDTH x DEPTH is the tabletop. Chairs keep their real size and sit around it, tucked slightly under, on the sides
+ * the core resolved (CHAIRS, or by default the front and back, and the ends of a table at least 700mm deep): one per
+ * 650mm along the front and the back, and one at each end. The core makes the clearance deeper on those sides.
+ * The back (y < 0) is toward the table's wall.
  */
-function table(width: number, depth: number): string {
+function table(width: number, depth: number, sides: readonly FurnitureFace[] | undefined): string {
   const shapes: string[] = [];
-  const { perSide, ends } = tableChairs(width, depth);
-  for (let index = 0; index < perSide; index += 1) {
-    const x = width * (index + 0.5) / perSide - CHAIR / 2;
-    shapes.push(chairSymbol(x, -CHAIR + CHAIR_TUCK, "top"));
-    shapes.push(chairSymbol(x, depth - CHAIR_TUCK, "bottom"));
+  const chairs = tableChairs(width, depth, sides);
+  const has = (face: FurnitureFace): boolean => chairs.sides.includes(face);
+  for (let index = 0; index < chairs.perSide; index += 1) {
+    const x = width * (index + 0.5) / chairs.perSide - CHAIR / 2;
+    if (has("BACK")) shapes.push(chairSymbol(x, -CHAIR + CHAIR_TUCK, "top"));
+    if (has("FRONT")) shapes.push(chairSymbol(x, depth - CHAIR_TUCK, "bottom"));
   }
-  if (ends) {
-    shapes.push(chairSymbol(-CHAIR + CHAIR_TUCK, depth / 2 - CHAIR / 2, "left"));
-    shapes.push(chairSymbol(width - CHAIR_TUCK, depth / 2 - CHAIR / 2, "right"));
-  }
+  if (has("START")) shapes.push(chairSymbol(-CHAIR + CHAIR_TUCK, depth / 2 - CHAIR / 2, "left"));
+  if (has("END")) shapes.push(chairSymbol(width - CHAIR_TUCK, depth / 2 - CHAIR / 2, "right"));
   // The tabletop is drawn last so the tucked part of each chair is hidden under it.
   shapes.push(rect(0, 0, width, depth, FILLED_DETAIL, Math.min(width, depth) * 0.03));
   return shapes.join("");
@@ -291,7 +291,7 @@ function symbol(furniture: ResolvedFurniture): string {
     case "ARMCHAIR": return armchair(width, depth);
     case "TV_STAND": return tvStand(width, depth);
     case "LOUNGER": return lounger(width, depth);
-    case "TABLE": return table(width, depth);
+    case "TABLE": return table(width, depth, furniture.chairs);
     case "SINK": return sink(width, depth);
     case "TOILET": return toilet(width, depth);
     case "BATHTUB": return bath(width, depth);

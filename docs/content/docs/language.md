@@ -218,6 +218,13 @@ TV_STAND WALL=Living_LEFT OFFSET=1.2m WIDTH=1.6m
 LOUNGER WALL=Patio_TOP OFFSET=500mm WIDTH=700mm
 ```
 
+A `TABLE`'s `WIDTH` × `DEPTH` is its top, and chairs are drawn round it. `CHAIRS` lists the sides they stand on: `FRONT` (away from the wall), `BACK` (toward it), `START`, and `END`, or `[]` for none. Without it, chairs stand on the front and back, one per 650 mm of `WIDTH`, and at both ends of a table 700 mm or more deep. Leave `BACK` out to push a table against its wall, or leave out an end as well to put it in a corner:
+
+```text
+TABLE WALL=Kitchen_TOP OFFSET=1m WIDTH=1.2m CHAIRS=[FRONT,START,END]
+TABLE WALL=Dining_TOP OFFSET=0 WIDTH=1.2m DEPTH=800mm CHAIRS=[FRONT,END]
+```
+
 `CORNER=START` or `CORNER=END` makes a sofa L-shaped. `WIDTH` is its whole length on the wall, `DEPTH` is the seat, and at that end a second seated side reaches `RETURN` from the wall (1700 mm by default). Put that end in the room's corner and the sofa uses both walls. `CHAISE=START` or `CHAISE=END` adds a chaise longue at that end instead, with `RETURN` 1600 mm by default. `ARMCHAIR` is a single seat. `TV_STAND` is a low cabinet, 450 mm deep by default, drawn with the screen along its back; it is low enough to stand under a window, and keeps a 1.2 m viewing zone free in front of it, so a sofa facing it sits about 2 to 3 m from the screen. Furniture faces away from its wall, so a sofa faces the TV when it is on the opposite wall, or on the same side with `PADDING` so it stands free in the room. `LOUNGER` is a sun lounger for a terrace, drawn with its backrest against the wall.
 
 A `WARDROBE` is 700 mm deep unless `DEPTH` says otherwise, and never less than 600 mm: `plandl check` warns `WARDROBE_TOO_SHALLOW` below that. A wardrobe near the end of its wall should run right to the side wall: `plandl check` warns `WARDROBE_WALL_GAP` when an end stops less than 150 mm short of it, a slot too narrow to use.
@@ -234,7 +241,7 @@ Each furniture type has a standard clearance, measured from its footprint (for `
 
 Where two sides that meet at a corner both have a clearance, the corner between them is clear too, so the free floor runs on round the item and you can walk round it:
 
-- A dining `TABLE` keeps 1100 mm clear on every side its chairs stand on: 750 mm to pull a chair out and sit, and room to walk behind it. Chairs are drawn along the front and back, one per 650 mm of `WIDTH`, and at each end of a table 700 mm or more deep. A side without chairs (the ends of a narrower table) keeps a 700 mm walkway. The corners are clear as well.
+- A dining `TABLE` keeps 1100 mm clear on every side its chairs stand on (see `CHAIRS` under [Furniture](#furniture)): 750 mm to pull a chair out and sit, and room to walk behind it. A side without chairs keeps a 700 mm walkway, unless a wall is nearer than that: nobody walks between a table and a wall 300 mm away, so a side without chairs may stand against its wall (`PADDING` behind the table) or a side wall (the free wall beyond an end). If a table's chairs back onto a wall, `check` says which side to leave out of `CHAIRS`. The corners are clear as well.
 - A `BED` keeps 600 mm at the foot. A double bed (`WIDTH` 1200 mm or more) also keeps 600 mm along both sides and both foot corners, to walk round it and make it. A single bed keeps 600 mm along one side and the foot corner on that side; its other side may stand against a wall. The clear side is the one with more free wall beside the bed, so a single bed pushed into a corner is used from its open side.
 
 Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space. On the side a door swings into, the landing is at least as deep as the door is wide, so it covers the whole swing of the leaf. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, a TV stand, or a counter may stand under a window, a wardrobe may not.
