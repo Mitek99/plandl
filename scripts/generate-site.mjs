@@ -21,10 +21,19 @@ function checkReport(source) {
   return warnings.map((warning) => `line ${warning.location?.line ?? "-"}: ${warning.code} ${warning.message}`).join("\n") + "\n";
 }
 
+// Writes <base>.check (what plandl check reports) and <base>.inferred.plandl (the plan with every computed value written
+// after INFER, as plandl infer writes it), shown in the Check and Inferred tabs of a step or an example's Source panel.
+function writeInferredAndCheck(source, base) {
+  writeFileSync(`${base}.check`, checkReport(source));
+  execFileSync(process.execPath, [cli, "infer", source, "--output", `${base}.inferred.plandl`], { stdio: ["ignore", "ignore", "inherit"] });
+}
+
 for (const example of ["open-plan", "terrace", "auto-extend", "reference-house", "headline-house", "two-storey", "stair-shapes"]) {
   checkAndCompile(`examples/${example}.plandl`, `${outputDirectory}/${example}.svg`);
   // The source is embedded in the page and rendered in the browser; the SVG is the no-JavaScript fallback.
   copyFileSync(`examples/${example}.plandl`, `${outputDirectory}/${example}.plandl`);
+  // The Inferred and Check tabs of the example's Source panel (plandl-view with source=true).
+  writeInferredAndCheck(`examples/${example}.plandl`, `${outputDirectory}/${example}`);
 }
 
 // Line diff (LCS) listing only removed and added lines, used to show what each step changes.
@@ -65,9 +74,7 @@ for (const file of readdirSync(stepsDirectory).filter((name) => name.endsWith(".
   const source = `${stepsDirectory}/${file}`;
   checkAndCompile(source, `${stepsOutput}/${step}.svg`, { strict: false });
   copyFileSync(source, `${stepsOutput}/${file}`);
-  writeFileSync(`${stepsOutput}/${step}.check`, checkReport(source));
-  // The same plan with every computed value written after INFER, shown in the step's "Inferred" tab.
-  execFileSync(process.execPath, [cli, "infer", source, "--output", `${stepsOutput}/${step}.inferred.plandl`], { stdio: ["ignore", "ignore", "inherit"] });
+  writeInferredAndCheck(source, `${stepsOutput}/${step}`);
   const text = readFileSync(source, "utf8");
   // The first step's changes are all of its lines.
   writeFileSync(`${stepsOutput}/${step}.diff`, changedLines(previous ?? "", text));

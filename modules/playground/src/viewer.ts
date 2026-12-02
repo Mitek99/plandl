@@ -8,7 +8,8 @@ import { syncStoreyPicker } from "./storey-picker.js";
 // with "Grid lines" and "Clearances" checkboxes. Each kind stays in sync across the page; the grid choice is remembered.
 // "Rotate" (a quarter turn clockwise) and "Mirror" (left to right) turn a plan to suit a site; like the storey select of
 // a plan with storeys, they apply to their own figure only. They turn the source (orientSource), not the picture, so the
-// wall named _TOP is always the one drawn at the top. Under a tutorial step, the Source tab shows the turned source too.
+// wall named _TOP is always the one drawn at the top. Under a tutorial step, and in an example's Source panel, the
+// Source tab shows the turned source too. The "Source" button of an example opens and closes that panel.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];
 const toggles = views
@@ -28,7 +29,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   if (!canvas) return;
   const { rotate, mirror } = orientations[index]!;
   const source = orientSource(view.dataset.source ?? "", rotate / 90, mirror);
-  showStepSource(view, source, rotate !== 0 || mirror);
+  showTurnedSource(view, source, rotate !== 0 || mirror);
   const parsed = parsePlan(source);
   const plan = resolvePlan(parsed.document, parsed.diagnostics);
   const errors = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
@@ -56,13 +57,24 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
 }
 
 /**
- * A tutorial step (plandl-step) puts tabs after its figure. While the plan is turned, its Source tab shows the turned
- * source and a note says the other tabs still describe the plan as written.
+ * The tabs after a figure: a tutorial step's (plandl-step), or an example's Source panel (a <details> after the figure).
  */
-function showStepSource(view: HTMLElement, source: string, turned: boolean): void {
-  const tabs = view.nextElementSibling;
-  if (!tabs?.classList.contains("plandl-step-views")) return;
-  const button = [...tabs.querySelectorAll<HTMLElement>("[role=tab]")].find((tab) => tab.textContent?.trim() === "Source");
+function tabsAfter(view: HTMLElement): HTMLElement | undefined {
+  const next = view.nextElementSibling;
+  if (next?.classList.contains("plandl-step-views")) return next as HTMLElement;
+  if (next?.classList.contains("plandl-source-panel")) return next.querySelector<HTMLElement>(".plandl-source-views") ?? undefined;
+  return undefined;
+}
+
+/**
+ * While the plan is turned, the Source tab after its figure shows the turned source, and a note says the other tabs
+ * still describe the plan as written.
+ */
+function showTurnedSource(view: HTMLElement, source: string, turned: boolean): void {
+  const tabs = tabsAfter(view);
+  if (!tabs) return;
+  const buttons = [...tabs.querySelectorAll<HTMLElement>("[role=tab]")];
+  const button = buttons.find((tab) => tab.textContent?.trim() === "Source");
   const panelId = button?.getAttribute("aria-controls");
   const code = panelId ? document.getElementById(panelId)?.querySelector<HTMLElement>("pre code") : undefined;
   if (code) {
@@ -71,12 +83,34 @@ function showStepSource(view: HTMLElement, source: string, turned: boolean): voi
   }
   let note = tabs.querySelector<HTMLElement>(".plandl-turned-note");
   if (turned && !note) {
+    const others = buttons.map((tab) => tab.textContent?.trim() ?? "").filter((name) => name !== "Source");
+    const list = others.length > 1 ? `${others.slice(0, -1).join(", ")} and ${others.at(-1)}` : others.join("");
     note = document.createElement("p");
     note.className = "plandl-turned-note";
-    note.textContent = "The plan is turned: Source shows it turned; Changes, Inferred and Check show it as written.";
+    note.textContent = `The plan is turned: Source shows it turned; ${list} show it as written.`;
     tabs.prepend(note);
   }
   if (!turned) note?.remove();
+}
+
+/**
+ * An example's "Source" button opens and closes the Source panel under its figure. The panel is a <details>, so it
+ * opens on its own summary without JavaScript; with it, the button in the controls takes the summary's place.
+ */
+function connectSourcePanel(view: HTMLElement): void {
+  const button = view.querySelector<HTMLButtonElement>(".plandl-source-toggle");
+  const panelId = button?.getAttribute("aria-controls");
+  const panel = panelId ? document.getElementById(panelId) : null;
+  if (!button || !(panel instanceof HTMLDetailsElement)) return;
+  const summary = panel.querySelector<HTMLElement>(":scope > summary");
+  if (summary) summary.hidden = true;
+  const sync = () => button.setAttribute("aria-expanded", String(panel.open));
+  button.addEventListener("click", () => {
+    panel.open = !panel.open;
+    sync();
+  });
+  panel.addEventListener("toggle", sync);
+  sync();
 }
 
 function renderAll(grid: boolean): void {
@@ -102,6 +136,7 @@ for (const toggle of clearanceToggles) {
 }
 
 views.forEach((view, index) => {
+  connectSourcePanel(view);
   view.querySelector<HTMLSelectElement>(".plandl-storey-select")?.addEventListener("change", () => render(view, index, showGrid));
   const orientation = orientations[index]!;
   const rotateButton = view.querySelector<HTMLButtonElement>(".plandl-rotate");

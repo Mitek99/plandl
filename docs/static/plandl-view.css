@@ -64,7 +64,14 @@
 
 .plandl-view-controls button:hover { color: var(--color-ink); }
 .plandl-view-controls button:active { color: var(--color-accent-deep); }
-.plandl-view-controls button[aria-pressed="true"] { color: var(--color-accent-deep); font-weight: 600; }
+.plandl-view-controls button[aria-pressed="true"],
+.plandl-view-controls button[aria-expanded="true"] { color: var(--color-accent-deep); font-weight: 600; }
+
+/* The code sign of the Source button and summary: two glyphs, so set smaller than the single arrows. */
+.plandl-view-controls .plandl-source-toggle span,
+details.plandl-source-panel > summary span {
+  font: 500 0.85em / 1 var(--font-outlier);
+}
 
 .plandl-view-controls button:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -161,3 +168,34 @@
   color: var(--color-ink-2);
   font: 400 0.8125rem / 1.5 var(--font-outlier);
 }
+
+/* An example's Source panel (Source, Inferred and Check tabs), directly under the figure's controls. With JavaScript the
+   "Source" button opens it and its summary is hidden; without, the summary is the only control, set like the others. */
+details.plandl-source-panel {
+  margin: calc(-1 * var(--space-lg)) 0 var(--space-lg);
+  border-top: 0;
+}
+
+details.plandl-source-panel > summary {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+details.plandl-source-panel > summary::-webkit-details-marker { display: none; }
+details.plandl-source-panel > summary:hover { color: var(--color-ink); }
+details.plandl-source-panel[open] > summary { color: var(--color-accent-deep); font-weight: 600; }
+details.plandl-source-panel > summary[hidden] { display: none; }
+
+details.plandl-source-panel > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
