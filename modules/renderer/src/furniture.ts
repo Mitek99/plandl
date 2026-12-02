@@ -250,6 +250,19 @@ function dishwasher(width: number, height: number): string {
   return shapes.join("");
 }
 
+/** A low cabinet with doors on its front and a flat screen standing on a foot along its back (y = 0 is the wall). */
+function tvStand(width: number, height: number): string {
+  const shapes = [rect(0, 0, width, height, OUTLINE, Math.min(width, height) * 0.04)];
+  const doors = Math.max(2, Math.round(width / 600));
+  for (let index = 1; index < doors; index += 1) {
+    shapes.push(line(width * index / doors, height * 0.55, width * index / doors, height));
+  }
+  const panel = Math.max(30, height * 0.1);
+  shapes.push(rect(width * 0.4, height * 0.12 + panel, width * 0.2, height * 0.18, FILLED_DETAIL, height * 0.03));
+  shapes.push(rect(width * 0.1, height * 0.12, width * 0.8, panel, FILLED_DETAIL));
+  return shapes.join("");
+}
+
 function fridge(width: number, height: number): string {
   return [
     rect(0, 0, width, height),
@@ -276,6 +289,7 @@ function symbol(furniture: ResolvedFurniture): string {
       return wing.at === "END" ? body : mirrored(width, body);
     }
     case "ARMCHAIR": return armchair(width, depth);
+    case "TV_STAND": return tvStand(width, depth);
     case "LOUNGER": return lounger(width, depth);
     case "TABLE": return table(width, depth);
     case "SINK": return sink(width, depth);

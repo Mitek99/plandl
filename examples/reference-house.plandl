@@ -49,10 +49,17 @@ WINDOW WALL=MainBedroom_TOP OFFSET=725mm WIDTH=1.59m
 SINK WALL=LivingExt_LEFT OFFSET=3195mm WIDTH=730mm DEPTH=620mm
 OVEN WALL=LivingExt_LEFT OFFSET=1665mm WIDTH=810mm DEPTH=620mm
 FRIDGE WALL=LivingExt_BOTTOM OFFSET=1.32m WIDTH=1.65m DEPTH=520mm
-TABLE WALL=Living_TOP OFFSET=3790mm PADDING=1100mm WIDTH=1600mm DEPTH=900mm
-SOFA WALL=Living_RIGHT OFFSET=2100mm PADDING=1.96m WIDTH=1.84m DEPTH=950mm
+# The kitchen island stands 1m from the counters on the left wall and clear of the aisle in front of the bottom run.
+ISLAND WALL=LivingExt_LEFT OFFSET=1665mm PADDING=1680mm WIDTH=1.8m DEPTH=900mm
+# The dining table stands right of the island, under the top window, 1.1m clear of the right wall.
+TABLE WALL=Living_TOP OFFSET=4980mm PADDING=1100mm WIDTH=1600mm DEPTH=900mm
+# The sitting area: the TV on the right wall, the sofa facing it from 1.5m away and an armchair facing down between
+# them, all above the walk from the entrance to the hall door.
+TV_STAND WALL=Living_RIGHT OFFSET=1090mm WIDTH=1.6m
+SOFA WALL=Living_LEFT OFFSET=990mm PADDING=1355mm WIDTH=1.8m DEPTH=950mm
+ARMCHAIR WALL=Living_TOP OFFSET=6055mm PADDING=3335mm WIDTH=850mm
 BED WALL=MainBedroom_RIGHT OFFSET=1950mm WIDTH=1.6m DEPTH=2.07m NIGHTSTANDS=BOTH
-WARDROBE WALL=MainBedroom_BOTTOM OFFSET=975mm WIDTH=2m DEPTH=600mm
+WARDROBE WALL=MainBedroom_BOTTOM OFFSET=975mm WIDTH=2.2m DEPTH=600mm
 # The study: a sofa in the bottom left corner, a desk in the top left corner under the window.
 SOFA WALL=Study_BOTTOM OFFSET=0mm WIDTH=2m
 DESK WALL=Study_TOP OFFSET=0mm WIDTH=1.4m DEPTH=700mm
@@ -65,10 +72,12 @@ BATHTUB WALL=Bathroom_BOTTOM OFFSET=35mm WIDTH=1.78m DEPTH=930mm CLEARANCE=0
 SINK WALL=ShowerRoom_TOP OFFSET=50mm WIDTH=310mm DEPTH=560mm
 SHOWER WALL=ShowerRoom_TOP OFFSET=775mm WIDTH=850mm DEPTH=910mm
 TOILET WALL=ShowerRoom_RIGHT OFFSET=275mm PADDING=270mm WIDTH=540mm DEPTH=560mm
-BED WALL=Bedroom3_RIGHT OFFSET=600mm WIDTH=1.6m DEPTH=2.05m NIGHTSTANDS=BOTH
-WARDROBE WALL=Bedroom3_TOP OFFSET=1.2m WIDTH=1.55m DEPTH=600mm
-WARDROBE WALL=Wardrobe_TOP OFFSET=85mm WIDTH=2.29m DEPTH=600mm
+# The bed stands on the left wall, clear of the wardrobe that runs from the door to the right wall.
+BED WALL=Bedroom3_LEFT OFFSET=600mm WIDTH=1.6m DEPTH=2.05m NIGHTSTANDS=BOTH
+WARDROBE WALL=Bedroom3_TOP OFFSET=1.2m WIDTH=1975mm DEPTH=600mm
+# The walk-in wardrobe: one unit along the top wall from wall to wall, and one down the right wall to meet it.
+WARDROBE WALL=Wardrobe_TOP OFFSET=0mm WIDTH=2455mm DEPTH=600mm
+WARDROBE WALL=Wardrobe_RIGHT OFFSET=0mm WIDTH=980mm DEPTH=600mm
 CABINET WALL=LivingExt_LEFT OFFSET=1010mm WIDTH=650mm DEPTH=680mm
 CABINET WALL=LivingExt_LEFT OFFSET=2475mm WIDTH=710mm DEPTH=680mm
 DISHWASHER WALL=LivingExt_BOTTOM OFFSET=720mm WIDTH=600mm DEPTH=520mm
-WARDROBE WALL=Wardrobe_RIGHT OFFSET=100mm WIDTH=870mm DEPTH=600mm
