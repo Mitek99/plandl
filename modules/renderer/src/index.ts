@@ -148,6 +148,11 @@ export interface RenderOptions {
   rotate?: number;
   /** Mirror the drawing left to right (before turning it). Labels stay readable. */
   mirror?: boolean;
+  /**
+   * Keep room for the grid markers on every side even when the grid is off, so turning the grid on and off neither
+   * moves nor rescales the plan. Used by the interactive viewers.
+   */
+  keepGridSpace?: boolean;
 }
 
 /**
@@ -320,8 +325,11 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   };
   // Grid markers sit outside the plan: X markers above it, Y markers to its left.
   const gridRadius = Math.max(140, (planBounds.maxX - planBounds.minX) / 70);
-  const gridSpace = options.grid ? gridRadius * 3.4 : 0;
-  const panelWidth = planBounds.maxX - planBounds.minX + gridSpace;
+  const gridSpace = options.grid || options.keepGridSpace ? gridRadius * 3.4 : 0;
+  // keepGridSpace keeps the same band on the far sides too, so the plan stays centred and the sheet keeps its size
+  // whether or not the grid is drawn.
+  const farSpace = options.keepGridSpace ? gridSpace : 0;
+  const panelWidth = planBounds.maxX - planBounds.minX + gridSpace + farSpace;
   const gap = parts.length > 1 ? Math.max(1200, panelWidth * 0.12) : 0;
   // Label sizes follow the drawing width so labels stay readable once the SVG is scaled to fit a page:
   // a name is 1/32 of the width (about 18px when the drawing is shown 580px wide), never below the old fixed sizes.
@@ -331,7 +339,7 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   const areaSize = Math.max(140, sheetWidth / 40);
   const titleSpace = plan.storeys ? nameSize * 2.2 : 0;
   const minX = planBounds.minX - gridSpace;
-  const minY = planBounds.minY;
+  const minY = planBounds.minY - farSpace;
   const maxY = planBounds.maxY + gridSpace + titleSpace;
   const margin = 500;
   // The storey titles stay put; each storey's drawing (plan and grid markers, below its title) is turned and mirrored

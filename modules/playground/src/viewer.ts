@@ -41,7 +41,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const control = select?.closest<HTMLElement>(".plandl-storey-label");
   const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
   const { rotate, mirror } = orientations[index]!;
-  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey, rotate, mirror });
+  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey, rotate, mirror, keepGridSpace: true });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
