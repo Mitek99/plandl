@@ -229,11 +229,16 @@ Furniture is only usable with free floor next to it: an aisle to work at a count
 - A clearance may not run into a wall (`CLEARANCE_INTO_WALL`): a kitchen counter needs 1 m of floor in front of it, not a wall at 800 mm.
 - Clearances may overlap each other. One aisle serves the counters on both sides of a galley, and a bed's side and a wardrobe's front can share the same strip of floor.
 
-Each furniture type has a standard clearance, measured from its footprint (for `TABLE` and `DESK`, from the top, so the chairs stand in it). The values are listed on the [Defaults](../defaults/#clearances) page: 1 m in front of kitchen units, 900 mm in front of a desk or a wardrobe and all round a dining table, 600 mm at the foot of a bed and on both sides of a double bed, and an activity space 800 mm wide and 600 mm deep in front of a toilet. Kitchen units on perpendicular walls meet in the corner of an L and do not block each other; neither do two wardrobes.
+Each furniture type has a standard clearance, measured from its footprint (for `TABLE` and `DESK`, from the top, so the chairs stand in it). The values are listed on the [Defaults](../defaults/#clearances) page: 1 m in front of kitchen units, 900 mm in front of a desk or a wardrobe, and an activity space 800 mm wide and 600 mm deep in front of a toilet. Kitchen units on perpendicular walls meet in the corner of an L and do not block each other; neither do two wardrobes.
+
+Where two sides that meet at a corner both have a clearance, the corner between them is clear too, so the free floor runs on round the item and you can walk round it:
+
+- A dining `TABLE` keeps 1100 mm clear on every side its chairs stand on: 750 mm to pull a chair out and sit, and room to walk behind it. Chairs are drawn along the front and back, one per 650 mm of `WIDTH`, and at each end of a table 700 mm or more deep. A side without chairs (the ends of a narrower table) keeps a 700 mm walkway. The corners are clear as well.
+- A `BED` keeps 600 mm at the foot. A double bed (`WIDTH` 1200 mm or more) also keeps 600 mm along both sides and both foot corners, to walk round it and make it. A single bed keeps 600 mm along one side and the foot corner on that side; its other side may stand against a wall. The clear side is the one with more free wall beside the bed, so a single bed pushed into a corner is used from its open side.
 
 Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space. On the side a door swings into, the landing is at least as deep as the door is wide, so it covers the whole swing of the leaf. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, or a counter may stand under a window, a wardrobe may not.
 
-`CLEARANCE` overrides the standard depth on every side the item has one, and `CLEARANCE=0` turns it off. Use it for a deliberate exception, and say why in a comment:
+`CLEARANCE` overrides the standard depth on every side the item has one, corners included (a table's sides with and without chairs alike), and `CLEARANCE=0` turns it off. Use it for a deliberate exception, and say why in a comment:
 
 ```text
 # A walk-in dressing room: 700mm in front of the rail is enough.
@@ -241,4 +246,4 @@ WARDROBE WALL=Dressing_TOP OFFSET=200mm WIDTH=2400mm CLEARANCE=700mm
 DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm CLEARANCE=1.2m
 ```
 
-`plandl compile --clearances` shades every clearance (furniture amber, doors and openings green, windows blue), and the documentation viewers have a Clearances toggle. Resolved JSON lists each item's `clearance` as rectangles with the side they are on (`FRONT`, `BACK`, `START`, `END`) and their depth.
+`plandl compile --clearances` shades every clearance (furniture amber, doors and openings green, windows blue), and the documentation viewers have a Clearances toggle. Resolved JSON lists each item's `clearance` as rectangles with the side they are on (`FRONT`, `BACK`, `START`, `END`, or a corner: `FRONT_START`, `FRONT_END`, `BACK_START`, `BACK_END`) and their depth.

@@ -119,6 +119,23 @@ function curtainSymbol(area: Point[], frame: Frame): string {
 }
 
 /**
+ * One piece of furniture's clearance: its side and corner rectangles filled, and a dashed outline round the
+ * whole, without the edges where one of its rectangles meets the next (a side and the corner beyond it).
+ */
+function furnitureClearanceShape(areas: Point[][], frame: Frame, fill: string, stroke: string): string {
+  const key = (point: Point): string => `${Math.round(point.x)},${Math.round(point.y)}`;
+  const edges = areas.flatMap((area) => area.map((point, index) => [point, area[(index + 1) % area.length]!] as const));
+  const count = new Map<string, number>();
+  const edgeKey = ([a, b]: readonly [Point, Point]): string => [key(a), key(b)].sort().join(" ");
+  for (const edge of edges) count.set(edgeKey(edge), (count.get(edgeKey(edge)) ?? 0) + 1);
+  const outline = edges.filter((edge) => count.get(edgeKey(edge)) === 1).map(([a, b]) => line(a, b, frame, ""));
+  return [
+    ...areas.map((area) => polygon(area, frame, `fill="${fill}" fill-opacity="0.16" stroke="none"`)),
+    `<g stroke="${stroke}" stroke-width="10" stroke-dasharray="50 35">${outline.join("")}</g>`
+  ].join("");
+}
+
+/**
  * Every clearance, translucent so that where two overlap the floor shows darker, with a dashed edge:
  * amber for furniture, green for the landings at doors and openings, blue in front of windows.
  */
@@ -126,7 +143,7 @@ function clearanceOverlay(plan: ResolvedPlan, frame: Frame): string {
   const style = (fill: string, stroke: string): string => `fill="${fill}" fill-opacity="0.16" stroke="${stroke}" stroke-width="10" stroke-dasharray="50 35"`;
   const output = ['<g class="plandl-clearances">'];
   for (const item of plan.furniture) {
-    for (const clearance of item.clearance) output.push(polygon(clearance.area, frame, style("#d69e2e", "#b7791f")));
+    if (item.clearance.length > 0) output.push(furnitureClearanceShape(item.clearance.map((clearance) => clearance.area), frame, "#d69e2e", "#b7791f"));
   }
   for (const opening of plan.openings) {
     if (opening.inferred) continue;
