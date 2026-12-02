@@ -227,6 +227,18 @@ TABLE WALL=Dining_TOP OFFSET=0 WIDTH=1.2m DEPTH=800mm CHAIRS=[FRONT,END]
 
 `CORNER=START` or `CORNER=END` makes a sofa L-shaped. `WIDTH` is its whole length on the wall, `DEPTH` is the seat, and at that end a second seated side reaches `RETURN` from the wall (1700 mm by default). Put that end in the room's corner and the sofa uses both walls. `CHAISE=START` or `CHAISE=END` adds a chaise longue at that end instead, with `RETURN` 1600 mm by default. `ARMCHAIR` is a single seat. `TV_STAND` is a low cabinet, 450 mm deep by default, drawn with the screen along its back; it is low enough to stand under a window, and keeps a 1.2 m viewing zone free in front of it, so a sofa facing it sits about 2 to 3 m from the screen. Furniture faces away from its wall, so a sofa faces the TV when it is on the opposite wall, or on the same side with `PADDING` so it stands free in the room. `LOUNGER` is a sun lounger for a terrace, drawn with its backrest against the wall.
 
+A plain `SHOWER` is a tray with its door along the front. Four other enclosures, the common shapes in bathroom catalogues, are written like a corner sofa, with the shape set to the end it belongs at:
+
+```text
+SHOWER WALL=Bathroom_TOP OFFSET=0 WIDTH=900mm QUADRANT=START
+SHOWER WALL=Ensuite_RIGHT OFFSET=1.1m WIDTH=1200mm DEPTH=800mm QUADRANT=END
+SHOWER WALL=ShowerRoom_TOP OFFSET=0 WIDTH=900mm PENTAGON=START
+SHOWER WALL=Cloakroom_LEFT OFFSET=0 WIDTH=800mm DEPTH=800mm CORNER=START
+SHOWER WALL=Bathroom_BOTTOM OFFSET=0 WIDTH=1400mm WALK_IN=END
+```
+
+`QUADRANT` has a curved sliding door, `PENTAGON` a door on the diagonal, and `CORNER` two sliding doors that meet at the outer corner. All three stand in a room corner and are entered across it, so the end you name must be in the corner: `OFFSET=0` for `START`, or the wall's length minus `WIDTH` for `END`, with no `PADDING`. `plandl check` warns `SHOWER_NOT_IN_CORNER` otherwise, and says which `OFFSET` puts it there. `WIDTH` × `DEPTH` is the tray; `DEPTH` defaults to 900 mm, so write it for an 800 mm or an offset tray. `WALK_IN` has a fixed glass screen along its front and the open entry at the end you name. A shaped shower needs less free floor than a plain one: only the space in front of its entry (see [Clearances](#clearances)).
+
 A `WARDROBE` is 700 mm deep unless `DEPTH` says otherwise, and never less than 600 mm: `plandl check` warns `WARDROBE_TOO_SHALLOW` below that. A wardrobe near the end of its wall should run right to the side wall: `plandl check` warns `WARDROBE_WALL_GAP` when an end stops less than 150 mm short of it, a slot too narrow to use.
 
 ## Clearances
@@ -237,7 +249,7 @@ Furniture is only usable with free floor next to it: an aisle to work at a count
 - A clearance may not run into a wall (`CLEARANCE_INTO_WALL`): a kitchen counter needs 1 m of floor in front of it, not a wall at 800 mm.
 - Clearances may overlap each other. One aisle serves the counters on both sides of a galley, and a bed's side and a wardrobe's front can share the same strip of floor.
 
-Each furniture type has a standard clearance, measured from its footprint (for `TABLE` and `DESK`, from the top, so the chairs stand in it). The values are listed on the [Defaults](../defaults/#clearances) page: 1 m in front of kitchen units, 900 mm in front of a desk or a wardrobe, a 1.2 m viewing zone in front of a TV stand, and an activity space 800 mm wide and 600 mm deep in front of a toilet. Kitchen units on perpendicular walls meet in the corner of an L and do not block each other; neither do two wardrobes.
+Each furniture type has a standard clearance, measured from its footprint (for `TABLE` and `DESK`, from the top, so the chairs stand in it). The values are listed on the [Defaults](../defaults/#clearances) page: 1 m in front of kitchen units, 900 mm in front of a desk or a wardrobe, a 1.2 m viewing zone in front of a TV stand, and an activity space 800 mm wide and 600 mm deep in front of a toilet. A plain shower keeps 700 mm along its front; a `QUADRANT`, `PENTAGON` or `CORNER` shower only a 700 × 700 mm square in front of its corner door, turned to face it, and a `WALK_IN` shower 900 × 700 mm at its open end. Kitchen units on perpendicular walls meet in the corner of an L and do not block each other; neither do two wardrobes.
 
 Where two sides that meet at a corner both have a clearance, the corner between them is clear too, so the free floor runs on round the item and you can walk round it:
 

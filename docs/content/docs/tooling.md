@@ -45,7 +45,7 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 ## Furniture symbols
 
-The renderer includes pictograms for `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TV_STAND`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`. Symbols use the declared footprint and rotate to point into the room from the host wall. Doors are drawn with their leaf, hinged at the wall face, and the arc it sweeps; windows with their glass and the reveal through the wall; curtains as a gathered line along the wall.
+The renderer includes pictograms for `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TV_STAND`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`. Symbols use the declared footprint and rotate to point into the room from the host wall. Doors are drawn with their leaf, hinged at the wall face, and the arc it sweeps; windows with their glass and the reveal through the wall; curtains as a gathered line along the wall. A shaped shower is drawn as its tray: `QUADRANT` with its curved front and sliding door, `PENTAGON` with the door on its diagonal, `CORNER` with a fixed panel and a sliding door on each front side meeting at the outer corner, and `WALK_IN` with its screen along the front up to the open entry; its `<g>` carries `data-shape` like a corner sofa's.
 
 ## Deliberate non-goals
 
