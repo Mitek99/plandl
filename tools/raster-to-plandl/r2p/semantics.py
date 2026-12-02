@@ -113,6 +113,8 @@ TYPE is one of {types} or null. Rules:
 - halls, corridors, vestibules -> CIRCULATION; a small room holding only wardrobes or shelves
   -> STORAGE; laundry, boiler or technical room -> UTILITY. If you cannot tell, use null.
 Names are short CamelCase words such as Living, Kitchen, Bedroom, Bathroom, Hall, Storage.
+Never put a compass direction (North, West, ...) in a name: the plan may be rotated. Rooms
+that share a name are numbered for you (Bedroom1, Bedroom2).
 
 Fixtures: list every drawn fixture and piece of furniture. FIXTURE is one of {fixtures}.
 A cooktop or cooker is OVEN, a fridge (often a snowflake symbol) is FRIDGE, a plain kitchen

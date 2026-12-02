@@ -104,7 +104,7 @@ Red pins are hard defects and amber pins are blocked approaches. The drawings ar
 This shows the gap was not about LLMs. Without relational checks, a careful human author ships the same defects.
 
 - {{< pin 1 >}}Wardrobe, {{< pin 2 >}}Laundry and {{< pin 3 >}}Shower have no door or opening.
-- {{< pin 4 >}}BedroomNorthWest's only door opens into the WC: `OFFSET=3000mm` on its south wall lands on the WC's wall.
+- {{< pin 4 >}}MainBedroom's only door opens into the WC: `OFFSET=3000mm` on its south wall lands on the WC's wall.
 - {{< pin 6 >}}The living-room cabinet and the kitchen fridge overlap by 0.40 m². The island also touches the fridge {{< pin 7 >}} and the table {{< pin 5 >}}.
 - {{< pin 8 >}}The bathtub fills the swing of the bathroom door; the room is only 1.53 m deep.
 - {{< pin 9 >}}The WC basin is inside the WC door's swing, and {{< pin 10 >}} the entrance and bedroom doors collide in the hall.
@@ -193,7 +193,7 @@ The three wall thicknesses worked invisibly. `INFER` existed for generated sourc
    ```text
    reference-house.plandl:8:1   warning UNREACHABLE_ROOM   Laundry has no door or opening. Neighbours: Wardrobe (S), Hall (E), WC (E), Shower (N).
    reference-house.plandl:40:1  warning FURNITURE_OVERLAP  CABINET on Living_WEST overlaps FRIDGE on Kitchen_WEST by 0.40 m².
-   reference-house.plandl:47:1  warning DOOR_SWING_BLOCKED BATHTUB (depth 800) is inside the 800 mm swing of the door on BathroomNorth_SOUTH; room depth is 1525 mm.
+   reference-house.plandl:47:1  warning DOOR_SWING_BLOCKED BATHTUB (depth 800) is inside the 800 mm swing of the door on Bathroom_SOUTH; room depth is 1525 mm.
    reference-house.plandl: valid, 3 warnings
    ```
 

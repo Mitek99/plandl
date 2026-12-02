@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import os
 import subprocess
 import tempfile
@@ -114,9 +115,17 @@ class RoomOut:
     label: str | None = None
 
 
+# A plan can be rotated or mirrored, so a name like BedroomNorth stops being true. Compass words are
+# dropped from names; rooms left sharing a name are numbered instead (Bedroom1, Bedroom2).
+_COMPASS = {a + b for a in ("", "north", "south") for b in ("", "east", "west")} - {""}
+
+
 def _clean_name(raw: str) -> str:
     words = [w for w in "".join(ch if ch.isalnum() else " " for ch in raw).split() if w]
-    name = "".join(w[0].upper() + w[1:] for w in words) or "Room"
+    parts = [p for w in words for p in re.split(r"(?<=[a-z0-9])(?=[A-Z])", w[0].upper() + w[1:])]
+    name = "".join(p for p in parts if p.lower() not in _COMPASS)
+    if not name:
+        return ""
     return "Room" + name if name[0].isdigit() else name
 
 
@@ -127,7 +136,7 @@ def name_rooms(geo: Geometry, types: dict[int, str | None], names: dict[int, str
     base = {}
     for r in geo.rooms:
         t = types.get(r.id)
-        base[r.id] = _clean_name(names.get(r.id) or TYPE_NAMES.get(t or "", "Room"))
+        base[r.id] = _clean_name(names.get(r.id) or "") or _clean_name(TYPE_NAMES.get(t or "", "Room")) or "Room"
     totals: dict[str, int] = {}
     for b in base.values():
         totals[b] = totals.get(b, 0) + 1
