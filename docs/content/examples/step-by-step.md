@@ -7,7 +7,7 @@ aliases:
   - /step-by-step/
 ---
 
-This page builds one small house in seven steps, the way an author (or an agent) would: add something, run `plandl check`, read what it reports, and fix that next. Each step is a complete plan. Under each drawing is the real output of `plandl check` for that step. The documentation build runs every step through the compiler, so the page cannot drift from what the tools say.
+This page builds one small house in seven steps, the way an author (or an agent) would: add something, run `plandl check`, read what it reports, and fix that next. Each step is a complete plan. Under each drawing you can switch between the lines that changed, the full source, the source with everything the compiler infers written after `INFER` (what `plandl infer` writes), and the real output of `plandl check` for that step. The choice applies to every step on the page. The documentation build runs every step through the compiler, so the page cannot drift from what the tools say.
 
 The sources are in the repository at `examples/step-by-step/`. You can check any step yourself:
 

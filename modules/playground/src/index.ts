@@ -11,10 +11,15 @@ const diagnostics = document.querySelector<HTMLUListElement>("#plandl-diagnostic
 const gridToggle = document.querySelector<HTMLInputElement>("#plandl-grid");
 const clearanceToggle = document.querySelector<HTMLInputElement>("#plandl-clearances");
 const storeySelect = document.querySelector<HTMLSelectElement>("#plandl-storey");
+const rotateButton = document.querySelector<HTMLButtonElement>("#plandl-rotate");
+const mirrorButton = document.querySelector<HTMLButtonElement>("#plandl-mirror");
 const storeyControl = storeySelect?.closest<HTMLElement>(".plandl-storey-label");
 
 if (editor && preview && status && diagnostics) {
   let scheduled = false;
+  // Rotate turns the preview a quarter turn clockwise; Mirror flips it left to right. The source is not changed.
+  let rotate = 0;
+  let mirror = false;
 
   const update = () => {
     const parsed = parsePlan(editor.value);
@@ -35,7 +40,7 @@ if (editor && preview && status && diagnostics) {
     }
 
     const storey = storeySelect && storeyControl ? syncStoreyPicker(storeySelect, storeyControl, plan) : undefined;
-    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, storey });
+    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, storey, rotate, mirror });
     const warnings = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
     const storeys = plan.storeys && plan.storeys.length > 1 ? `${plan.storeys.length} storeys · ` : "";
     status.textContent = `Valid · ${storeys}${plan.rooms.length} rooms · ${warnings.length === 0 ? "no warnings" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`}`;
@@ -61,6 +66,16 @@ if (editor && preview && status && diagnostics) {
   editor.addEventListener("input", schedule);
   storeySelect?.addEventListener("change", update);
   clearanceToggle?.addEventListener("change", update);
+  rotateButton?.addEventListener("click", () => {
+    rotate = (rotate + 90) % 360;
+    rotateButton.title = rotate === 0 ? "Rotate 90° clockwise" : `Turned ${rotate}° clockwise; rotate another 90°`;
+    update();
+  });
+  mirrorButton?.addEventListener("click", () => {
+    mirror = !mirror;
+    mirrorButton.setAttribute("aria-pressed", String(mirror));
+    update();
+  });
   if (gridToggle) {
     gridToggle.checked = gridPreference();
     gridToggle.addEventListener("change", () => {
