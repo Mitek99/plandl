@@ -299,12 +299,8 @@ function transform(furniture: ResolvedFurniture, frame: Frame): string {
   const along = { x: (end.x - start.x) / furniture.width, y: (end.y - start.y) / furniture.width };
   const inward = { x: (last.x - start.x) / furniture.depth, y: (last.y - start.y) / furniture.depth };
   const projected = project(start, frame);
-  // The footprint's axes on the sheet (Y down), then turned and mirrored with the drawing.
-  const m = frame.orient ?? { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-  const sheet = (vector: { x: number; y: number }): { x: number; y: number } => ({ x: m.a * vector.x - m.c * vector.y, y: m.b * vector.x - m.d * vector.y });
-  const u = sheet(along);
-  const v = sheet(inward);
-  return `matrix(${format(u.x)} ${format(u.y)} ${format(v.x)} ${format(v.y)} ${format(projected.x)} ${format(projected.y)})`;
+  // The footprint's axes on the sheet, where Y points down.
+  return `matrix(${format(along.x)} ${format(-along.y)} ${format(inward.x)} ${format(-inward.y)} ${format(projected.x)} ${format(projected.y)})`;
 }
 
 export function renderFurniture(furniture: ResolvedFurniture, frame: Frame): string {

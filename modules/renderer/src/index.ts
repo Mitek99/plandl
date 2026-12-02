@@ -1,6 +1,6 @@
 import { allSpaces, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
 import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
-import { orientRegion, project } from "./frame.js";
+import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
 import { renderFurniture } from "./furniture.js";
 
@@ -29,7 +29,7 @@ function line(start: Point, end: Point, frame: Frame, attributes: string): strin
   return `<line x1="${format(a.x)}" y1="${format(a.y)}" x2="${format(b.x)}" y2="${format(b.y)}" ${attributes}/>`;
 }
 
-/** A label at a plan point, shifted down the sheet by dy, so it stays upright and stacked however the plan is turned. */
+/** A label at a plan point, shifted down the sheet by dy, so stacked labels keep their spacing. */
 function text(point: Point, frame: Frame, value: string, size = 160, weight = 400, dy = 0): string {
   const projected = project(point, frame);
   return `<text x="${format(projected.x)}" y="${format(projected.y + dy)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${format(size)}" font-weight="${weight}" fill="#1a202c" stroke="#f7fafc" stroke-width="${format(size * 0.25)}" stroke-linejoin="round" paint-order="stroke">${escapeXml(value)}</text>`;
@@ -144,10 +144,6 @@ export interface RenderOptions {
   storey?: string;
   /** Shade the clear floor furniture, doors and windows need (their clearances). Off by default. */
   clearances?: boolean;
-  /** Turn the drawing clockwise by this many degrees (0, 90, 180 or 270), to match a site. Labels stay upright. */
-  rotate?: number;
-  /** Mirror the drawing left to right (before turning it). Labels stay readable. */
-  mirror?: boolean;
   /**
    * Keep room for the grid markers on every side even when the grid is off, so turning the grid on and off neither
    * moves nor rescales the plan. Used by the interactive viewers.
@@ -342,18 +338,11 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   const minY = planBounds.minY - farSpace;
   const maxY = planBounds.maxY + gridSpace + titleSpace;
   const margin = 500;
-  // The storey titles stay put; each storey's drawing (plan and grid markers, below its title) is turned and mirrored
-  // in place, and the storeys stay side by side.
-  const titleFrame: Frame = { minX, maxY, margin };
-  const quarterTurns = Math.round((options.rotate ?? 0) / 90);
-  const oriented = orientRegion(
-    { x: margin, y: margin + titleSpace, width: panelWidth, height: planBounds.maxY + gridSpace - minY },
-    quarterTurns,
-    options.mirror ?? false
-  );
-  const frame: Frame = quarterTurns % 4 === 0 && !options.mirror ? titleFrame : { minX, maxY, margin, orient: oriented.orient };
-  const width = Math.max(1, oriented.width * parts.length + gap * (parts.length - 1) + margin * 2);
-  const height = Math.max(1, titleSpace + oriented.height + margin * 2);
+  // To turn a plan to suit a site, turn its source (orientSource in @plandl/parser) and draw that.
+  const frame: Frame = { minX, maxY, margin };
+  const panelHeight = planBounds.maxY + gridSpace - minY;
+  const width = Math.max(1, panelWidth * parts.length + gap * (parts.length - 1) + margin * 2);
+  const height = Math.max(1, titleSpace + panelHeight + margin * 2);
   const pixelHeight = Math.max(1, Math.round(1200 * height / width));
   const output: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${pixelHeight}" viewBox="0 0 ${format(width)} ${format(height)}" role="img" aria-labelledby="title">`,
@@ -361,11 +350,11 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
     `<rect width="100%" height="100%" fill="white"/>`
   ];
   parts.forEach((part, index) => {
-    const offset = index * (oriented.width + gap);
+    const offset = index * (panelWidth + gap);
     const storey = storeys[index];
     if (storey !== undefined) {
       output.push(`<g class="plandl-storey" data-storey="${escapeXml(storey)}" transform="translate(${format(offset)} 0)">`);
-      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, titleFrame, storeyLabel(plan, storey), nameSize * 1.1, 700);
+      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, frame, storeyLabel(plan, storey), nameSize * 1.1, 700);
       output.push(label.replace('text-anchor="middle"', 'text-anchor="start"'));
     }
     output.push(drawPart(part, joins[index]!, frame, options, planBounds, gridRadius, nameSize, areaSize));
