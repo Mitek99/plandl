@@ -1,4 +1,4 @@
-import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH } from "@plandl/core";
+import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH, tableChairs } from "@plandl/core";
 import type { ResolvedFurniture } from "@plandl/core";
 import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
@@ -137,18 +137,19 @@ function chairSymbol(x: number, y: number, back: "top" | "bottom" | "left" | "ri
 }
 
 /**
- * WIDTH x DEPTH is the tabletop. Chairs keep their real size and sit around it, tucked slightly under:
- * one per 650mm along each long side, and one at each end when the table is at least 700mm deep.
+ * WIDTH x DEPTH is the tabletop. Chairs keep their real size and sit around it, tucked slightly under, where
+ * tableChairs puts them (the core makes the clearance deeper on those sides): one per 650mm along the front and
+ * the back, and one at each end when the table is at least 700mm deep.
  */
 function table(width: number, depth: number): string {
   const shapes: string[] = [];
-  const perSide = Math.max(1, Math.floor(width / 650));
+  const { perSide, ends } = tableChairs(width, depth);
   for (let index = 0; index < perSide; index += 1) {
     const x = width * (index + 0.5) / perSide - CHAIR / 2;
     shapes.push(chairSymbol(x, -CHAIR + CHAIR_TUCK, "top"));
     shapes.push(chairSymbol(x, depth - CHAIR_TUCK, "bottom"));
   }
-  if (depth >= 700) {
+  if (ends) {
     shapes.push(chairSymbol(-CHAIR + CHAIR_TUCK, depth / 2 - CHAIR / 2, "left"));
     shapes.push(chairSymbol(width - CHAIR_TUCK, depth / 2 - CHAIR / 2, "right"));
   }

@@ -55,7 +55,7 @@ Because the bedroom has `TYPE=BEDROOM`, `check` lists what it is missing: a door
 
 {{< plandl-step name="06-living-furniture" alt="A sofa, a kitchen run and a dining table in the living room" >}}
 
-Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING` is the gap from the wall face, and `DEPTH` runs into the room. Without `DEPTH`, the type's standard depth is used. The dining table has `PADDING=1200mm`, so it stands in the room, away from the top wall. `check` would report any piece that overlapped another or stood in a door's swing; here everything is clear, and only the bedroom's bed is still missing.
+Each furniture line starts with its type. `WIDTH` runs along the wall, `PADDING` is the gap from the wall face, and `DEPTH` runs into the room. Without `DEPTH`, the type's standard depth is used. The dining table has `PADDING=1700mm`, so it stands in the room, away from the top wall: its chairs need 1100mm clear all round, and that keeps the clear floor behind them, corners included, off the kitchen run. `check` would report any piece that overlapped another, stood in a door's swing or in another's clearance; here everything is clear, and only the bedroom's bed is still missing.
 
 ## 7. Bedroom furniture
 
