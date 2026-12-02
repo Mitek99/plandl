@@ -154,3 +154,10 @@
   border-color: var(--color-rule-2);
   color: var(--color-ink-2);
 }
+
+/* Under a tutorial step whose plan is turned: the Source tab shows the turned source, the other tabs the plan as written. */
+.plandl-turned-note {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-ink-2);
+  font: 400 0.8125rem / 1.5 var(--font-outlier);
+}

@@ -1,5 +1,5 @@
 import { resolvePlan } from "@plandl/core";
-import { parsePlan } from "@plandl/parser";
+import { orientSource, parsePlan } from "@plandl/parser";
 import { renderSvg } from "@plandl/renderer";
 import { gridPreference, setGridPreference } from "./grid-preference.js";
 import { syncStoreyPicker } from "./storey-picker.js";
@@ -17,9 +17,23 @@ const storeyControl = storeySelect?.closest<HTMLElement>(".plandl-storey-label")
 
 if (editor && preview && status && diagnostics) {
   let scheduled = false;
-  // Rotate turns the preview a quarter turn clockwise; Mirror flips it left to right. The source is not changed.
-  let rotate = 0;
-  let mirror = false;
+  // Rotate turns the plan a quarter turn clockwise and Mirror flips it left to right by rewriting the source in the
+  // editor, so the wall named _TOP is always the one drawn at the top. A plan with errors is left as it is.
+  const turn = (quarterTurns: number, mirror: boolean): void => {
+    const parsed = parsePlan(editor.value);
+    if (resolvePlan(parsed.document, parsed.diagnostics).diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
+      status.textContent = "Fix the issues first: only a valid plan can be turned.";
+      status.dataset.state = "error";
+      return;
+    }
+    const turned = orientSource(editor.value, quarterTurns, mirror);
+    if (turned === editor.value) return;
+    // Replace the text as an edit, so the browser's undo takes the turn back.
+    editor.focus();
+    editor.select();
+    if (!document.execCommand("insertText", false, turned)) editor.value = turned;
+    update();
+  };
 
   const update = () => {
     const parsed = parsePlan(editor.value);
@@ -40,7 +54,7 @@ if (editor && preview && status && diagnostics) {
     }
 
     const storey = storeySelect && storeyControl ? syncStoreyPicker(storeySelect, storeyControl, plan) : undefined;
-    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, storey, rotate, mirror, keepGridSpace: true });
+    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, storey, keepGridSpace: true });
     const warnings = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
     const storeys = plan.storeys && plan.storeys.length > 1 ? `${plan.storeys.length} storeys · ` : "";
     status.textContent = `Valid · ${storeys}${plan.rooms.length} rooms · ${warnings.length === 0 ? "no warnings" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`}`;
@@ -66,16 +80,8 @@ if (editor && preview && status && diagnostics) {
   editor.addEventListener("input", schedule);
   storeySelect?.addEventListener("change", update);
   clearanceToggle?.addEventListener("change", update);
-  rotateButton?.addEventListener("click", () => {
-    rotate = (rotate + 90) % 360;
-    rotateButton.title = rotate === 0 ? "Rotate 90° clockwise" : `Turned ${rotate}° clockwise; rotate another 90°`;
-    update();
-  });
-  mirrorButton?.addEventListener("click", () => {
-    mirror = !mirror;
-    mirrorButton.setAttribute("aria-pressed", String(mirror));
-    update();
-  });
+  rotateButton?.addEventListener("click", () => turn(1, false));
+  mirrorButton?.addEventListener("click", () => turn(0, true));
   if (gridToggle) {
     gridToggle.checked = gridPreference();
     gridToggle.addEventListener("change", () => {

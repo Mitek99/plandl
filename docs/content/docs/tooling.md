@@ -1,7 +1,7 @@
 ---
 title: Tooling
 seoTitle: "Tooling: the plandl CLI and npm packages"
-description: "The PlanDL toolchain: npm packages and the plandl CLI commands check, infer, compile, describe, defaults, and spec, with JSON output for agent workflows."
+description: "The PlanDL toolchain: npm packages and the plandl CLI commands check, infer, orient, compile, describe, defaults, and spec, with JSON output for agent workflows."
 weight: 7
 ---
 
@@ -22,6 +22,7 @@ PlanDL provides deterministic output, normalized data, structured diagnostics, g
 ```text
 plandl check <file> [--json] [--strict] [--quiet]
 plandl infer <file> [--write | -o file]
+plandl orient <file> [--rotate degrees] [--mirror] [--write | -o file]
 plandl compile <file> [--output file.svg] [--grid] [--clearances] [--storey name] [--rotate degrees] [--mirror]
 plandl describe <file>
 plandl defaults [--json]
@@ -32,9 +33,11 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 `check` validates the plan, prints its [warnings](../checks/), and ends with a table of rooms, areas, and access. `--strict` makes warnings fail the command; `--quiet` omits the table; `--json` returns the diagnostics and the summary as data.
 
+`orient` rewrites the source turned clockwise by `--rotate` degrees and mirrored left to right by `--mirror`. Wall sides are named as drawn, so it renames them too: the wall drawn at the top is always `_TOP`. It rewrites the grid lines and indexes, `WALL`, `SIDE`, `UP`, `OFFSET`, `AT`, the `START` and `END` of nightstands and sofas, door hinges, and a stair's `TURN`, drops `INFER` facts, and keeps comments as written. `compile --rotate` and the Rotate and Mirror buttons on this site draw the same turned source. In the playground, the buttons rewrite the code in the editor.
+
 `infer` rewrites the source with the facts the compiler computes, after `INFER` on each line: areas and access for rooms, the chosen wall and offset for `BETWEEN` doors, standard furniture depths. It prints to standard output, or updates the file with `--write`. The loop that works well for agents is edit, `check`, `infer`, read the annotated source, and edit again.
 
-`compile` writes SVG to standard output unless `--output` or `-o` is supplied. `--grid` also draws the grid lines with numbered markers, X along the top and Y down the left, matching the indexes rooms use. `--clearances` shades the [clearances](../language/#clearances) furniture, doors, and windows need: furniture amber, doors and openings green, windows blue, darker where two overlap. A plan with storeys is drawn storey by storey, side by side and lowest first, each titled with its name, height, and area, and each stair with its treads and an UP or DN arrow; `--storey Upper` draws one storey. `--rotate 90` (or 180, 270) turns the drawing clockwise and `--mirror` flips it left to right, to see a plan the way it would sit on a site; labels stay upright, and the source is unchanged. The documentation renders plans in the browser with the same renderer, Grid lines and Clearances toggles, Rotate and Mirror buttons, and a Storey menu for plans with storeys. `describe` writes the complete resolved model. `spec` prints the compact grammar and semantic rules; a generated copy is available at [spec.txt](../../spec.txt).
+`compile` writes SVG to standard output unless `--output` or `-o` is supplied. `--grid` also draws the grid lines with numbered markers, X along the top and Y down the left, matching the indexes rooms use. `--clearances` shades the [clearances](../language/#clearances) furniture, doors, and windows need: furniture amber, doors and openings green, windows blue, darker where two overlap. A plan with storeys is drawn storey by storey, side by side and lowest first, each titled with its name, height, and area, and each stair with its treads and an UP or DN arrow; `--storey Upper` draws one storey. `--rotate 90` (or 180, 270) turns the plan clockwise and `--mirror` flips it left to right first, to see a plan the way it would sit on a site; the file is not changed. The documentation renders plans in the browser with the same renderer, Grid lines and Clearances toggles, Rotate and Mirror buttons, and a Storey menu for plans with storeys. `describe` writes the complete resolved model. `spec` prints the compact grammar and semantic rules; a generated copy is available at [spec.txt](../../spec.txt).
 
 ## Converting plan images
 

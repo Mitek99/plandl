@@ -1,5 +1,5 @@
 import { resolvePlan } from "@plandl/core";
-import { parsePlan } from "@plandl/parser";
+import { orientSource, parsePlan } from "@plandl/parser";
 import { renderSvg } from "@plandl/renderer";
 import { gridPreference, setGridPreference } from "./grid-preference.js";
 import { syncStoreyPicker } from "./storey-picker.js";
@@ -7,7 +7,8 @@ import { syncStoreyPicker } from "./storey-picker.js";
 // Renders every <figure class="plandl-view" data-source="..."> on the page in the browser,
 // with "Grid lines" and "Clearances" checkboxes. Each kind stays in sync across the page; the grid choice is remembered.
 // "Rotate" (a quarter turn clockwise) and "Mirror" (left to right) turn a plan to suit a site; like the storey select of
-// a plan with storeys, they apply to their own figure only.
+// a plan with storeys, they apply to their own figure only. They turn the source (orientSource), not the picture, so the
+// wall named _TOP is always the one drawn at the top. Under a tutorial step, the Source tab shows the turned source too.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];
 const toggles = views
@@ -25,7 +26,10 @@ const orientations = views.map(() => ({ rotate: 0, mirror: false }));
 function render(view: HTMLElement, index: number, grid: boolean): void {
   const canvas = view.querySelector<HTMLElement>(".plandl-view-canvas");
   if (!canvas) return;
-  const parsed = parsePlan(view.dataset.source ?? "");
+  const { rotate, mirror } = orientations[index]!;
+  const source = orientSource(view.dataset.source ?? "", rotate / 90, mirror);
+  showStepSource(view, source, rotate !== 0 || mirror);
+  const parsed = parsePlan(source);
   const plan = resolvePlan(parsed.document, parsed.diagnostics);
   const errors = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
   if (errors.length > 0) {
@@ -40,8 +44,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const select = view.querySelector<HTMLSelectElement>(".plandl-storey-select");
   const control = select?.closest<HTMLElement>(".plandl-storey-label");
   const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
-  const { rotate, mirror } = orientations[index]!;
-  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey, rotate, mirror, keepGridSpace: true });
+  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey, keepGridSpace: true });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
@@ -50,6 +53,30 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
     title.textContent = view.dataset.alt || "PlanDL floor plan";
     svg.setAttribute("aria-labelledby", title.id);
   }
+}
+
+/**
+ * A tutorial step (plandl-step) puts tabs after its figure. While the plan is turned, its Source tab shows the turned
+ * source and a note says the other tabs still describe the plan as written.
+ */
+function showStepSource(view: HTMLElement, source: string, turned: boolean): void {
+  const tabs = view.nextElementSibling;
+  if (!tabs?.classList.contains("plandl-step-views")) return;
+  const button = [...tabs.querySelectorAll<HTMLElement>("[role=tab]")].find((tab) => tab.textContent?.trim() === "Source");
+  const panelId = button?.getAttribute("aria-controls");
+  const code = panelId ? document.getElementById(panelId)?.querySelector<HTMLElement>("pre code") : undefined;
+  if (code) {
+    code.dataset.written ??= code.textContent ?? "";
+    code.textContent = turned ? source : code.dataset.written;
+  }
+  let note = tabs.querySelector<HTMLElement>(".plandl-turned-note");
+  if (turned && !note) {
+    note = document.createElement("p");
+    note.className = "plandl-turned-note";
+    note.textContent = "The plan is turned: Source shows it turned; Changes, Inferred and Check show it as written.";
+    tabs.prepend(note);
+  }
+  if (!turned) note?.remove();
 }
 
 function renderAll(grid: boolean): void {
