@@ -6,7 +6,8 @@ import { syncStoreyPicker } from "./storey-picker.js";
 
 // Renders every <figure class="plandl-view" data-source="..."> on the page in the browser,
 // with "Grid lines" and "Clearances" checkboxes. Each kind stays in sync across the page; the grid choice is remembered.
-// A plan with storeys also gets a storey select, which applies to its own figure only.
+// "Rotate" (a quarter turn clockwise) and "Mirror" (left to right) turn a plan to suit a site; like the storey select of
+// a plan with storeys, they apply to their own figure only.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];
 const toggles = views
@@ -19,6 +20,7 @@ const clearanceToggles = views
 
 let showGrid = gridPreference();
 let showClearances = false;
+const orientations = views.map(() => ({ rotate: 0, mirror: false }));
 
 function render(view: HTMLElement, index: number, grid: boolean): void {
   const canvas = view.querySelector<HTMLElement>(".plandl-view-canvas");
@@ -38,7 +40,8 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const select = view.querySelector<HTMLSelectElement>(".plandl-storey-select");
   const control = select?.closest<HTMLElement>(".plandl-storey-label");
   const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
-  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey });
+  const { rotate, mirror } = orientations[index]!;
+  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey, rotate, mirror, keepGridSpace: true });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
@@ -73,6 +76,19 @@ for (const toggle of clearanceToggles) {
 
 views.forEach((view, index) => {
   view.querySelector<HTMLSelectElement>(".plandl-storey-select")?.addEventListener("change", () => render(view, index, showGrid));
+  const orientation = orientations[index]!;
+  const rotateButton = view.querySelector<HTMLButtonElement>(".plandl-rotate");
+  rotateButton?.addEventListener("click", () => {
+    orientation.rotate = (orientation.rotate + 90) % 360;
+    rotateButton.title = orientation.rotate === 0 ? "Rotate 90° clockwise" : `Turned ${orientation.rotate}° clockwise; rotate another 90°`;
+    render(view, index, showGrid);
+  });
+  const mirrorButton = view.querySelector<HTMLButtonElement>(".plandl-mirror");
+  mirrorButton?.addEventListener("click", () => {
+    orientation.mirror = !orientation.mirror;
+    mirrorButton.setAttribute("aria-pressed", String(orientation.mirror));
+    render(view, index, showGrid);
+  });
 });
 
 renderAll(showGrid);

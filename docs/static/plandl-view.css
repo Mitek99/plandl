@@ -1,4 +1,4 @@
-/* Hallmark · checked · plan viewer: the renderer's white sheet on a hairline plate, the grid toggle under it, check output on paper · theme: Cobalt, tokens from css/tokens.css · v2.0.0 */
+/* Hallmark · checked · plan viewer: the renderer's white sheet on a hairline plate, the grid and clearance toggles under it, check output on paper · theme: Cobalt, tokens from css/tokens.css · v2.0.0 */
 /* In-page plan viewers (partials/plandl-view.html) and the tutorial's check output. Tokens come from css/tokens.css. */
 
 .plandl-view {
@@ -41,6 +41,35 @@
 
 .plandl-view-controls label:hover { color: var(--color-ink); }
 .plandl-view-controls label:active { color: var(--color-accent-deep); }
+
+/* Rotate and Mirror: quiet text buttons that sit with the checkboxes. Mirror shows when it is on. */
+.plandl-view-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.plandl-view-controls button span {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.plandl-view-controls button:hover { color: var(--color-ink); }
+.plandl-view-controls button:active { color: var(--color-accent-deep); }
+.plandl-view-controls button[aria-pressed="true"] { color: var(--color-accent-deep); font-weight: 600; }
+
+.plandl-view-controls button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
 
 .plandl-view-controls input {
   width: 1rem;
@@ -106,12 +135,17 @@
 .plandl-check pre,
 .plandl-check code,
 .plandl-check .line,
-.plandl-check .cl {
+.plandl-check .cl,
+.plandl-inferred pre,
+.plandl-inferred code,
+.plandl-inferred .line,
+.plandl-inferred .cl {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
 }
 
-.plandl-check .line {
+.plandl-check .line,
+.plandl-inferred .line {
   display: block !important;
 }
 

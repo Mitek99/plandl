@@ -1,5 +1,6 @@
 import { allSpaces, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
 import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
+import { orientRegion, project } from "./frame.js";
 import type { Frame } from "./frame.js";
 import { renderFurniture } from "./furniture.js";
 
@@ -9,10 +10,6 @@ function format(value: number): string {
 
 function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function project(point: Point, frame: Frame): Point {
-  return { x: point.x - frame.minX + frame.margin, y: frame.maxY - point.y + frame.margin };
 }
 
 function pointsAttribute(points: Point[], frame: Frame): string {
@@ -32,9 +29,10 @@ function line(start: Point, end: Point, frame: Frame, attributes: string): strin
   return `<line x1="${format(a.x)}" y1="${format(a.y)}" x2="${format(b.x)}" y2="${format(b.y)}" ${attributes}/>`;
 }
 
-function text(point: Point, frame: Frame, value: string, size = 160, weight = 400): string {
+/** A label at a plan point, shifted down the sheet by dy, so it stays upright and stacked however the plan is turned. */
+function text(point: Point, frame: Frame, value: string, size = 160, weight = 400, dy = 0): string {
   const projected = project(point, frame);
-  return `<text x="${format(projected.x)}" y="${format(projected.y)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${format(size)}" font-weight="${weight}" fill="#1a202c" stroke="#f7fafc" stroke-width="${format(size * 0.25)}" stroke-linejoin="round" paint-order="stroke">${escapeXml(value)}</text>`;
+  return `<text x="${format(projected.x)}" y="${format(projected.y + dy)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${format(size)}" font-weight="${weight}" fill="#1a202c" stroke="#f7fafc" stroke-width="${format(size * 0.25)}" stroke-linejoin="round" paint-order="stroke">${escapeXml(value)}</text>`;
 }
 
 function endpointKey(point: Point): string {
@@ -146,6 +144,15 @@ export interface RenderOptions {
   storey?: string;
   /** Shade the clear floor furniture, doors and windows need (their clearances). Off by default. */
   clearances?: boolean;
+  /** Turn the drawing clockwise by this many degrees (0, 90, 180 or 270), to match a site. Labels stay upright. */
+  rotate?: number;
+  /** Mirror the drawing left to right (before turning it). Labels stay readable. */
+  mirror?: boolean;
+  /**
+   * Keep room for the grid markers on every side even when the grid is off, so turning the grid on and off neither
+   * moves nor rescales the plan. Used by the interactive viewers.
+   */
+  keepGridSpace?: boolean;
 }
 
 /**
@@ -217,7 +224,7 @@ function stairSymbol(plan: ResolvedPlan, stair: ResolvedRoom, inset: number, fra
   const step = Math.min(length * 0.5, Math.max(drawing.going * 1.5, labelSize * 1.2));
   const offset = across * 0.25;
   const labelAt = { x: from.x + direction.x * step + normal.x * offset, y: from.y + direction.y * step + normal.y * offset };
-  output.push(text({ x: labelAt.x, y: labelAt.y - labelSize * 0.35 }, frame, flight.part === "BOTTOM" ? "UP" : "DN", labelSize, 600));
+  output.push(text(labelAt, frame, flight.part === "BOTTOM" ? "UP" : "DN", labelSize, 600, labelSize * 0.35));
   output.push("</g>");
   return output.join("");
 }
@@ -318,8 +325,11 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   };
   // Grid markers sit outside the plan: X markers above it, Y markers to its left.
   const gridRadius = Math.max(140, (planBounds.maxX - planBounds.minX) / 70);
-  const gridSpace = options.grid ? gridRadius * 3.4 : 0;
-  const panelWidth = planBounds.maxX - planBounds.minX + gridSpace;
+  const gridSpace = options.grid || options.keepGridSpace ? gridRadius * 3.4 : 0;
+  // keepGridSpace keeps the same band on the far sides too, so the plan stays centred and the sheet keeps its size
+  // whether or not the grid is drawn.
+  const farSpace = options.keepGridSpace ? gridSpace : 0;
+  const panelWidth = planBounds.maxX - planBounds.minX + gridSpace + farSpace;
   const gap = parts.length > 1 ? Math.max(1200, panelWidth * 0.12) : 0;
   // Label sizes follow the drawing width so labels stay readable once the SVG is scaled to fit a page:
   // a name is 1/32 of the width (about 18px when the drawing is shown 580px wide), never below the old fixed sizes.
@@ -329,13 +339,21 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
   const areaSize = Math.max(140, sheetWidth / 40);
   const titleSpace = plan.storeys ? nameSize * 2.2 : 0;
   const minX = planBounds.minX - gridSpace;
-  const maxX = minX + panelWidth * parts.length + gap * (parts.length - 1);
-  const minY = planBounds.minY;
+  const minY = planBounds.minY - farSpace;
   const maxY = planBounds.maxY + gridSpace + titleSpace;
   const margin = 500;
-  const frame: Frame = { minX, maxY, margin };
-  const width = Math.max(1, maxX - minX + margin * 2);
-  const height = Math.max(1, maxY - minY + margin * 2);
+  // The storey titles stay put; each storey's drawing (plan and grid markers, below its title) is turned and mirrored
+  // in place, and the storeys stay side by side.
+  const titleFrame: Frame = { minX, maxY, margin };
+  const quarterTurns = Math.round((options.rotate ?? 0) / 90);
+  const oriented = orientRegion(
+    { x: margin, y: margin + titleSpace, width: panelWidth, height: planBounds.maxY + gridSpace - minY },
+    quarterTurns,
+    options.mirror ?? false
+  );
+  const frame: Frame = quarterTurns % 4 === 0 && !options.mirror ? titleFrame : { minX, maxY, margin, orient: oriented.orient };
+  const width = Math.max(1, oriented.width * parts.length + gap * (parts.length - 1) + margin * 2);
+  const height = Math.max(1, titleSpace + oriented.height + margin * 2);
   const pixelHeight = Math.max(1, Math.round(1200 * height / width));
   const output: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${pixelHeight}" viewBox="0 0 ${format(width)} ${format(height)}" role="img" aria-labelledby="title">`,
@@ -343,11 +361,11 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
     `<rect width="100%" height="100%" fill="white"/>`
   ];
   parts.forEach((part, index) => {
-    const offset = index * (panelWidth + gap);
+    const offset = index * (oriented.width + gap);
     const storey = storeys[index];
     if (storey !== undefined) {
       output.push(`<g class="plandl-storey" data-storey="${escapeXml(storey)}" transform="translate(${format(offset)} 0)">`);
-      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, frame, storeyLabel(plan, storey), nameSize * 1.1, 700);
+      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, titleFrame, storeyLabel(plan, storey), nameSize * 1.1, 700);
       output.push(label.replace('text-anchor="middle"', 'text-anchor="start"'));
     }
     output.push(drawPart(part, joins[index]!, frame, options, planBounds, gridRadius, nameSize, areaSize));
@@ -442,7 +460,7 @@ function drawPart(
     output.push(text(center, frame, room.name, nameSize, 600));
     // A stairwell and a void are holes in this floor: they have no floor area of their own here.
     const note = room.type === "VOID" ? "open below" : room.stair?.part === "TOP" ? undefined : `${format(room.area / 1e6)} m²`;
-    if (note) output.push(text({ x: center.x, y: center.y - nameSize * 1.25 }, frame, note, areaSize));
+    if (note) output.push(text(center, frame, note, areaSize, 400, nameSize * 1.25));
   }
   return output.join("\n");
 }

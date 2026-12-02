@@ -231,7 +231,7 @@ Furniture is only usable with free floor next to it: an aisle to work at a count
 
 Each furniture type has a standard clearance, measured from its footprint (for `TABLE` and `DESK`, from the top, so the chairs stand in it). The values are listed on the [Defaults](../defaults/#clearances) page: 1 m in front of kitchen units, 900 mm in front of a desk or a wardrobe and all round a dining table, 600 mm at the foot of a bed and on both sides of a double bed, and an activity space 800 mm wide and 600 mm deep in front of a toilet. Kitchen units on perpendicular walls meet in the corner of an L and do not block each other; neither do two wardrobes.
 
-Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space; the leaf's swing is checked on its own. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, or a counter may stand under a window, a wardrobe may not.
+Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space. On the side a door swings into, the landing is at least as deep as the door is wide, so it covers the whole swing of the leaf. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, or a counter may stand under a window, a wardrobe may not.
 
 `CLEARANCE` overrides the standard depth on every side the item has one, and `CLEARANCE=0` turns it off. Use it for a deliberate exception, and say why in a comment:
 

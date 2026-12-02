@@ -112,6 +112,32 @@
   opacity: 0.5;
 }
 
+/* Rotate and Mirror: quiet text buttons beside the checkboxes. Mirror shows when it is on. */
+.plandl-orient-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.plandl-orient-button span { font-size: 1.15em; line-height: 1; }
+.plandl-orient-button:hover { color: var(--color-ink); }
+.plandl-orient-button:active { color: var(--color-accent-deep); }
+.plandl-orient-button[aria-pressed="true"] { color: var(--color-accent-deep); font-weight: 600; }
+
+.plandl-orient-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 #plandl-storey,
 .plandl-storey-select {
   min-height: 32px;

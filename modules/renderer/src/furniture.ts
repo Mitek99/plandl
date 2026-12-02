@@ -1,5 +1,6 @@
 import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH } from "@plandl/core";
 import type { ResolvedFurniture } from "@plandl/core";
+import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
 
 const OUTLINE = 'fill="white" stroke="#2d3748" stroke-width="26" stroke-linejoin="round"';
@@ -297,8 +298,13 @@ function transform(furniture: ResolvedFurniture, frame: Frame): string {
   const last = furniture.footprint[3]!;
   const along = { x: (end.x - start.x) / furniture.width, y: (end.y - start.y) / furniture.width };
   const inward = { x: (last.x - start.x) / furniture.depth, y: (last.y - start.y) / furniture.depth };
-  const projected = { x: start.x - frame.minX + frame.margin, y: frame.maxY - start.y + frame.margin };
-  return `matrix(${format(along.x)} ${format(-along.y)} ${format(inward.x)} ${format(-inward.y)} ${format(projected.x)} ${format(projected.y)})`;
+  const projected = project(start, frame);
+  // The footprint's axes on the sheet (Y down), then turned and mirrored with the drawing.
+  const m = frame.orient ?? { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const sheet = (vector: { x: number; y: number }): { x: number; y: number } => ({ x: m.a * vector.x - m.c * vector.y, y: m.b * vector.x - m.d * vector.y });
+  const u = sheet(along);
+  const v = sheet(inward);
+  return `matrix(${format(u.x)} ${format(u.y)} ${format(v.x)} ${format(v.y)} ${format(projected.x)} ${format(projected.y)})`;
 }
 
 export function renderFurniture(furniture: ResolvedFurniture, frame: Frame): string {

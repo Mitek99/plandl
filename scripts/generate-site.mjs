@@ -66,10 +66,11 @@ for (const file of readdirSync(stepsDirectory).filter((name) => name.endsWith(".
   checkAndCompile(source, `${stepsOutput}/${step}.svg`, { strict: false });
   copyFileSync(source, `${stepsOutput}/${file}`);
   writeFileSync(`${stepsOutput}/${step}.check`, checkReport(source));
+  // The same plan with every computed value written after INFER, shown in the step's "Inferred" tab.
+  execFileSync(process.execPath, [cli, "infer", source, "--output", `${stepsOutput}/${step}.inferred.plandl`], { stdio: ["ignore", "ignore", "inherit"] });
   const text = readFileSync(source, "utf8");
-  if (previous !== undefined) {
-    writeFileSync(`${stepsOutput}/${step}.diff`, changedLines(previous, text));
-  }
+  // The first step's changes are all of its lines.
+  writeFileSync(`${stepsOutput}/${step}.diff`, changedLines(previous ?? "", text));
   previous = text;
 }
 
