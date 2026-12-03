@@ -31,7 +31,33 @@ With Node.js and Hugo Extended installed:
 npm run site:deploy:aws
 ```
 
-The command first confirms the AWS credentials work, then builds with the `plandl.org` base URL, validates and regenerates the examples, synchronizes `docs/public/` to S3, removes stale objects, and creates a `/*` CloudFront invalidation.
+The command first confirms the AWS credentials work, then stores the site's plans on plandl.com (below), builds with the `plandl.org` base URL, validates and regenerates the examples, synchronizes `docs/public/` to S3, removes stale objects, and creates a `/*` CloudFront invalidation.
+
+### Plans on plandl.com
+
+Every plan the site shows, the examples and each tutorial step, is also stored on [plandl.com](https://plandl.com/), the visual editor, so its viewer can offer an **Open in editor** link to `https://plandl.com/#<id>`. A plan's id is the base58 (Bitcoin alphabet) of the SHA-256 of its bytes, so the build computes every id offline. The bytes are the plan file with LF line endings, exactly what is uploaded.
+
+Before building, the deploy runs `scripts/upload-plans.mjs`, which posts each plan to `https://plandl.com/api/plans` one at a time, retries when plandl.com throttles (429), checks that the id it returns matches the computed one, and writes the ids plandl.com confirmed it stores to `.cache/plandl-com-stored.json` (not committed). Run it on its own with `node scripts/upload-plans.mjs`, or for some plans with `node scripts/upload-plans.mjs open-plan step-by-step/03-windows`, which keeps the recorded results for the rest.
+
+`scripts/generate-site.mjs` then writes `docs/static/examples/plans.json`, which maps each plan's name to its id and whether it is stored, and is also published at `/examples/plans.json`:
+
+```json
+{
+  "editor": "https://plandl.com/#",
+  "plans": {
+    "open-plan": { "id": "Evsg11GpygZwpp1NZvNwY1zdtap3eDgmeN3dPheJeEWT", "stored": true },
+    "step-by-step/03-windows": { "id": "Bf2C1QqBcWZYT1tnzWtCvfWFg4cPb5XyCUdKRK4Zdb4y", "stored": false }
+  }
+}
+```
+
+Only plans marked `stored` get the link. Storing never stops a deploy:
+
+- A plan plandl.com refuses, such as a 422 when its save function does not yet read a newer part of the language, is listed in the deploy output with plandl.com's reason, for example `two-storey: refused, HTTP 422: The plan is not valid PlanDL. Line 9: …`, and is published without a link.
+- If plandl.com cannot be reached, the record is emptied and the site is published without links.
+- `npm run site:build` and `npm run site:serve` upload nothing. They link the plans the last upload on this machine stored, as long as a plan is unchanged since (a changed plan has a new id); a fresh checkout has no record and so no links.
+
+`node --test scripts/plandl-com.test.mjs` checks the base58 encoding against plandl.com's test vectors.
 
 Each object is uploaded with a `Cache-Control` header, which CloudFront and browsers honour:
 

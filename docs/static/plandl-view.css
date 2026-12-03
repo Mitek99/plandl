@@ -42,8 +42,10 @@
 .plandl-view-controls label:hover { color: var(--color-ink); }
 .plandl-view-controls label:active { color: var(--color-accent-deep); }
 
-/* Rotate and Mirror: quiet text buttons that sit with the checkboxes. Mirror shows when it is on. */
-.plandl-view-controls button {
+/* Rotate, Mirror, Source and the "Open in editor" link: quiet text controls that sit with the checkboxes. Mirror and
+   Source show when they are on. */
+.plandl-view-controls button,
+.plandl-view-controls a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
@@ -53,19 +55,28 @@
   background: none;
   color: var(--color-ink-2);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
   user-select: none;
 }
 
-.plandl-view-controls button span {
+.plandl-view-controls button span,
+.plandl-view-controls a span {
   font-size: 1.15em;
   line-height: 1;
 }
 
-.plandl-view-controls button:hover { color: var(--color-ink); }
-.plandl-view-controls button:active { color: var(--color-accent-deep); }
+.plandl-view-controls button:hover,
+.plandl-view-controls a:hover { color: var(--color-ink); }
+.plandl-view-controls button:active,
+.plandl-view-controls a:active { color: var(--color-accent-deep); }
 .plandl-view-controls button[aria-pressed="true"],
 .plandl-view-controls button[aria-expanded="true"] { color: var(--color-accent-deep); font-weight: 600; }
+
+/* "Open in editor" sits inside .content, whose links are underlined in ink (css/site.css): set it like the buttons. */
+.plandl-view .plandl-view-controls a.plandl-editor-link { color: var(--color-ink-2); text-decoration: none; }
+.plandl-view .plandl-view-controls a.plandl-editor-link:hover { color: var(--color-ink); }
+.plandl-view .plandl-view-controls a.plandl-editor-link:active { color: var(--color-accent-deep); }
 
 /* The code sign of the Source button and summary: two glyphs, so set smaller than the single arrows. */
 .plandl-view-controls .plandl-source-toggle span,
@@ -73,7 +84,8 @@ details.plandl-source-panel > summary span {
   font: 500 0.85em / 1 var(--font-outlier);
 }
 
-.plandl-view-controls button:focus-visible {
+.plandl-view-controls button:focus-visible,
+.plandl-view-controls a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

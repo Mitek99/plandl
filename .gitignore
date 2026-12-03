@@ -11,3 +11,4 @@ docs/static/spec.txt
 docs/static/playground.js
 docs/static/viewer.js
 .DS_Store
+.cache/
