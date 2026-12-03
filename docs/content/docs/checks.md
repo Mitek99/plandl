@@ -25,7 +25,7 @@ This is a deliberately broken 13-line plan with a defect on almost every line. A
 
 ## Errors
 
-Errors cover syntax, a [`VERSION`](../language/#version) this compiler does not read (`UNSUPPORTED_VERSION`, `INVALID_VERSION`) or that is not the first line (`VERSION_NOT_FIRST`, `DUPLICATE_VERSION`), unknown names and walls, the grid (unresolvable or non-increasing lines), overlapping spaces, rooms with no interior once walls are applied, invalid merges, furniture and openings that do not fit their wall or room, and `BETWEEN` spaces that share no wall or too little of it. See [Geometry and validation](../geometry/#validation).
+Errors cover syntax (including a name with a misplaced dash, `INVALID_NAME`, and a backslash escape other than `\"` or `\\` in quoted text, `INVALID_ESCAPE`), a [`VERSION`](../language/#version) this compiler does not read (`UNSUPPORTED_VERSION`, `INVALID_VERSION`) or that is not the first line (`VERSION_NOT_FIRST`, `DUPLICATE_VERSION`), unknown names and walls, the grid (unresolvable or non-increasing lines), overlapping spaces, rooms with no interior once walls are applied, invalid merges, furniture and openings that do not fit their wall or room, and `BETWEEN` spaces that share no wall or too little of it. See [Geometry and validation](../geometry/#validation).
 
 Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a space, door, or furniture line before the first `STOREY`; `DEFAULT` or `BEARING` inside a storey; a name used on two storeys; a line that names a room on another storey (`WRONG_STOREY`, which says where to move it); a `STAIR` on the top storey, with nowhere to rise to; a `VOID` on the first storey; and a room on the storey above a stair that uses the stair's cells. `STAIR` and `VOID` in a plan without `STOREY` lines are rejected with `STOREY_REQUIRED`.
 
@@ -34,6 +34,7 @@ Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a sp
 | Code | Reported when |
 |---|---|
 | `MISSING_VERSION` | The plan has no `VERSION` line. It is read as PlanDL 1.0; start it with `VERSION 1.0`. |
+| `QUOTED_NAME` | A `NAME` is quoted text that is not a bare word, such as `NAME="Main bedroom"`, so every reference has to quote it too. Give it a bare name and draw the text with [`LABEL`](../language/#names-and-labels). |
 | `NO_ENTRANCE` | No door or opening leads outside. |
 | `UNREACHABLE_ROOM` | A room has no door or opening, or its doors lead only to rooms that cannot be reached from an entrance. The message lists what the room borders. |
 | `ACCESS_THROUGH_ROOM` | A typed room is entered only through a bathroom, WC, storage room, or (for bedrooms) a kitchen or another bedroom. |
