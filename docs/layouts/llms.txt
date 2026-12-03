@@ -13,4 +13,4 @@ The complete language in one plain-text file, written for agents to read before 
 {{ end }}
 ## Source
 
-- [GitHub repository](https://github.com/Mitek99/plandl): compiler, CLI, examples, and this documentation.
+- [GitHub repository](https://github.com/plandl/plandl): compiler, CLI, examples, and this documentation.

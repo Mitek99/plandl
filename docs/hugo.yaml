@@ -28,7 +28,7 @@ menu:
       pageRef: /blog
       weight: 3
     - name: GitHub
-      url: https://github.com/Mitek99/plandl
+      url: https://github.com/plandl/plandl
       weight: 4
       params:
         icon: github
@@ -56,4 +56,4 @@ params:
     displayPoweredBy: false
   editURL:
     enable: true
-    base: https://github.com/Mitek99/plandl/edit/main/docs/content
+    base: https://github.com/plandl/plandl/edit/main/docs/content

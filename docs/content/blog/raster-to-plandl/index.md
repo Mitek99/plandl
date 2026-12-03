@@ -14,7 +14,7 @@ aliases:
 
 Most floor plans exist only as pictures. This study built a converter that turns a floor-plan image into a `.plandl` file that passes `plandl check`. It then compared that converter with the obvious alternative: a vision model reading the image and writing PlanDL itself.
 
-The converter lives in [`tools/raster-to-plandl`](https://github.com/Mitek99/plandl/tree/main/tools/raster-to-plandl). It is Python with OpenCV and Tesseract, plus the PlanDL CLI.
+The converter lives in [`tools/raster-to-plandl`](https://github.com/plandl/plandl/tree/main/tools/raster-to-plandl). It is Python with OpenCV and Tesseract, plus the PlanDL CLI.
 
 ## The verdict
 
@@ -145,4 +145,4 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python tests/roundtrip.py
 ```
 
-The `convert` command takes a `--semantics` option. `heuristic` uses no model. A JSON file name takes the types and fixtures from that file. `claude` runs `claude -p`, which needs a logged-in Claude Code CLI. The [README](https://github.com/Mitek99/plandl/tree/main/tools/raster-to-plandl#readme) covers the options, the semantics format and the limits.
+The `convert` command takes a `--semantics` option. `heuristic` uses no model. A JSON file name takes the types and fixtures from that file. `claude` runs `claude -p`, which needs a logged-in Claude Code CLI. The [README](https://github.com/plandl/plandl/tree/main/tools/raster-to-plandl#readme) covers the options, the semantics format and the limits.

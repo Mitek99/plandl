@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-const repository = process.env.PLANDL_REPOSITORY ?? "Mitek99/plandl";
+const repository = process.env.PLANDL_REPOSITORY ?? "plandl/plandl";
 const gh = (args, options = {}) => execFileSync("gh", args, { encoding: "utf8", ...options });
 
 try {

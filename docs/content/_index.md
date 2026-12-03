@@ -13,7 +13,7 @@ title: PlanDL
 
 <p class="pd-version">PlanDL 1.0 is a work in progress: features are still being added before it is released. <a href="blog/plandl-1-0/">About 1.0</a></p>
 
-<p class="pd-aside"><a href="https://github.com/Mitek99/plandl">View on GitHub</a></p>
+<p class="pd-aside"><a href="https://github.com/plandl/plandl">View on GitHub</a></p>
 
 </div>
 <div class="pd-hero-plan">

@@ -18,7 +18,7 @@
   "@context" "https://schema.org"
   "@graph" (slice
     (dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "url" site.Home.Permalink "name" site.Title "description" site.Params.description "inLanguage" "en")
-    (dict "@type" "SoftwareSourceCode" "name" site.Title "description" site.Params.description "url" site.Home.Permalink "codeRepository" "https://github.com/Mitek99/plandl" "programmingLanguage" "TypeScript" "runtimePlatform" "Node.js")
+    (dict "@type" "SoftwareSourceCode" "name" site.Title "description" site.Params.description "url" site.Home.Permalink "codeRepository" "https://github.com/plandl/plandl" "programmingLanguage" "TypeScript" "runtimePlatform" "Node.js")
   ) }}
 <script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
 {{- else }}

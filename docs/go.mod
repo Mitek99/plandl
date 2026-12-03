@@ -1,4 +1,4 @@
-module github.com/Mitek99/plandl
+module github.com/plandl/plandl
 
 go 1.24.2
 
