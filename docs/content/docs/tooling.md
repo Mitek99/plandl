@@ -1,13 +1,33 @@
 ---
 title: Tooling
 seoTitle: "Tooling: the plandl CLI and npm packages"
-description: "The PlanDL toolchain: npm packages and the plandl CLI commands check, infer, orient, compile, describe, defaults, spec, and version, with JSON output for agent workflows."
-weight: 7
+description: "The PlanDL toolchain: the plandl npm package and its commands check, png, compile, infer, orient, describe, defaults, spec, and version, with JSON output for agent workflows."
+weight: 8
 ---
 
 PlanDL provides deterministic output, normalized data, structured diagnostics, generated examples, and a compact specification suitable for agent workflows.
 
+## The plandl package
+
+The CLI is published to npm as one package, `plandl`, so it runs without installing anything (Node.js 16.18 or newer):
+
+```sh
+npx plandl check house.plandl
+npx plandl png house.plandl
+```
+
+Agents should call `npx -y plandl`, which skips npm's install prompt. `npm install -g plandl` puts `plandl` on the path instead. To let a coding agent use PlanDL on its own, install the [agent skill](../ai-agents/).
+
+The package is a single file bundled with esbuild from the workspaces below, plus the fonts `png` uses. Its one dependency, `@resvg/resvg-js`, ships prebuilt binaries for macOS, Linux and Windows and is loaded only by `png`. To build and pack it from this repository:
+
+```sh
+npm run package:build   # packages/plandl/dist/plandl.js and packages/plandl/fonts/
+npm run package:pack    # packages/plandl/plandl-<version>.tgz
+```
+
 ## npm workspaces
+
+These are internal to the repository; only `plandl` is published.
 
 | Package | Responsibility |
 |---|---|
@@ -20,7 +40,8 @@ PlanDL provides deterministic output, normalized data, structured diagnostics, g
 ## Commands
 
 ```text
-plandl check <file> [--json] [--strict] [--quiet]
+plandl check <file> [--json] [--strict] [--quiet]     (also: plandl lint)
+plandl png <file> [-o file.png] [--width px | --scale n] [--grid] [--clearances] [--no-labels] [--storey name] [--rotate degrees] [--mirror]
 plandl infer <file> [--write | -o file]
 plandl orient <file> [--rotate degrees] [--mirror] [--write | -o file]
 plandl compile <file> [--output file.svg] [--grid] [--clearances] [--no-labels] [--storey name] [--rotate degrees] [--mirror]
@@ -32,7 +53,11 @@ plandl version
 
 In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `npm run build`.
 
-`check` validates the plan, prints its [warnings](../checks/), and ends with a table of rooms, areas, and access. `--strict` makes warnings fail the command; `--quiet` omits the table; `--json` returns the diagnostics and the summary as data.
+`check` validates the plan, prints its [warnings](../checks/), and ends with a table of rooms, areas, and access. `--strict` makes warnings fail the command; `--quiet` omits the table; `--json` returns the diagnostics and the summary as data. `lint` is another name for `check`. Diagnostics read `file:line:column: error|warning CODE message`, in source order, and name the closest match for a misspelt room, wall, or command.
+
+Every command exits with `0` on success, `1` when the plan has errors (for `check --strict`, also warnings), and `2` for bad arguments or a file that cannot be read.
+
+`png` draws the same picture as `compile` and rasterizes it with [resvg](https://github.com/linebender/resvg). It takes every drawing option of `compile` and writes `<file>.png` beside the plan, or the file given with `-o` (`-o -` writes to standard output). The image is 1600 pixels wide unless `--width` sets another width, or `--scale` multiplies the SVG's own 1200 pixels. Text is set in a bundled subset of Roboto (Apache License 2.0), so the image is the same on every machine whatever fonts it has; system fonts are loaded only for characters Roboto lacks, such as Chinese or Japanese labels.
 
 `orient` rewrites the source turned clockwise by `--rotate` degrees and mirrored left to right by `--mirror`. Wall sides are named as drawn, so it renames them too: the wall drawn at the top is always `_TOP`. It rewrites the grid lines and indexes, `WALL`, `SIDE`, `UP`, `OFFSET`, `AT`, the `START` and `END` of nightstands and sofas, door hinges, and a stair's `TURN`, drops `INFER` facts, and keeps comments as written. `compile --rotate` and the Rotate and Mirror buttons on this site draw the same turned source. In the playground, the buttons rewrite the code in the editor.
 

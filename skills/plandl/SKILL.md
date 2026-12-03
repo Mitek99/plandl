@@ -1,0 +1,73 @@
+---
+name: plandl
+description: Design, check and draw floor plans with PlanDL, a grid language for house layouts. Use when asked to plan, sketch, lay out, draw or revise a floor plan, house plan, apartment or room layout, or to place rooms, doors, windows or furniture; also when editing .plandl files or rendering them to PNG or SVG.
+---
+
+# PlanDL floor plans
+
+PlanDL describes a floor plan as text: a rectangular grid, rooms as ranges of grid cells, doors that connect rooms
+by name, and windows and furniture placed along room walls. The `plandl` CLI checks a plan as a home (reachable
+rooms, door swings, windows, fixtures, clearances) and renders it to PNG so you can look at it.
+
+Run it with `npx -y plandl <command>` (Node.js 16.18+, nothing to install). Read the whole language once with
+`npx -y plandl spec` before writing a plan; it is compact and is the reference for every command and parameter.
+
+## Workflow
+
+1. List the rooms the brief needs, each with a TYPE and a target size.
+2. Write `<name>.plandl`, starting with `VERSION 1.0`. Put grid lines wherever a wall starts or stops.
+3. `npx -y plandl check <name>.plandl` and fix what it reports. Every message gives the line, a code and the
+   numbers needed to fix it; fix errors first, then warnings, then run check again. Repeat until it prints
+   `valid` with no warnings. Exit code 0 means valid; 1 means errors (with `--strict`, warnings too).
+4. `npx -y plandl png <name>.plandl` writes `<name>.png`. Open the image and look at it: room proportions,
+   where doors and furniture landed, labels that collide. Add `--clearances` to see the free floor each item
+   needs (the areas warnings talk about) and `--grid` to see the grid-line indices that X=[..] and Y=[..] use.
+5. Change the plan and go back to step 3 until the plan both checks clean and looks right.
+
+## Example
+
+```text
+VERSION 1.0
+# A one-bedroom house. Grid lines at x = 0, 3.5, 5, 9 m and y = 0, 3, 7 m.
+GRID LINES_X=[3.5m,+1.5m,+4m] LINES_Y=[3m,7m]
+ROOM NAME=Hall TYPE=CIRCULATION X=[1,2] Y=[0,2]
+ROOM NAME=Bathroom TYPE=BATHROOM X=[0,1] Y=[0,1]
+ROOM NAME=Bedroom TYPE=BEDROOM X=[0,1] Y=[1,2]
+ROOM NAME=Living LABEL="Living room" TYPE=LIVING X=[2,3] Y=[0,1]
+ROOM NAME=Kitchen TYPE=KITCHEN X=[2,3] Y=[1,2]
+DOOR BETWEEN=[OUTSIDE,Hall] SIDE=BOTTOM WIDTH=900mm
+DOOR BETWEEN=[Hall,Bathroom] WIDTH=800mm
+DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm
+OPENING BETWEEN=[Hall,Living] WIDTH=1200mm
+OPENING BETWEEN=[Living,Kitchen] WIDTH=1500mm AT=END
+WINDOW WALL=Bedroom_LEFT OFFSET=1200mm WIDTH=1500mm
+WINDOW WALL=Living_BOTTOM OFFSET=1200mm WIDTH=1800mm
+WINDOW WALL=Kitchen_RIGHT OFFSET=1500mm WIDTH=1200mm
+BED WALL=Bedroom_TOP OFFSET=900mm PADDING=50mm WIDTH=1600mm NIGHTSTANDS=BOTH
+SHOWER WALL=Bathroom_LEFT OFFSET=1800mm WIDTH=900mm
+TOILET WALL=Bathroom_TOP OFFSET=1600mm WIDTH=400mm
+SINK WALL=Bathroom_BOTTOM OFFSET=200mm WIDTH=600mm
+SOFA WALL=Living_TOP OFFSET=200mm PADDING=100mm WIDTH=2000mm
+OVEN WALL=Kitchen_TOP OFFSET=100mm WIDTH=600mm
+SINK WALL=Kitchen_TOP OFFSET=700mm WIDTH=800mm
+FRIDGE WALL=Kitchen_TOP OFFSET=1500mm WIDTH=700mm
+TABLE WALL=Kitchen_LEFT OFFSET=600mm WIDTH=1400mm DEPTH=800mm CHAIRS=[FRONT]
+```
+
+X and Y are grid-line indices (X runs right, Y runs up the drawing). `WALL=Room_SIDE OFFSET=` places an item
+along that wall's inner face, measured from its lowest X or Y end (the inside corner). `DOOR BETWEEN=[A,B]` lets the compiler place the door on
+the wall the two spaces share; `OUTSIDE` is outside the building.
+
+## Commands
+
+```sh
+npx -y plandl spec                       # the full language: definitions, room-type rules, furniture sizes
+npx -y plandl check plan.plandl          # errors, warnings, room table (areas, access, windows)
+npx -y plandl check plan.plandl --json   # the same as data
+npx -y plandl png plan.plandl [-o out.png] [--width 1600] [--clearances] [--grid] [--storey Name]
+npx -y plandl compile plan.plandl -o plan.svg   # SVG, same drawing options as png
+npx -y plandl infer plan.plandl --write  # write computed sizes, areas and access into the source
+```
+
+Multi-storey houses use `STOREY` lines and `STAIR`; `png` draws the storeys side by side, or one with
+`--storey`. See `npx -y plandl spec` for storeys, stairs, MERGE (L-shaped rooms) and every furniture type.

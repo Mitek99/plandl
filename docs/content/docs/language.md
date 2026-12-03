@@ -2,7 +2,7 @@
 title: Language
 seoTitle: "Language reference: grid, rooms, doors, windows"
 description: "PlanDL language reference: lexical rules and every command, from GRID, ROOM, and STOREY to STAIR, DOOR, WINDOW, and furniture, with parameters and examples."
-weight: 3
+weight: 4
 ---
 
 {{< callout type="info" >}}

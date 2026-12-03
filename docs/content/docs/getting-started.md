@@ -1,17 +1,30 @@
 ---
 title: Getting started
 seoTitle: "Getting started: check and render a floor plan"
-description: "Build the PlanDL command-line tools with Node.js and npm, then check, render, and inspect your first floor plan as SVG and normalized JSON."
+description: "Run the PlanDL command-line tools with npx, or build them from source, then check, render, and inspect your first floor plan as PNG, SVG and normalized JSON."
 weight: 2
 ---
 
-## Requirements
+## Run it with npx
+
+The `plandl` package needs Node.js 16.18 or newer and nothing else:
+
+```sh
+npx plandl spec > spec.txt
+npx plandl check house.plandl
+npx plandl png house.plandl            # writes house.png
+npx plandl compile house.plandl -o house.svg
+```
+
+For a coding agent, install the [agent skill](../ai-agents/) instead: it teaches the agent this loop.
+
+## Build from source
+
+Developing PlanDL itself needs:
 
 - Node.js 26.13.0 or newer.
 - npm.
 - Hugo Extended 0.146 or newer for documentation development. The project uses 0.156.0.
-
-## Build the tools
 
 ```sh
 nvm use
@@ -24,6 +37,7 @@ npm run build
 ```sh
 node modules/cli/dist/cli.js check examples/open-plan.plandl
 node modules/cli/dist/cli.js compile examples/open-plan.plandl -o open-plan.svg
+node modules/cli/dist/cli.js png examples/open-plan.plandl -o open-plan.png
 ```
 
 `check` returns a nonzero exit status when validation fails. Add `--json` for machine-readable diagnostics.

@@ -12,7 +12,26 @@ The language exists so that AI agents can produce coherent floor plans. The grid
 
 ## Quick start
 
-PlanDL requires Node.js 26.13.0 or newer.
+Run the CLI with npx (Node.js 16.18 or newer, nothing to install):
+
+```sh
+npx plandl spec                          # the whole language, compact enough for a prompt
+npx plandl check house.plandl            # errors, warnings and a room table (alias: lint)
+npx plandl png house.plandl              # writes house.png, 1600px wide
+npx plandl compile house.plandl -o house.svg --grid
+```
+
+Let a coding agent (Claude Code, Codex, Cursor and others) write, check and draw plans on its own by installing the PlanDL skill in its project:
+
+```sh
+npx skills add plandl/plandl
+```
+
+See [AI agents](https://plandl.org/docs/ai-agents/).
+
+## Development
+
+Working on PlanDL itself requires Node.js 26.13.0 or newer.
 
 ```sh
 nvm use
@@ -23,6 +42,7 @@ node modules/cli/dist/cli.js infer examples/open-plan.plandl
 node modules/cli/dist/cli.js compile examples/open-plan.plandl -o open-plan.svg --grid
 node modules/cli/dist/cli.js compile examples/two-storey.plandl -o upper.svg --storey Upper
 node modules/cli/dist/cli.js compile examples/reference-house.plandl -o clearances.svg --clearances
+node modules/cli/dist/cli.js png examples/reference-house.plandl -o reference-house.png
 ```
 
 Other commands:
@@ -136,7 +156,7 @@ Inner and bearing walls are centered on grid lines. Outer walls put half the app
 
 ## Checks
 
-`plandl check` rejects plans with errors, and reports warnings on valid plans: rooms without access, rooms entered through a bathroom or kitchen, doors swinging into corridors or into each other, furniture overlapping, blocking a door swing, standing in another item's clearance or in front of curtains, windows in inner walls or missing from habitable rooms, missing fixtures, undersized rooms, a high share of circulation, and `INFER` values that do not match. With storeys it follows stairs from the entrance to every storey, and reports stairs that are not connected on both storeys, entered at the wrong end, too steep or too narrow, upper rooms standing over nothing, and bearing walls with nothing under them. It then prints a room table with areas and access. `--strict` makes warnings fail the command.
+`plandl check` rejects plans with errors, and reports warnings on valid plans: rooms without access, rooms entered through a bathroom or kitchen, doors swinging into corridors or into each other, furniture overlapping, blocking a door swing, standing in another item's clearance or in front of curtains, windows in inner walls or missing from habitable rooms, missing fixtures, undersized rooms, a high share of circulation, and `INFER` values that do not match. With storeys it follows stairs from the entrance to every storey, and reports stairs that are not connected on both storeys, entered at the wrong end, too steep or too narrow, upper rooms standing over nothing, and bearing walls with nothing under them. It then prints a room table with areas and access. `--strict` makes warnings fail the command. `plandl lint` is the same command. Diagnostics read `file:line:column: error|warning CODE message`, in source order, with the closest name for a misspelt room, wall or command; the exit status is 0 for a valid plan, 1 for errors (or warnings with `--strict`), and 2 for bad arguments or an unreadable file.
 
 ## Furniture
 
@@ -180,9 +200,11 @@ A door on an inner wall generates a mirrored definition for the adjoining room. 
 - `modules/parser` — line-oriented DSL parser.
 - `modules/core` — defaults, grid and room resolver, inference, normalized model, validation, and the relational checks.
 - `modules/renderer` — deterministic SVG renderer and furniture symbols.
-- `modules/cli` — `check`, `infer`, `compile`, `describe`, `defaults`, and `spec` commands.
+- `modules/cli` — `check` (`lint`), `infer`, `orient`, `compile`, `png`, `describe`, `defaults`, `spec`, and `version` commands; `fonts/` holds the Roboto subset PNG text is set in.
 - `modules/playground` — the live browser editor used on the documentation front page.
 - `examples` — open-plan, compound-room, terrace, single-storey and two-storey residential examples.
+- `packages/plandl` — the published `plandl` npm package: the CLI and workspaces bundled into one file by `npm run package:build` (`npm run package:pack` makes the tarball). The `@plandl/*` workspaces are internal.
+- `skills/plandl` — the agent skill installed by `npx skills add plandl/plandl`.
 - `docs` — Hugo/Hextra documentation site.
 - `scripts` — example generation, site builds, preview, and AWS/Pages deployment.
 

@@ -2,7 +2,7 @@
 title: Defaults
 seoTitle: "Wall thickness defaults"
 description: "Use DEFAULT to set inner, bearing, and outer wall thicknesses for a whole PlanDL plan: each setting, its built-in value, and what it changes."
-weight: 6
+weight: 7
 ---
 
 `DEFAULT` overrides wall thicknesses for the whole plan. Values are lengths and must be greater than zero. Any omitted setting keeps its built-in value.

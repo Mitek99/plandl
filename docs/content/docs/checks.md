@@ -2,7 +2,7 @@
 title: Checks
 seoTitle: "Checks: unreachable rooms, blocked doors, windows"
 description: "What plandl check reports: errors that reject a floor plan, and warnings for unreachable rooms, blocked doors, and missing windows or fixtures."
-weight: 5
+weight: 6
 ---
 
 `plandl check` reports two kinds of problems. **Errors** reject the plan: it cannot be resolved or drawn. **Warnings** leave the plan valid but mark what an architect would redline: a room nobody can enter, a wardrobe in the way of a door, a bedroom without a window. Every message names the lines involved and gives numbers (offsets, widths, areas) so it can be fixed in one edit.
@@ -10,9 +10,9 @@ weight: 5
 ```text
 $ plandl check house.plandl
 house.plandl: valid, 13 warnings
+house.plandl:2:1: warning NO_WINDOW Kitchen (KITCHEN) has no window. It has outer walls on side LEFT, BOTTOM, TOP; add for example WINDOW WALL=Kitchen_LEFT OFFSET=500mm WIDTH=1200mm.
 house.plandl:4:1: warning UNREACHABLE_ROOM Bedroom2 (BEDROOM) has no door or opening. It borders: Bedroom (BEDROOM) LEFT, outside RIGHT/BOTTOM/TOP.
 house.plandl:6:1: warning WINDOW_IN_INNER_WALL The window on Kitchen_RIGHT is in the inner wall shared with Bedroom. Windows belong in outer walls.
-house.plandl:2:1: warning NO_WINDOW Kitchen (KITCHEN) has no window. It has outer walls on side LEFT, BOTTOM, TOP; add for example WINDOW WALL=Kitchen_LEFT OFFSET=500mm WIDTH=1200mm.
 ...
 ROOM      TYPE     INNER SIZE   AREA      ACCESS   WINDOWS
 Kitchen   KITCHEN  3.9 x 3.9 m  15.21 m²  OUTSIDE  1
@@ -21,7 +21,18 @@ Bedroom2  BEDROOM  1.2 x 3.9 m  4.68 m²   none     0
 Net area 31.2 m².
 ```
 
-This is a deliberately broken 13-line plan with a defect on almost every line. After the warnings, `check` prints a table of every room with its type, inner size, area, the spaces it opens onto, and its window count, followed by the net area and the share taken by circulation. `--quiet` leaves the table out, `--json` returns everything as data, and `--strict` makes warnings fail the command, which suits automated pipelines and agents.
+This is a deliberately broken 13-line plan with a defect on almost every line. After the warnings, `check` prints a table of every room with its type, inner size, area, the spaces it opens onto, and its window count, followed by the net area and the share taken by circulation. `--quiet` leaves the table out, `--json` returns everything as data, and `--strict` makes warnings fail the command, which suits automated pipelines and agents. `plandl lint` is the same command.
+
+Each diagnostic reads `file:line:column: error|warning CODE message`, in source order, so problems can be fixed from the top down. A plan with errors is reported on standard error with a summary line first:
+
+```text
+$ plandl check house.plandl
+house.plandl: invalid, 2 errors
+house.plandl:5:1: error UNKNOWN_ROOM DOOR BETWEEN names unknown room Livng. Did you mean Living?
+house.plandl:8:1: error UNKNOWN_COMMAND Unknown command WINDWO. Did you mean WINDOW?
+```
+
+A misspelt room, wall or command is answered with the closest name in the plan. The exit status is `0` for a valid plan (with `--strict`, one without warnings), `1` for a plan with errors (with `--strict`, also warnings), and `2` for bad arguments or a file that cannot be read.
 
 ## Errors
 
