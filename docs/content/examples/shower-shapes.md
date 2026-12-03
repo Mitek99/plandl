@@ -13,6 +13,6 @@ Six shower rooms face each other across a deck, like beach cabins. Each room is 
 - **Offset** is a quadrant longer along the wall than it is deep, `WIDTH=1200mm DEPTH=800mm`, for a room too narrow for a square tray.
 - **Pentagon** has a straight door across the corner, `PENTAGON=START`, with the same square of clear floor in front of it.
 - **Corner** has two sliding doors that meet at the outer corner, `CORNER=START`, and is entered where they meet.
-- **WalkIn** has a fixed screen along its front and an open end, `WALK_IN=START`. It needs clear floor only at that end: 900 mm along the screen and 700 mm out from it.
+- **WalkIn** has a fixed screen along its front and an open end, `WALK_IN=START`. It needs clear floor only in front of that opening, 700 mm out from it and exactly as wide as it: 500 mm on this 1.2 m tray, a third of a longer one.
 
 A shaped shower must stand in a room corner, the end its value names. `plandl check` warns `SHOWER_NOT_IN_CORNER` when it does not, and reports any fixture that stands in a shower's clear floor. The sizes follow BS 6465-2's shower activity space; the [Defaults](../../docs/defaults/#clearances) page lists them, and the [language reference](../../docs/language/) describes each shape.

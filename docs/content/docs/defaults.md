@@ -68,14 +68,14 @@ Each command keeps a [clearance](../language/#clearances): floor no other furnit
 
 ### Shaped showers
 
-A shaped `SHOWER` keeps an activity space in front of its entry instead of a strip along its whole front. BS 6465-2 gives a shower a 900×700mm activity space and lets it be moved off the centre line and turned to suit the entry; 700mm is the usual clear depth in front of a shower door, 600mm the least. A corner shower is entered through one door across the corner, about 700mm wide with its frame, so it keeps a 700×700mm square in front of that door, turned to face it. A walk-in keeps the full 900×700mm, but only at its open end. `CLEARANCE` sets the depth.
+A shaped `SHOWER` keeps an activity space in front of its entry instead of a strip along its whole front. BS 6465-2 gives a shower a 900×700mm activity space and lets it be moved off the centre line and turned to suit the entry; 700mm is the usual clear depth in front of a shower door, 600mm the least. A corner shower is entered through one door across the corner, about 700mm wide with its frame, so it keeps a 700×700mm square in front of that door, turned to face it. A walk-in is entered through the gap beside its screen, so it keeps 700mm in front of that opening, as wide as it. `CLEARANCE` sets the depth.
 
 | Shape | Activity space | Where | Typical trays |
 |---|---:|---|---|
 | `QUADRANT` | 700×700mm | in front of the curved door, turned to face it | 800×800, 900×900, 1000×1000; offset 1000×800, 1200×800, 1200×900 |
 | `PENTAGON` | 700×700mm | in front of the diagonal door, turned to face it | 800×800, 900×900, 1000×1000; offset 1200×900 |
 | `CORNER` | 700×700mm | in front of the outer corner, where the two sliding doors meet, turned to face it | 760×760, 800×800, 900×900, 1000×1000 |
-| `WALK_IN` | 900×700mm | in front of the open entry, running back along the screen from that end | 1200×800, 1400×900, 1600×900, 1700×800 |
+| `WALK_IN` | opening × 700mm | in front of the open entry beside the screen, exactly as wide as it: a third of the tray's `WIDTH`, never under 500mm | 1200×800, 1400×900, 1600×900, 1700×800 |
 
 `WINDOW ... CURTAINS=TRUE` adds curtains 150mm deep that run 200mm past each side of the window.
 
