@@ -1,7 +1,7 @@
 ---
 title: Tooling
 seoTitle: "Tooling: the plandl CLI and npm packages"
-description: "The PlanDL toolchain: the plandl npm package and its commands check, png, compile, infer, orient, describe, defaults, spec, and version, with JSON output for agent workflows."
+description: "The PlanDL toolchain: the plandl npm package and its commands check, png, compile, publish, infer, orient, describe, defaults, spec, and version, with JSON output for agent workflows."
 weight: 8
 ---
 
@@ -9,7 +9,7 @@ PlanDL provides deterministic output, normalized data, structured diagnostics, g
 
 ## The plandl package
 
-The CLI is published to npm as one package, `plandl`, so it runs without installing anything (Node.js 16.18 or newer):
+The CLI is published to npm as one package, `plandl`, so it runs without installing anything (Node.js 18 or newer):
 
 ```sh
 npx plandl check house.plandl
@@ -42,6 +42,7 @@ These are internal to the repository; only `plandl` is published.
 ```text
 plandl check <file> [--json] [--strict] [--quiet]     (also: plandl lint)
 plandl png <file> [-o file.png] [--width px | --scale n] [--grid] [--clearances] [--no-labels] [--storey name] [--rotate degrees] [--mirror]
+plandl publish <file> [--force] [--json]
 plandl infer <file> [--write | -o file]
 plandl orient <file> [--rotate degrees] [--mirror] [--write | -o file]
 plandl compile <file> [--output file.svg] [--grid] [--clearances] [--no-labels] [--storey name] [--rotate degrees] [--mirror]
@@ -55,7 +56,7 @@ In this repository, invoke the CLI with `node modules/cli/dist/cli.js` after `np
 
 `check` validates the plan, prints its [warnings](../checks/), and ends with a table of rooms, areas, and access. `--strict` makes warnings fail the command; `--quiet` omits the table; `--json` returns the diagnostics and the summary as data. `lint` is another name for `check`. Diagnostics read `file:line:column: error|warning CODE message`, in source order, and name the closest match for a misspelt room, wall, or command.
 
-Every command exits with `0` on success, `1` when the plan has errors (for `check --strict`, also warnings), and `2` for bad arguments or a file that cannot be read.
+Every command exits with `0` on success, `1` when the plan has errors (for `check --strict`, also warnings) or `publish` could not store it, and `2` for bad arguments or a file that cannot be read.
 
 `png` draws the same picture as `compile` and rasterizes it with [resvg](https://github.com/linebender/resvg). It takes every drawing option of `compile` and writes `<file>.png` beside the plan, or the file given with `-o` (`-o -` writes to standard output). The image is 1600 pixels wide unless `--width` sets another width, or `--scale` multiplies the SVG's own 1200 pixels. Text is set in a bundled subset of Roboto (Apache License 2.0), so the image is the same on every machine whatever fonts it has; system fonts are loaded only for characters Roboto lacks, such as Chinese or Japanese labels.
 
@@ -64,6 +65,8 @@ Every command exits with `0` on success, `1` when the plan has errors (for `chec
 `infer` and `orient` keep the `VERSION` line as written. `infer` rewrites the source with the facts the compiler computes, after `INFER` on each line: areas and access for rooms, the chosen wall and offset for `BETWEEN` doors, standard furniture depths. It prints to standard output, or updates the file with `--write`. The loop that works well for agents is edit, `check`, `infer`, read the annotated source, and edit again.
 
 `compile` writes SVG to standard output unless `--output` or `-o` is supplied. `--grid` also draws the grid lines with numbered markers, X along the top and Y down the left, matching the indexes rooms use. `--clearances` shades the [clearances](../language/#clearances) furniture, doors, and windows need: furniture amber, doors and openings green, windows blue, darker where two overlap. `--no-labels` leaves out the room names (or `LABEL`s) and areas. A plan with storeys is drawn storey by storey, side by side and lowest first, each titled with its name, height, and area, and each stair with its treads and an UP or DN arrow; `--storey Upper` draws one storey. `--rotate 90` (or 180, 270) turns the plan clockwise and `--mirror` flips it left to right first, to see a plan the way it would sit on a site; the file is not changed. The documentation renders plans in the browser with the same renderer, Grid lines, Clearances and Labels toggles, Rotate and Mirror buttons, a Storey menu for plans with storeys, and an Open in editor link that opens the plan, as written rather than turned, in the [plandl.com](https://plandl.com/) editor. `describe` writes the complete resolved model, starting with the language version the plan was read as. `spec` prints the compact grammar and semantic rules of PlanDL 1.0 (work in progress); a generated copy is available at [spec.txt](../../spec.txt). `version` (or `--version`) prints the CLI version and the language version it reads, for example `plandl 0.1.0, PlanDL 1.0 (work in progress)`.
+
+`publish` stores the plan on [plandl.com](https://plandl.com/), the visual editor, and prints two links: `https://plandl.com/#<id>` opens it in the editor, and `https://plandl.com/p/<id>` serves its text. **Anyone with the link can read the plan.** The id is the base58 of the SHA-256 of the plan's bytes, the same scheme the [site uses](../deployment/#plans-on-plandlcom), so the same text always gets the same link and publishing it again changes nothing. `publish` checks the plan first and refuses one with errors unless `--force` is given; warnings do not stop it. If plandl.com reads an older PlanDL than the CLI it refuses newer plans with HTTP 422; `publish` prints its reason and exits with `1`. `--json` prints the id, both links, and the error and warning counts.
 
 ## Converting plan images
 

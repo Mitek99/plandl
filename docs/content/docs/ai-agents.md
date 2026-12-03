@@ -1,7 +1,7 @@
 ---
 title: AI agents
 seoTitle: "AI agents: let a coding agent write and draw floor plans"
-description: "Install the PlanDL skill so Claude Code, Codex, Cursor and other coding agents write floor plans, check them with npx plandl, render them to PNG, and fix what they see."
+description: "Install the PlanDL skill so Claude Code, Codex, Cursor and other coding agents write floor plans, check them with npx plandl, render them to PNG, fix what they see, and share them on plandl.com."
 weight: 3
 ---
 
@@ -26,7 +26,11 @@ The skill tells the agent to use it for floor plans, house and apartment layouts
 3. `npx -y plandl png house.plandl` writes `house.png`. The agent opens the image: proportions, door swings, where the furniture went. `--clearances` shades the floor each item needs, the areas the warnings speak of; `--grid` numbers the grid lines that `X=[..]` and `Y=[..]` refer to.
 4. Edit and go back to step 2.
 
-`-y` stops `npx` asking before it downloads the package the first time. Nothing else is installed: the `plandl` package needs Node.js 16.18 or newer, and `png` uses prebuilt [resvg](https://github.com/linebender/resvg) binaries with a bundled font, so images look the same on every machine.
+`-y` stops `npx` asking before it downloads the package the first time. Nothing else is installed: the `plandl` package needs Node.js 18 or newer, and `png` uses prebuilt [resvg](https://github.com/linebender/resvg) binaries with a bundled font, so images look the same on every machine.
+
+## Sharing a plan
+
+When you ask for a link, the agent runs `npx -y plandl publish house.plandl`, which stores the plan on [plandl.com](https://plandl.com/) and prints its editor link, `https://plandl.com/#<id>`, for you to open, edit and pass on. No browser or account is involved. The plan is then readable by anyone with the link, so the skill tells the agent to publish only when you ask for a link or to share the plan. See [`publish`](../tooling/#commands).
 
 ## Without the skill
 

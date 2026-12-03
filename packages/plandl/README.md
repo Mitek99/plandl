@@ -11,7 +11,7 @@ needs them), with a fix in every message. `plandl png` draws it, so you or an AI
 
 ## Use
 
-No install needed (Node.js 16.18 or newer):
+No install needed (Node.js 18 or newer):
 
 ```sh
 npx plandl spec                    # the whole language, compact enough for an agent's prompt
@@ -39,6 +39,7 @@ BED WALL=Bedroom_TOP OFFSET=3m PADDING=50mm WIDTH=1.6m
 | `plandl check <file> [--json] [--strict] [--quiet]` | Validate a plan and list warnings, then print a room table. `lint` is the same command. |
 | `plandl png <file> [-o file.png] [--width px \| --scale n]` | Render a PNG (1600px wide by default) beside the plan. |
 | `plandl compile <file> [-o file.svg]` | Render deterministic SVG. |
+| `plandl publish <file> [--force] [--json]` | Store the plan on [plandl.com](https://plandl.com) and print its editor link. Anyone with the link can read it. Plans with errors are refused unless `--force`. |
 | `plandl infer <file> [--write]` | Write computed sizes, areas and access back into the source. |
 | `plandl orient <file> --rotate 90 [--mirror]` | Turn or mirror the source. |
 | `plandl describe <file>` | Print the resolved plan as JSON. |
@@ -49,7 +50,7 @@ BED WALL=Bedroom_TOP OFFSET=3m PADDING=50mm WIDTH=1.6m
 
 Diagnostics read `file:line:column: error|warning CODE message`, in source order. Exit codes: `0` success
 (for `check`, a valid plan; with `--strict`, also no warnings), `1` the plan has errors (or warnings under
-`--strict`), `2` bad arguments or a file that cannot be read.
+`--strict`, or a plan `publish` could not store), `2` bad arguments or a file that cannot be read.
 
 ## AI agents
 

@@ -33,6 +33,6 @@
     "@resvg/resvg-js": "^2.6.2"
   },
   "engines": {
-    "node": ">=16.18"
+    "node": ">=18"
   }
 }

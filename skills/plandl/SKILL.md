@@ -1,6 +1,6 @@
 ---
 name: plandl
-description: Design, check and draw floor plans with PlanDL, a grid language for house layouts. Use when asked to plan, sketch, lay out, draw or revise a floor plan, house plan, apartment or room layout, or to place rooms, doors, windows or furniture; also when editing .plandl files or rendering them to PNG or SVG.
+description: Design, check and draw floor plans with PlanDL, a grid language for house layouts. Use when asked to plan, sketch, lay out, draw or revise a floor plan, house plan, apartment or room layout, or to place rooms, doors, windows or furniture; also when editing .plandl files, rendering them to PNG or SVG, or sharing a plan as a plandl.com editor link.
 ---
 
 # PlanDL floor plans
@@ -9,7 +9,7 @@ PlanDL describes a floor plan as text: a rectangular grid, rooms as ranges of gr
 by name, and windows and furniture placed along room walls. The `plandl` CLI checks a plan as a home (reachable
 rooms, door swings, windows, fixtures, clearances) and renders it to PNG so you can look at it.
 
-Run it with `npx -y plandl <command>` (Node.js 16.18+, nothing to install). Read the whole language once with
+Run it with `npx -y plandl <command>` (Node.js 18+, nothing to install). Read the whole language once with
 `npx -y plandl spec` before writing a plan; it is compact and is the reference for every command and parameter.
 
 ## Workflow
@@ -67,7 +67,19 @@ npx -y plandl check plan.plandl --json   # the same as data
 npx -y plandl png plan.plandl [-o out.png] [--width 1600] [--clearances] [--grid] [--storey Name]
 npx -y plandl compile plan.plandl -o plan.svg   # SVG, same drawing options as png
 npx -y plandl infer plan.plandl --write  # write computed sizes, areas and access into the source
+npx -y plandl publish plan.plandl        # store on plandl.com, print the editor link (see below)
 ```
+
+## Sharing a plan
+
+`npx -y plandl publish plan.plandl` stores the plan on plandl.com, the PlanDL editor, and prints an `Editor:` link
+(`https://plandl.com/#<id>`) and a `Plan text:` link. Publishing makes the plan **publicly readable** by anyone
+with the link, and it cannot be taken down from the CLI. Publish only when the user asks for a link or to share
+the plan, never as a routine step; then give the user the editor link. The id comes from the plan's text, so
+publishing the same text again gives the same link, and every edit gives a new one.
+
+`publish` runs check first and refuses a plan with errors (warnings are fine). If plandl.com refuses the plan
+(HTTP 422, usually because it reads an older PlanDL than the CLI), tell the user its message; it exits 1.
 
 Multi-storey houses use `STOREY` lines and `STAIR`; `png` draws the storeys side by side, or one with
 `--storey`. See `npx -y plandl spec` for storeys, stairs, MERGE (L-shaped rooms) and every furniture type.

@@ -12,13 +12,14 @@ The language exists so that AI agents can produce coherent floor plans. The grid
 
 ## Quick start
 
-Run the CLI with npx (Node.js 16.18 or newer, nothing to install):
+Run the CLI with npx (Node.js 18 or newer, nothing to install):
 
 ```sh
 npx plandl spec                          # the whole language, compact enough for a prompt
 npx plandl check house.plandl            # errors, warnings and a room table (alias: lint)
 npx plandl png house.plandl              # writes house.png, 1600px wide
 npx plandl compile house.plandl -o house.svg --grid
+npx plandl publish house.plandl          # stores it on plandl.com, prints a public editor link
 ```
 
 Let a coding agent (Claude Code, Codex, Cursor and others) write, check and draw plans on its own by installing the PlanDL skill in its project:
@@ -200,7 +201,7 @@ A door on an inner wall generates a mirrored definition for the adjoining room. 
 - `modules/parser` — line-oriented DSL parser.
 - `modules/core` — defaults, grid and room resolver, inference, normalized model, validation, and the relational checks.
 - `modules/renderer` — deterministic SVG renderer and furniture symbols.
-- `modules/cli` — `check` (`lint`), `infer`, `orient`, `compile`, `png`, `describe`, `defaults`, `spec`, and `version` commands; `fonts/` holds the Roboto subset PNG text is set in.
+- `modules/cli` — `check` (`lint`), `infer`, `orient`, `compile`, `png`, `publish`, `describe`, `defaults`, `spec`, and `version` commands; `fonts/` holds the Roboto subset PNG text is set in.
 - `modules/playground` — the live browser editor used on the documentation front page.
 - `examples` — open-plan, compound-room, terrace, single-storey and two-storey residential examples.
 - `packages/plandl` — the published `plandl` npm package: the CLI and workspaces bundled into one file by `npm run package:build` (`npm run package:pack` makes the tarball). The `@plandl/*` workspaces are internal.

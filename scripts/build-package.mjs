@@ -19,10 +19,10 @@ await build({
   bundle: true,
   platform: "node",
   format: "esm",
-  // engines in packages/plandl/package.json says >=16.18: the oldest Node the bundle was run on (every command, every
-  // example). Syntax is lowered to this target, but newer runtime APIs are not polyfilled: the newest the bundle uses
-  // is Array.prototype.at (16.6). Raise both when the code starts to use something newer, such as toSorted (20).
-  target: "node16",
+  // engines in packages/plandl/package.json says >=18: plandl publish needs the global fetch (18), and the bundle runs
+  // every command on 18.17 (on 16 everything but publish works). Syntax is lowered to this target, but newer runtime
+  // APIs are not polyfilled. Raise both when the code starts to use something newer, such as toSorted (20).
+  target: "node18",
   // Native module with prebuilt binaries per platform: installed as a dependency, loaded only by plandl png.
   external: ["@resvg/resvg-js"],
   legalComments: "none",
