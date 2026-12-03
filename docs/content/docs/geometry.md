@@ -32,7 +32,7 @@ Merges must connect spaces of the same command type. A child can have only one p
 
 ## Furniture coordinates
 
-Furniture uses a local wall coordinate system. Offset and width run along the inner wall face from its lowest X or Y coordinate; padding and depth run into the room. A bed's headboard is therefore at the padding line, regardless of which compass wall hosts it.
+Furniture uses a local wall coordinate system. Offset and width run along the inner wall face from its lowest X or Y coordinate; padding and depth run into the room. A bed's headboard is therefore at the padding line, regardless of which compass wall hosts it. In a compound room, padding and depth may carry a piece past its wall's member into the rest of the compound, as long as it stays on the compound's floor (`FURNITURE_OUTSIDE_ROOM` otherwise).
 
 ## Openings
 
