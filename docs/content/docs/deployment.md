@@ -18,6 +18,10 @@ The production documentation is available at [https://plandl.org/](https://pland
 
 S3 and CloudFront usage can incur AWS charges.
 
+## Analytics
+
+Production builds include the [Umami](https://umami.is/) script, configured under `params.umami` in `docs/hugo.yaml`. Umami is self-hosted and reached through `samgovsearch.com/u`. It sets no cookies, honours Do Not Track, and counts only visits on `plandl.org`. Local previews (`npm run site:serve`) leave the script out.
+
 ## Publish
 
 With Node.js and Hugo Extended installed:

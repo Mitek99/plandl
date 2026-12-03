@@ -33,6 +33,13 @@ menu:
       params:
         icon: github
 params:
+  # Umami analytics (self-hosted; reached through samgovsearch.com/u). Cookieless, honours Do Not Track, and only
+  # counts visits on plandl.org. The script is added to production builds only, so local previews send nothing.
+  umami:
+    script: https://samgovsearch.com/u/script.js
+    hostURL: https://samgovsearch.com/u
+    websiteID: d5d0d055-b5f4-40a7-b414-5bfaad866561
+    domains: plandl.org
   homeTitle: "PlanDL – a floor-plan language for LLM agents"
   description: "PlanDL is a small, strict language for floor plans that LLM agents can write. Rooms sit on a grid; the compiler checks the plan works as a home and renders SVG."
   search:

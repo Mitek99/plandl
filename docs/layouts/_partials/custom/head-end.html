@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="{{ partial "versioned-url.html" "plandl-view.css" }}">
 <script defer src="{{ partial "versioned-url.html" "viewer.js" }}"></script>
 {{- end }}
+{{- /* Umami analytics, production builds only (see params.umami in hugo.yaml). */ -}}
+{{- with and hugo.IsProduction site.Params.umami }}
+<script defer src="{{ .script }}" data-website-id="{{ .websiteID }}" data-host-url="{{ .hostURL }}" data-domains="{{ .domains }}" data-do-not-track="true"></script>
+{{- end }}
 {{- /* Structured data: the site and the language on the front page, a breadcrumb trail on every other page. */ -}}
 {{- if .IsHome }}
 {{- $data := dict
