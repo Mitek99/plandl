@@ -1,7 +1,7 @@
 ---
 title: Examples
 seoTitle: "Floor plan examples, validated at every build"
-description: "PlanDL floor plan examples, validated and rendered at every build: one- and two-storey houses, stair shapes, an open plan, a terrace, and compound rooms."
+description: "PlanDL floor plan examples, validated and rendered at every build: one- and two-storey houses, stair and shower shapes, an open plan, a terrace, and compound rooms."
 ---
 
 These examples are validated and rendered during every documentation build.
@@ -11,6 +11,7 @@ These examples are validated and rendered during every documentation build.
 {{< plandl-example href="reference-house/" plan="reference-house" title="Reference house" >}}A single-storey house with compound spaces, doors between rooms, windows, and furniture.{{< /plandl-example >}}
 {{< plandl-example href="two-storey/" plan="two-storey" title="Two-storey house" >}}Two storeys on one grid, joined by a two-flight stair with a landing, with a porch and a main bedroom suite.{{< /plandl-example >}}
 {{< plandl-example href="stair-shapes/" plan="stair-shapes" title="Stair shapes" >}}L stairs with a landing and with winders, C stairs that turn twice, and a U with winders, each rising from a living room to its own bedroom.{{< /plandl-example >}}
+{{< plandl-example href="shower-shapes/" plan="shower-shapes" title="Shower shapes" >}}Six shower rooms, one per enclosure: a plain tray, quadrants, a pentagon, a corner shower and a walk-in, each with the clear floor its entry needs.{{< /plandl-example >}}
 {{< plandl-example href="open-plan/" plan="open-plan" title="Open plan" >}}Two rooms on a shared grid, inferred dimensions, and attached furniture.{{< /plandl-example >}}
 {{< plandl-example href="terrace/" plan="terrace" title="Terrace" >}}A zero-thickness terrace with outdoor furniture.{{< /plandl-example >}}
 {{< plandl-example href="auto-extend/" plan="auto-extend" title="Compound rooms" >}}A bedroom and wardrobe merged into one complex space.{{< /plandl-example >}}

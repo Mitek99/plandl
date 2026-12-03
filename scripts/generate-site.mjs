@@ -28,7 +28,7 @@ function writeInferredAndCheck(source, base) {
   execFileSync(process.execPath, [cli, "infer", source, "--output", `${base}.inferred.plandl`], { stdio: ["ignore", "ignore", "inherit"] });
 }
 
-for (const example of ["open-plan", "terrace", "auto-extend", "reference-house", "headline-house", "two-storey", "stair-shapes"]) {
+for (const example of ["open-plan", "terrace", "auto-extend", "reference-house", "headline-house", "two-storey", "stair-shapes", "shower-shapes"]) {
   checkAndCompile(`examples/${example}.plandl`, `${outputDirectory}/${example}.svg`);
   // The source is embedded in the page and rendered in the browser; the SVG is the no-JavaScript fallback.
   copyFileSync(`examples/${example}.plandl`, `${outputDirectory}/${example}.plandl`);
