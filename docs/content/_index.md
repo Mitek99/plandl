@@ -11,6 +11,8 @@ title: PlanDL
 
 <p class="pd-actions"><a class="pd-key pd-key--primary" href="docs/">Read the documentation</a> <a class="pd-key" href="examples/">See the examples</a></p>
 
+<p class="pd-version">PlanDL 1.0 is a work in progress: features are still being added before it is released. <a href="blog/plandl-1-0/">About 1.0</a></p>
+
 <p class="pd-aside"><a href="https://github.com/Mitek99/plandl">View on GitHub</a></p>
 
 </div>

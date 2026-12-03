@@ -1,3 +1,4 @@
+VERSION 1.0
 # Five stair shapes round one living room, each rising to its own bedroom: two Ls along the top, two Cs and a U
 # along the bottom.
 GRID LINES_X=[3m,6m,9m] LINES_Y=[2.5m,7.5m,12.5m,15m]

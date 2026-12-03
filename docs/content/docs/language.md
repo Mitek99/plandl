@@ -5,6 +5,33 @@ description: "PlanDL language reference: lexical rules and every command, from G
 weight: 3
 ---
 
+{{< callout type="info" >}}
+This page describes **PlanDL 1.0 (work in progress)**. Version 1.0 is a draft: features are still being added, and a rule may still change before 1.0 is released. When one does, `plandl check` says what to write instead. [Why 1.0 is a work in progress](../../blog/plandl-1-0/).
+{{< /callout >}}
+
+## Version
+
+Every plan starts by naming the version of the language it is written in:
+
+```text
+VERSION 1.0
+GRID LINES_X=[4m] LINES_Y=[3m]
+ROOM NAME=Studio X=[0,1] Y=[0,1]
+```
+
+`VERSION` comes first and appears once. Comments and blank lines may come before it, but no other line. The version is written `MAJOR.MINOR`, a bare number with no unit.
+
+| Plan | What `plandl check` reports |
+|---|---|
+| `VERSION 1.0` | Nothing: the plan is read as PlanDL 1.0. |
+| No `VERSION` line | Warning `MISSING_VERSION`. The plan is read as 1.0, so it still compiles, but `check --strict` fails until you add the line. |
+| `VERSION 2.0`, `VERSION 1.5` | Error `UNSUPPORTED_VERSION`: the version is newer than this compiler, which names the versions it supports. |
+| `VERSION 0.4` | Error `UNSUPPORTED_VERSION`. Versions before 1.0 were never declared in plans; write `VERSION 1.0`. |
+| `VERSION abc`, `VERSION 1`, `VERSION "1.0"` | Error `INVALID_VERSION`: write the version as `MAJOR.MINOR`, such as `1.0`. |
+| `VERSION` after `GRID`, or twice | Error `VERSION_NOT_FIRST` or `DUPLICATE_VERSION`. |
+
+`plandl version` prints the CLI version and the language version it reads, and normalized JSON from `plandl describe` starts with `"version": "1.0"`. `plandl infer` and `plandl orient` keep the `VERSION` line as written.
+
 ## Lexical rules
 
 Each nonempty line contains one command followed by space-separated parameters. Parameters are `KEY=value` pairs or the `INFER` modifier. Lines whose first non-whitespace character is `#` are comments.
@@ -19,7 +46,7 @@ Lengths accept `mm`, `cm`, and `m` suffixes; unitless lengths are millimetres. A
 
 ## Grid
 
-A plan starts with one `GRID` definition. There is always a grid line at 0. `LINES_X` and `LINES_Y` list the lines after it, and each entry can be written three ways:
+After `VERSION`, a plan starts with one `GRID` definition. There is always a grid line at 0. `LINES_X` and `LINES_Y` list the lines after it, and each entry can be written three ways:
 
 - `3m` is an absolute line at 3 m.
 - `+3m` is 3 m after the previous line. The first entry's previous line is 0.
@@ -37,7 +64,7 @@ Use absolute lines for known overall dimensions, `+` for room widths measured fr
 
 A `-` entry needs a next line that is absolute or another `-` entry. A trailing `-` entry, or a `-` entry followed by a `+` entry, is an error because neither line can be placed. Lines must strictly increase, so 0 itself is never listed. Wall thickness does not change grid coordinates.
 
-`STEPS_X` and `STEPS_Y` from PlanDL 0.2 were replaced by `LINES_X` and `LINES_Y`. A 0.2 step list converts by putting `+` before each step.
+`STEPS_X` and `STEPS_Y`, from the PlanDL 0.2 draft before 1.0, were replaced by `LINES_X` and `LINES_Y`. An old step list converts by putting `+` before each step.
 
 ## Rooms and terraces
 
@@ -55,6 +82,7 @@ TERRACE NAME=Patio X=[0,1] Y=[0,1]
 ### Compound rooms
 
 ```text
+VERSION 1.0
 GRID LINES_X=[+2m,+2m] LINES_Y=[+3m,+0.6m]
 ROOM NAME=Wardrobe X=[0,1] Y=[1,2]
 ROOM NAME=Bedroom X=[0,2] Y=[0,1] MERGE=[Wardrobe]
@@ -67,6 +95,7 @@ A compound room combines rectangles into a more complex space. Each member is it
 A plan without `STOREY` lines is a single storey, exactly as above. A house with several floors starts each floor with a `STOREY` line, lowest first. Every space, door, opening, window, and furniture line after it belongs to that storey, up to the next `STOREY`:
 
 ```text
+VERSION 1.0
 GRID LINES_X=[4m,+1.6m,9.3m] LINES_Y=[3.6m,+1.6m,9.3m]
 
 STOREY NAME=Ground HEIGHT=3.2m

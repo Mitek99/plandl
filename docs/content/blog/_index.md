@@ -10,6 +10,7 @@ How PlanDL got its shape: the versions, the reviews that tested them, and the de
 
 ## Notes
 
+- [PlanDL 1.0, a work in progress](plandl-1-0/) (3 December 2026). Plans now start with `VERSION 1.0`. Everything the language does so far is PlanDL 1.0, which stays a work in progress, still gaining features, until it is released.
 - [Clearances](clearances/) (30 November 2026). Furniture needs free floor to be used: an aisle in front of a counter, room to pull out a chair, space round a bed. `check` now models that floor as clearances, keeps furniture and walls out of them, and lets them overlap. Every example plan failed the new check at first.
 
 ## Reviews
@@ -21,6 +22,7 @@ How PlanDL got its shape: the versions, the reviews that tested them, and the de
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.0 (work in progress) | from 3 December 2026 | Plans declare `VERSION 1.0`. Collects everything since 0.4: storeys with straight, L, U and C stairs, voids and overhangs; clearances and curtains; nightstands, corner sofas, `TABLE CHAIRS`, `TV_STAND` and shaped showers; wall sides `TOP`, `BOTTOM`, `LEFT` and `RIGHT` instead of compass directions; `plandl orient`. Features are still being added before release. |
 | 0.4 | 27 November 2026 | `check` reports planning warnings with numbers and a room table, and `--strict` fails on them. Rooms take an optional `TYPE`. Doors connect two named spaces with `BETWEEN`. `plandl infer` writes computed facts back after `INFER`. Adds wardrobe, washer and dishwasher, and door swing arcs. |
 | 0.3 | 27 November 2026 | `GRID` takes `LINES_X` and `LINES_Y`, with absolute or relative positions. |
 | 0.2 | 23 November 2026 | Redesign around a rectangular grid. Rooms select grid rectangles, furniture and openings attach to named compass walls, and walls take one of three automatic thicknesses. |

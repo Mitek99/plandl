@@ -19,6 +19,8 @@ node modules/cli/dist/cli.js check examples/step-by-step/04-partition.plandl
 
 {{< plandl-step name="01-shell" alt="A single rectangular room enclosed by four exterior walls" >}}
 
+`VERSION 1.0` names the version of PlanDL the plan is written in. It comes first, and every plan has one; without it, `check` warns `MISSING_VERSION`.
+
 `GRID` lays down the grid lines. There is always a line at 0, so `LINES_X=[9m]` gives vertical lines at 0 and 9 m, and `LINES_Y=[6m]` gives horizontal lines at 0 and 6 m. X runs to the right and Y runs up the drawing.
 
 `ROOM` selects a rectangle by grid-line index, not by length: `X=[0,1] Y=[0,1]` is the whole 9 × 6 m grid. You don't write the walls yourself; the compiler puts an exterior wall on each side that has no neighbouring room. A default exterior wall is 400 mm thick, 50 mm inside the grid line and 350 mm outside, which leaves an 8.9 × 5.9 m interior.
