@@ -33,11 +33,11 @@ menu:
       params:
         icon: github
 params:
-  # Umami analytics (self-hosted; reached through samgovsearch.com/u). Cookieless, honours Do Not Track, and only
-  # counts visits on plandl.org. The script is added to production builds only, so local previews send nothing.
+  # Umami analytics, self-hosted and served first-party at plandl.org/u (a CloudFront route; see the deployment page).
+  # Cookieless, honours Do Not Track, and only counts visits on plandl.org. Production builds only.
   umami:
-    script: https://samgovsearch.com/u/script.js
-    hostURL: https://samgovsearch.com/u
+    script: /u/script.js
+    hostURL: /u
     websiteID: d5d0d055-b5f4-40a7-b414-5bfaad866561
     domains: plandl.org
   homeTitle: "PlanDL – a floor-plan language for LLM agents"

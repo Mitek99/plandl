@@ -14,13 +14,14 @@ The production documentation is available at [https://plandl.org/](https://pland
 - DNS for `plandl.org` is hosted at Porkbun: an `ALIAS` record for the root domain and a `CNAME` for `www`, both pointing to the CloudFront domain, plus the ACM validation `CNAME` records.
 - Origin access control allows only this distribution to read the bucket.
 - CloudFront Function `plandl-directory-index` (viewer request) redirects `www.plandl.org` to `plandl.org` with a 301, keeping the path and query; redirects page URLs without a trailing slash (`/blog`) to the slash form (`/blog/`) so relative links on the page resolve correctly; and maps directory URLs to Hugo's `index.html` documents. Its source is `infra/cloudfront/plandl-directory-index.js`; publish changes with `node scripts/publish-cloudfront-function.mjs`, which runs as `app-deployer`.
+- The `/u/*` route proxies analytics to Umami: a second origin, `samgovsearch.com` (HTTPS only), with the managed `CachingDisabled` cache policy, the `AllViewerExceptHostHeader` origin request policy so Umami sees each visitor's browser and address, all HTTP methods, and no CloudFront Function. Umami runs on the same host and serves its tracker at `/u` there too.
 - The managed `SecurityHeadersPolicy` response headers policy adds `Strict-Transport-Security` (one year), `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `X-XSS-Protection` to every response.
 
 S3 and CloudFront usage can incur AWS charges.
 
 ## Analytics
 
-Production builds include the [Umami](https://umami.is/) script, configured under `params.umami` in `docs/hugo.yaml`. Umami is self-hosted and reached through `samgovsearch.com/u`. It sets no cookies, honours Do Not Track, and counts only visits on `plandl.org`. Local previews (`npm run site:serve`) leave the script out.
+Production builds include the [Umami](https://umami.is/) script, configured under `params.umami` in `docs/hugo.yaml`. Umami is self-hosted, and the site loads it first-party from `plandl.org/u`, the CloudFront route above. It sets no cookies, honours Do Not Track, and counts only visits on `plandl.org`. Local previews (`npm run site:serve`) leave the script out.
 
 ## Publish
 
