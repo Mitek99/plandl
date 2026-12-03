@@ -23,6 +23,11 @@ const clearanceToggles = views
 
 let showGrid = gridPreference();
 let showClearances = false;
+// Room names and areas: on unless the reader turns them off; like Clearances, the choice applies to every plan on the page.
+let showLabels = true;
+const labelToggles = views
+  .map((view) => view.querySelector<HTMLInputElement>(".plandl-label-toggle"))
+  .filter((toggle): toggle is HTMLInputElement => toggle !== null);
 const orientations = views.map(() => ({ rotate: 0, mirror: false }));
 
 function render(view: HTMLElement, index: number, grid: boolean): void {
@@ -52,7 +57,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const select = view.querySelector<HTMLSelectElement>(".plandl-storey-select");
   const control = select?.closest<HTMLElement>(".plandl-storey-label");
   const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
-  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, storey, keepGridSpace: true });
+  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, labels: showLabels, storey, keepGridSpace: true });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
@@ -138,6 +143,14 @@ for (const toggle of clearanceToggles) {
   toggle.addEventListener("change", () => {
     showClearances = toggle.checked;
     for (const other of clearanceToggles) other.checked = showClearances;
+    renderAll(showGrid);
+  });
+}
+
+for (const toggle of labelToggles) {
+  toggle.addEventListener("change", () => {
+    showLabels = toggle.checked;
+    for (const other of labelToggles) other.checked = showLabels;
     renderAll(showGrid);
   });
 }

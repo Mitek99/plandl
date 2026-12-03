@@ -215,6 +215,8 @@ export interface RenderOptions {
    * moves nor rescales the plan. Used by the interactive viewers.
    */
   keepGridSpace?: boolean;
+  /** Draw each room's name (or LABEL) and area. On by default; false leaves the plan unlabelled. */
+  labels?: boolean;
 }
 
 /**
@@ -498,6 +500,7 @@ function drawPart(
 
   const mergedChildren = new Set(spaces.flatMap((room) => room.merge));
   for (const room of spaces) {
+    if (options.labels === false) break;
     if (mergedChildren.has(room.name)) continue;
     const members = spaces.filter((candidate) => candidate.compound === room.compound);
     let weight = 0;

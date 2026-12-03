@@ -10,6 +10,7 @@ const status = document.querySelector<HTMLParagraphElement>("#plandl-status");
 const diagnostics = document.querySelector<HTMLUListElement>("#plandl-diagnostics");
 const gridToggle = document.querySelector<HTMLInputElement>("#plandl-grid");
 const clearanceToggle = document.querySelector<HTMLInputElement>("#plandl-clearances");
+const labelToggle = document.querySelector<HTMLInputElement>("#plandl-labels");
 const storeySelect = document.querySelector<HTMLSelectElement>("#plandl-storey");
 const rotateButton = document.querySelector<HTMLButtonElement>("#plandl-rotate");
 const mirrorButton = document.querySelector<HTMLButtonElement>("#plandl-mirror");
@@ -54,7 +55,7 @@ if (editor && preview && status && diagnostics) {
     }
 
     const storey = storeySelect && storeyControl ? syncStoreyPicker(storeySelect, storeyControl, plan) : undefined;
-    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, storey, keepGridSpace: true });
+    preview.innerHTML = renderSvg(plan, { grid: gridToggle?.checked ?? false, clearances: clearanceToggle?.checked ?? false, labels: labelToggle?.checked ?? true, storey, keepGridSpace: true });
     const warnings = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "warning");
     const storeys = plan.storeys && plan.storeys.length > 1 ? `${plan.storeys.length} storeys · ` : "";
     status.textContent = `Valid · ${storeys}${plan.rooms.length} rooms · ${warnings.length === 0 ? "no warnings" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"}`}`;
@@ -80,6 +81,7 @@ if (editor && preview && status && diagnostics) {
   editor.addEventListener("input", schedule);
   storeySelect?.addEventListener("change", update);
   clearanceToggle?.addEventListener("change", update);
+  labelToggle?.addEventListener("change", update);
   rotateButton?.addEventListener("click", () => turn(1, false));
   mirrorButton?.addEventListener("click", () => turn(0, true));
   if (gridToggle) {
