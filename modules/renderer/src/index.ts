@@ -1,4 +1,4 @@
-import { allSpaces, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
+import { allSpaces, DOOR_LEAF_THICKNESS, doorFrame, doorLeafWidth, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
 import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
 import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
@@ -82,19 +82,52 @@ function openingGap(opening: ResolvedOpening): Point[] {
   return [shift(opening.start, inside), shift(opening.end, inside), shift(opening.end, -outside), shift(opening.start, -outside)];
 }
 
-/** The door leaf, open, hinged at the wall face on the side it swings to; and where its free end rests when closed. */
-function doorLeaf(opening: ResolvedOpening): { hinge: Point; end: Point; closed: Point } {
+interface DoorDrawing {
+  /** The hinge: the inner edge of the hinge-side jamb, at the wall face on the side the door swings to. */
+  hinge: Point;
+  /** The open leaf's free end, and where that end rests when the door is shut (the latch-side jamb). */
+  end: Point;
+  closed: Point;
+  /** The leaf open at 90 degrees, as thick as a leaf; and the two jambs, through the wall. */
+  leaf: Point[];
+  jambs: Point[][];
+  radius: number;
+}
+
+/** A door in plan: its two jambs, the leaf open at 90 degrees, and the quarter circle the leaf sweeps. */
+function doorDrawing(opening: ResolvedOpening): DoorDrawing {
   const leftAtEnd = opening.side === "BOTTOM" || opening.side === "RIGHT";
   const atEnd = opening.hinge === "LEFT" ? leftAtEnd : !leftAtEnd;
+  const hingeEnd = atEnd ? opening.end : opening.start;
+  const latchEnd = atEnd ? opening.start : opening.end;
+  const span = Math.hypot(latchEnd.x - hingeEnd.x, latchEnd.y - hingeEnd.y) || 1;
+  const along = { x: (latchEnd.x - hingeEnd.x) / span, y: (latchEnd.y - hingeEnd.y) / span };
   const inward = inwardOf(opening.side);
   const direction = opening.swing === "INWARD" ? 1 : -1;
+  const open = { x: inward.x * direction, y: inward.y * direction };
   const face = opening.swing === "INWARD" ? opening.faces.inside : opening.faces.outside;
-  const atFace = (point: Point): Point => ({ x: point.x + inward.x * face * direction, y: point.y + inward.y * face * direction });
-  const hinge = atFace(atEnd ? opening.end : opening.start);
+  const frame = doorFrame(opening.width);
+  const radius = doorLeafWidth(opening.width);
+  const thickness = Math.min(DOOR_LEAF_THICKNESS, frame);
+  const at = (base: Point, s: number, t: number): Point => ({ x: base.x + along.x * s + open.x * t, y: base.y + along.y * s + open.y * t });
+  const hinge = at(hingeEnd, frame, face);
+  // A jamb lines the reveal from face to face; in a wall too thin to show one, it keeps a token depth.
+  const inner = Math.max(opening.faces.inside, frame / 2);
+  const outer = Math.max(opening.faces.outside, frame / 2);
+  const jamb = (from: Point, sign: number): Point[] => {
+    const a = { x: from.x + inward.x * inner, y: from.y + inward.y * inner };
+    const b = { x: from.x - inward.x * outer, y: from.y - inward.y * outer };
+    const shift = (point: Point): Point => ({ x: point.x + along.x * frame * sign, y: point.y + along.y * frame * sign });
+    return [a, shift(a), shift(b), b];
+  };
   return {
     hinge,
-    end: { x: hinge.x + inward.x * opening.width * direction, y: hinge.y + inward.y * opening.width * direction },
-    closed: atFace(atEnd ? opening.start : opening.end)
+    end: at(hinge, 0, radius),
+    closed: at(hinge, radius, 0),
+    // Swung open, the leaf's thickness lies on the latch side of the hinge, in the opening.
+    leaf: [hinge, at(hinge, thickness, 0), at(hinge, thickness, radius), at(hinge, 0, radius)],
+    jambs: [jamb(hingeEnd, 1), jamb(latchEnd, -1)],
+    radius
   };
 }
 
@@ -307,8 +340,8 @@ function planPoints(plan: ResolvedPlan, joins: Point[][]): Point[] {
     ...plan.furniture.flatMap((furniture) => furniture.footprint),
     ...plan.openings.flatMap(openingGap),
     ...plan.openings.filter((opening) => opening.type === "DOOR").flatMap((opening) => {
-      const leaf = doorLeaf(opening);
-      return [leaf.hinge, leaf.end];
+      const door = doorDrawing(opening);
+      return [door.hinge, door.end];
     })
   ];
 }
@@ -423,15 +456,15 @@ function drawPart(
         output.push(line(gap[3]!, gap[2]!, frame, 'stroke="#3182ce" stroke-width="18"'));
       }
     } else if (opening.type === "DOOR") {
-      const leaf = doorLeaf(opening);
-      // The quarter arc the leaf sweeps, from the open leaf back to the closed position.
-      const closed = leaf.closed;
-      const h = project(leaf.hinge, frame);
-      const a = project(leaf.end, frame);
-      const b = project(closed, frame);
+      const door = doorDrawing(opening);
+      for (const jamb of door.jambs) output.push(polygon(jamb, frame, 'fill="white" stroke="#2f855a" stroke-width="10"'));
+      // The quarter arc the leaf's free end sweeps, from the open leaf back to the latch-side jamb.
+      const h = project(door.hinge, frame);
+      const a = project(door.end, frame);
+      const b = project(door.closed, frame);
       const sweep = (a.x - h.x) * (b.y - h.y) - (a.y - h.y) * (b.x - h.x) > 0 ? 1 : 0;
-      output.push(`<path d="M ${format(a.x)} ${format(a.y)} A ${format(opening.width)} ${format(opening.width)} 0 0 ${sweep} ${format(b.x)} ${format(b.y)}" fill="none" stroke="#2f855a" stroke-width="12" stroke-dasharray="40 30"/>`);
-      output.push(line(leaf.hinge, leaf.end, frame, 'stroke="#2f855a" stroke-width="24"'));
+      output.push(`<path d="M ${format(a.x)} ${format(a.y)} A ${format(door.radius)} ${format(door.radius)} 0 0 ${sweep} ${format(b.x)} ${format(b.y)}" fill="none" stroke="#2f855a" stroke-width="12" stroke-dasharray="40 30"/>`);
+      output.push(polygon(door.leaf, frame, 'fill="#2f855a" stroke="none"'));
     }
   }
   // Stairs go over the openings, so the walking line can start in the doorway it is entered from.
