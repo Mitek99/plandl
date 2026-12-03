@@ -1,3 +1,4 @@
+VERSION 1.0
 # Converted from a raster floor plan by tools/raster-to-plandl, with room types and fixtures labelled by a vision model.
 # Scale 0.05162 x 0.05171 px/mm (width 11875 from label; height 11875 from label); semantics: semantics.json.
 GRID LINES_X=[3425mm,5225mm,7.9m,9.25m,11295mm] LINES_Y=[1.8m,4025mm,6925mm,11295mm]

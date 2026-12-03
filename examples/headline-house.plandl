@@ -1,3 +1,4 @@
+VERSION 1.0
 # Converted from a raster floor plan by tools/raster-to-plandl: walls, grid lines, doors and windows measured by
 # computer vision, room types and fixtures labelled by a vision model. The converter read the heavy sofa outline as
 # walls, so the living room's rectangles were regrouped by hand on the measured grid and the sofa added as furniture.

@@ -292,8 +292,12 @@ def grid_line(geo: Geometry) -> str:
     return f"GRID LINES_X=[{lines(geo.gx)}] LINES_Y=[{lines(geo.gy)}]"
 
 
+# The PlanDL spec version the converter writes plans against (modules/core/src/version.ts SPEC_VERSION).
+SPEC_VERSION = "1.0"
+
+
 def render(geo: Geometry, rooms: list[RoomOut], items: list[Item], header: list[str] | None = None) -> str:
-    out = list(header or [])
+    out = [f"VERSION {SPEC_VERSION}", *(header or [])]
     out.append(grid_line(geo))
     out.append(f"DEFAULT INNER_THICKNESS={fmt(geo.inner)} BEARING_THICKNESS={fmt(geo.bearing)} OUTER_THICKNESS={fmt(geo.outer)}")
     if geo.bearing_x or geo.bearing_y:

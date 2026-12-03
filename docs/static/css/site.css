@@ -313,6 +313,21 @@ main#content:not(.pd-home) h1:first-of-type {
   gap: var(--space-sm);
   margin-top: var(--space-xl);
 }
+.pd-version {
+  margin-top: var(--space-lg);
+  max-width: 36ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+.pd-version a {
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-2);
+  text-underline-offset: 0.25em;
+  white-space: nowrap;
+}
+.pd-version a:hover { color: var(--color-ink); text-decoration-color: var(--color-accent); }
 .pd-aside { margin-top: var(--space-lg); font-size: var(--text-sm); }
 .pd-aside a {
   display: inline-flex;

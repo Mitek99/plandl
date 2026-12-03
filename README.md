@@ -2,6 +2,8 @@
 
 **Documentation, examples and a live playground: [plandl.org](https://plandl.org/).** The whole language for an agent's prompt: [plandl.org/spec.txt](https://plandl.org/spec.txt).
 
+**PlanDL 1.0 (work in progress).** Everything described here is version 1.0 of the language. It is still a draft: features are being added before 1.0 is released. Plans declare the version they are written in with `VERSION 1.0` on their first line.
+
 PlanDL is a small, strict, LLM-friendly language for grid-based floor plans. Plans define a rectangular grid, typed rooms and terraces by grid-index ranges, doors that connect named rooms, wall-attached furniture and windows, and wall thicknesses. The compiler validates the geometry, then checks the plan as a home: every room reachable, nothing in the way of a door, windows and fixtures where the room type needs them. Every warning carries the numbers needed to fix it. It infers dimensions, areas, and access, can write those facts back into the source, emits normalized JSON, and renders deterministic SVG.
 
 The language exists so that AI agents can produce coherent floor plans. The grid and wall-relative placement remove most geometric errors; the checker reports the relational ones a model cannot see.
@@ -29,9 +31,12 @@ Other commands:
 node modules/cli/dist/cli.js describe examples/open-plan.plandl
 node modules/cli/dist/cli.js defaults
 node modules/cli/dist/cli.js spec
+node modules/cli/dist/cli.js version
 ```
 
 ## Syntax
+
+A plan starts with `VERSION 1.0`, the version of the language it is written in; only comments and blank lines may come before it. A plan without it is read as 1.0 with a `MISSING_VERSION` warning, and a version this compiler does not read (`VERSION 2.0`, `VERSION abc`) is an error.
 
 Each nonempty line starts with an uppercase command followed by space-separated `KEY=value` parameters. Strings can be bare words or double-quoted text. Scalars and arrays use forms such as `400mm`, `1.8m`, `45sqm`, `[3m,2m,3m]`, and `[Wardrobe,Storage]`. Lines beginning with `#` are comments.
 
@@ -40,6 +45,7 @@ Lengths accept `mm`, `cm`, and `m`; unitless lengths are millimetres. Areas acce
 ## Example
 
 ```text
+VERSION 1.0
 GRID LINES_X=[1.6m,9m] LINES_Y=[4m]
 ROOM NAME=Hall TYPE=CIRCULATION X=[0,1] Y=[0,1]
 ROOM NAME=Bedroom TYPE=BEDROOM X=[1,2] Y=[0,1]
@@ -58,7 +64,7 @@ DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm INFER WALL=Bedroom_LEFT OFFSET=100mm HIN
 
 ## Grid
 
-A plan starts with one `GRID` definition:
+After `VERSION`, a plan starts with one `GRID` definition:
 
 ```text
 GRID LINES_X=[1m,+2m] LINES_Y=[3m]
@@ -78,6 +84,7 @@ TERRACE NAME=Patio X=[0,1] Y=[0,1]
 A room or terrace can merge other spaces of the same type:
 
 ```text
+VERSION 1.0
 GRID LINES_X=[+2m,+2m] LINES_Y=[+3m,+0.6m]
 ROOM NAME=Wardrobe X=[0,1] Y=[1,2]
 ROOM NAME=Bedroom X=[0,2] Y=[0,1] MERGE=[Wardrobe]
@@ -90,6 +97,7 @@ Each member is its own non-overlapping rectangle; never draw the parent as a bou
 A plan without `STOREY` lines is a single storey. A house with several floors starts each floor with a `STOREY` line, lowest first; every space, opening, and furniture line after it belongs to that storey. All storeys share the one grid, so walls line up between floors:
 
 ```text
+VERSION 1.0
 GRID LINES_X=[4m,+1.6m,9.3m] LINES_Y=[3.6m,+1.6m,9.3m]
 
 STOREY NAME=Ground HEIGHT=3.2m
@@ -194,4 +202,4 @@ npm run site:deploy:aws
 
 ## Project scope
 
-PlanDL 0.4 supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight, L and U stairs with landings or winders, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture, windows, doors, openings, mirrored inner-door inference, relational checks, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.
+PlanDL 1.0 (work in progress) supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight, L, U and C stairs with landings or winders, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture with clearances, windows, doors, openings, mirrored inner-door inference, relational checks, turning and mirroring a plan by rewriting its source, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.
