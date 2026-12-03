@@ -81,6 +81,12 @@ TERRACE NAME=Patio X=[0,1] Y=[0,1]
 
 `X` and `Y` are start and end grid-line indices. Rectangles must be nonempty, and room and terrace names are unique. The optional `TYPE` is one of `LIVING`, `KITCHEN`, `DINING`, `BEDROOM`, `BATHROOM`, `WC`, `CIRCULATION`, `STORAGE`, `UTILITY`, or `OFFICE`, and enables the room-type checks.
 
+Names are bare words of letters, digits, `_` and `-` (`Bed-2`, `En-suite`), and every reference uses them. To draw something else, such as text with spaces, add a `LABEL`; `ROOM`, `TERRACE`, `STAIR`, `VOID`, and `STOREY` take one:
+
+```text
+ROOM NAME=MainBedroom LABEL="Main bedroom" TYPE=BEDROOM X=[0,2] Y=[0,1]
+```
+
 A room or terrace can merge other spaces of the same type:
 
 ```text

@@ -5,9 +5,9 @@ GRID LINES_X=[3425mm,5225mm,7.9m,9.25m,11295mm] LINES_Y=[1.8m,4025mm,6925mm,1129
 DEFAULT INNER_THICKNESS=220mm BEARING_THICKNESS=440mm OUTER_THICKNESS=400mm
 # Living: plan label 42.0 sqm
 ROOM NAME=LivingExt X=[0,1] Y=[3,4]
-ROOM NAME=Living TYPE=LIVING X=[1,3] Y=[2,4] MERGE=[LivingExt]
+ROOM NAME=Living LABEL="Living room" TYPE=LIVING X=[1,3] Y=[2,4] MERGE=[LivingExt]
 # MainBedroom: plan label 13,4 sqm
-ROOM NAME=MainBedroom TYPE=BEDROOM X=[3,5] Y=[3,4]
+ROOM NAME=MainBedroom LABEL="Main bedroom" TYPE=BEDROOM X=[3,5] Y=[3,4]
 # Study: the plan's 12,3 sqm Bedroom2, made smaller when its grid lines were merged with the hall's
 ROOM NAME=Study TYPE=OFFICE X=[0,1] Y=[2,3]
 # Hall: plan label 3,1 sqm
@@ -15,17 +15,17 @@ ROOM NAME=Hall TYPE=CIRCULATION X=[3,4] Y=[2,3]
 # Bathroom: plan label 5,2 sqm (OCR read it as 3,2)
 ROOM NAME=Bathroom TYPE=BATHROOM X=[4,5] Y=[2,3]
 # EntranceHall: plan label 6,4 sqm
-ROOM NAME=EntranceHall TYPE=CIRCULATION X=[1,2] Y=[0,2]
+ROOM NAME=EntranceHall LABEL="Entrance hall" TYPE=CIRCULATION X=[1,2] Y=[0,2]
 # ShowerRoom: plan label 5,0 sqm
-ROOM NAME=ShowerRoom TYPE=BATHROOM X=[2,3] Y=[1,2]
+ROOM NAME=ShowerRoom LABEL="Shower room" TYPE=BATHROOM X=[2,3] Y=[1,2]
 # Bedroom3: plan label 12,3 sqm
-ROOM NAME=Bedroom3 TYPE=BEDROOM X=[3,5] Y=[0,2]
+ROOM NAME=Bedroom3 LABEL="Bedroom 3" TYPE=BEDROOM X=[3,5] Y=[0,2]
 # Utility: plan label 5,0 sqm
 ROOM NAME=Utility TYPE=UTILITY X=[0,1] Y=[1,2]
 # Storage: plan label 5,0 sqm
 ROOM NAME=Storage TYPE=STORAGE X=[0,1] Y=[0,1]
 # Wardrobe: plan label 4,2 sqm
-ROOM NAME=Wardrobe TYPE=STORAGE X=[2,3] Y=[0,1]
+ROOM NAME=Wardrobe LABEL="Walk-in wardrobe" TYPE=STORAGE X=[2,3] Y=[0,1]
 DOOR WALL=Study_RIGHT OFFSET=720mm WIDTH=870mm HINGE=RIGHT
 DOOR WALL=Utility_RIGHT OFFSET=290mm WIDTH=770mm HINGE=RIGHT
 DOOR BETWEEN=[EntranceHall,Storage] WIDTH=750mm

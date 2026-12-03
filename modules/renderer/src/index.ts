@@ -35,6 +35,22 @@ function text(point: Point, frame: Frame, value: string, size = 160, weight = 40
   return `<text x="${format(projected.x)}" y="${format(projected.y + dy)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${format(size)}" font-weight="${weight}" fill="#1a202c" stroke="#f7fafc" stroke-width="${format(size * 0.25)}" stroke-linejoin="round" paint-order="stroke">${escapeXml(value)}</text>`;
 }
 
+/**
+ * A room's label broken at spaces into lines that fit the room's width, using a rough width per character.
+ * A label without spaces, or one that fits, stays on one line; a single word wider than the room is never split.
+ */
+function labelLines(value: string, width: number, size: number): string[] {
+  const fits = (candidate: string): boolean => candidate.length * size * 0.54 <= width;
+  if (fits(value) || !value.includes(" ")) return [value];
+  const lines: string[] = [];
+  for (const word of value.split(/ +/)) {
+    const last = lines.at(-1);
+    if (last !== undefined && fits(`${last} ${word}`)) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 function endpointKey(point: Point): string {
   return `${Math.round(point.x * 1e7)}:${Math.round(point.y * 1e7)}`;
 }
@@ -291,7 +307,7 @@ function gridOverlay(
 
 function storeyLabel(plan: ResolvedPlan, name: string): string {
   const storey = plan.storeys?.find((candidate) => candidate.name === name);
-  return storey ? `${storey.name} · ${format(storey.height / 1000)} m · ${format(storey.area / 1e6)} m²` : name;
+  return storey ? `${storey.label ?? storey.name} · ${format(storey.height / 1000)} m · ${format(storey.area / 1e6)} m²` : name;
 }
 
 function planPoints(plan: ResolvedPlan, joins: Point[][]): Point[] {
@@ -463,10 +479,16 @@ function drawPart(
       center.x /= weight;
       center.y /= weight;
     }
-    output.push(text(center, frame, room.name, nameSize, 600));
+    // A space's LABEL is drawn in place of its NAME; a merged member's is not drawn, only its compound's.
+    // A label wider than the room wraps at its spaces, and the lines stay centred where one line would be.
+    const width = Math.max(...members.map((member) => member.bounds.maxX - member.bounds.minX)) - nameSize * 0.6;
+    const lines = labelLines(room.label ?? room.name, width, nameSize);
+    const lineHeight = nameSize * 1.15;
+    const top = -(lines.length - 1) * lineHeight / 2;
+    lines.forEach((value, index) => output.push(text(center, frame, value, nameSize, 600, top + index * lineHeight)));
     // A stairwell and a void are holes in this floor: they have no floor area of their own here.
     const note = room.type === "VOID" ? "open below" : room.stair?.part === "TOP" ? undefined : `${format(room.area / 1e6)} m²`;
-    if (note) output.push(text(center, frame, note, areaSize, 400, nameSize * 1.25));
+    if (note) output.push(text(center, frame, note, areaSize, 400, top + (lines.length - 1) * lineHeight + nameSize * 1.25));
   }
   return output.join("\n");
 }

@@ -36,7 +36,7 @@ ROOM NAME=Studio X=[0,1] Y=[0,1]
 
 Each nonempty line contains one command followed by space-separated parameters. Parameters are `KEY=value` pairs or the `INFER` modifier. Lines whose first non-whitespace character is `#` are comments.
 
-Values can be strings, scalars, or arrays. Strings can be bare words such as `Bedroom` or double-quoted text such as `"Main bedroom"`. Arrays use commas:
+Values can be strings, scalars, or arrays. Strings can be bare words such as `Bedroom` or `En-suite`, or double-quoted text such as `"Main bedroom"`. A bare word starts with a letter or `_` and goes on with letters, digits, `_` and `-`, where every `-` is followed by a letter, digit or `_`: `Bed-2` is one word, while `Bed-` and `Bed--2` are `INVALID_NAME` errors. Quoted text can hold anything on the line, including spaces and `#`; write `\"` for a double quote and `\\` for a backslash. Those are the only escapes, and any other backslash pair is an `INVALID_ESCAPE` error. Arrays use commas:
 
 ```text
 GRID LINES_X=[3m,+2m,8m] LINES_Y=[1m,4m]
@@ -89,6 +89,23 @@ ROOM NAME=Bedroom X=[0,2] Y=[0,1] MERGE=[Wardrobe]
 ```
 
 A compound room combines rectangles into a more complex space. Each member is its own non-overlapping rectangle, and the parent lists its members in `MERGE`; never draw the parent as a bounding box around them, which is `ROOM_OVERLAP`. Walls between members of the compound are omitted. A member keeps its own name for its walls and can have its own `TYPE`, such as an open kitchen merged into a living room. Rooms can merge only rooms, and terraces only terraces. A space cannot have more than one merge parent, and merge cycles are invalid.
+
+## Names and labels
+
+`NAME` is how the rest of the plan refers to a space or storey: in `BETWEEN`, `MERGE`, `WALL=Name_SIDE`, and `plandl compile --storey`. Write it as a bare word such as `MainBedroom`, `Bed-2`, or `En-suite`. Names are case-sensitive.
+
+`LABEL` is the text drawn on the plan instead of the name. `ROOM`, `TERRACE`, `STAIR`, `VOID`, and `STOREY` take it, and every reference keeps using `NAME`:
+
+```text
+ROOM NAME=MainBedroom LABEL="Main bedroom" TYPE=BEDROOM X=[0,2] Y=[0,1]
+ROOM NAME=En-suite TYPE=BATHROOM X=[2,3] Y=[0,1]
+DOOR BETWEEN=[MainBedroom,En-suite] WIDTH=700mm
+WINDOW WALL=MainBedroom_BOTTOM OFFSET=500mm WIDTH=1500mm
+```
+
+`plandl check` shows a label beside its name, in the room table and in warnings: `Main bedroom (MainBedroom, BEDROOM)`. `plandl describe` and `plandl check --json` carry it as `label`. A `MERGE` member's label is not drawn, only the compound's, just as a member's name is not; the member still shows its label in `plandl check`.
+
+A quoted name such as `NAME="Main bedroom"` still works, but then every reference has to quote it too: `BETWEEN=[Hall,"Main bedroom"]`, `WALL="Main bedroom_TOP"`. `plandl check` gives it a `QUOTED_NAME` warning that suggests a bare name and a `LABEL`. `plandl infer` and `plandl orient` keep quoted names and labels quoted.
 
 ## Storeys, stairs, and voids
 
