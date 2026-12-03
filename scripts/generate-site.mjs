@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
+import { editorUrl, examples, planBytes, planId, readStoredIds, sitePlans, stepsDirectory } from "./plandl-com.mjs";
 
 const cli = "modules/cli/dist/cli.js";
 const outputDirectory = "docs/static/examples";
@@ -28,7 +29,7 @@ function writeInferredAndCheck(source, base) {
   execFileSync(process.execPath, [cli, "infer", source, "--output", `${base}.inferred.plandl`], { stdio: ["ignore", "ignore", "inherit"] });
 }
 
-for (const example of ["open-plan", "terrace", "auto-extend", "reference-house", "headline-house", "two-storey", "stair-shapes", "shower-shapes"]) {
+for (const example of examples) {
   checkAndCompile(`examples/${example}.plandl`, `${outputDirectory}/${example}.svg`);
   // The source is embedded in the page and rendered in the browser; the SVG is the no-JavaScript fallback.
   copyFileSync(`examples/${example}.plandl`, `${outputDirectory}/${example}.plandl`);
@@ -65,7 +66,6 @@ function changedLines(before, after) {
 }
 
 // The step-by-step tutorial: every step is a complete plan that must validate on its own.
-const stepsDirectory = "examples/step-by-step";
 const stepsOutput = `${outputDirectory}/step-by-step`;
 mkdirSync(stepsOutput, { recursive: true });
 let previous;
@@ -80,6 +80,19 @@ for (const file of readdirSync(stepsDirectory).filter((name) => name.endsWith(".
   writeFileSync(`${stepsOutput}/${step}.diff`, changedLines(previous ?? "", text));
   previous = text;
 }
+
+// The plandl.com id of every plan the site shows (the hash of the bytes scripts/upload-plans.mjs uploads), and whether the
+// last upload confirmed plandl.com stores it. The plan viewers (partials/plandl-view.html) link stored plans to the editor.
+const storedIds = readStoredIds();
+const plans = Object.fromEntries(
+  sitePlans().map(({ name, path }) => {
+    const id = planId(planBytes(path));
+    return [name, { id, stored: storedIds.has(id) }];
+  })
+);
+writeFileSync(`${outputDirectory}/plans.json`, `${JSON.stringify({ editor: editorUrl, plans }, null, 2)}\n`);
+const storedCount = Object.values(plans).filter((plan) => plan.stored).length;
+console.log(`plandl.com: ${storedCount} of ${Object.keys(plans).length} plans recorded as stored get an "Open in editor" link.`);
 
 const defaults = execFileSync(process.execPath, [cli, "defaults", "--json"], { encoding: "utf8" });
 const specification = execFileSync(process.execPath, [cli, "spec"], { encoding: "utf8" });

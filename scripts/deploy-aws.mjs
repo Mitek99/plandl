@@ -26,6 +26,13 @@ try {
 }
 console.log(`Deploying to https://${domain}/ as ${identity} (profile ${profile}).`);
 
+// Store every plan the site shows on plandl.com first, so the build links the stored ones to the editor there.
+// A refused plan, or plandl.com being down, costs only links: the deploy goes on.
+try {
+  execFileSync(process.execPath, ["scripts/upload-plans.mjs"], { stdio: "inherit", env: environment });
+} catch {
+  console.log('Uploading plans to plandl.com failed; publishing with the "Open in editor" links of the last upload.');
+}
 execFileSync("npm", ["run", "site:build"], { stdio: "inherit", env: environment });
 // Hugo keeps the modification times of static files, so s3 sync would skip unchanged ones and leave them with
 // whatever metadata they were first uploaded with. Touching every file uploads the whole site (under 2 MB)

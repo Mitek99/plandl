@@ -10,6 +10,7 @@ import { syncStoreyPicker } from "./storey-picker.js";
 // a plan with storeys, they apply to their own figure only. They turn the source (orientSource), not the picture, so the
 // wall named _TOP is always the one drawn at the top. Under a tutorial step, and in an example's Source panel, the
 // Source tab shows the turned source too. The "Source" button of an example opens and closes that panel.
+// "Open in editor" (only on plans stored on plandl.com) always opens the plan as written; its title says so while turned.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];
 const toggles = views
@@ -30,6 +31,12 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const { rotate, mirror } = orientations[index]!;
   const source = orientSource(view.dataset.source ?? "", rotate / 90, mirror);
   showTurnedSource(view, source, rotate !== 0 || mirror);
+  const editorLink = view.querySelector<HTMLAnchorElement>(".plandl-editor-link");
+  if (editorLink) {
+    editorLink.dataset.title ??= editorLink.title;
+    editorLink.title =
+      rotate !== 0 || mirror ? "Opens the plan as written, not rotated or mirrored, in the plandl.com editor, in a new tab" : editorLink.dataset.title;
+  }
   const parsed = parsePlan(source);
   const plan = resolvePlan(parsed.document, parsed.diagnostics);
   const errors = plan.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
