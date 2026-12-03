@@ -63,7 +63,7 @@ Each command keeps a [clearance](../language/#clearances): floor no other furnit
 | `WARDROBE` | 900mm | in front, for the open doors |
 | `WASHER` | 900mm | in front, to load it |
 | `LOUNGER` | 600mm | beside it on both sides, to get on and off |
-| `DOOR`, `OPENING` | 800mm | on each side that has a space, as wide as the opening; on the side a door swings into, at least as deep as the door is wide, so it covers the swing |
+| `DOOR`, `OPENING` | 800mm | on each side that has a space, as wide as the opening; on the side a door swings into, at least as deep as the leaf is wide (`WIDTH` − 100mm), so it covers the swing |
 | `WINDOW` | 600mm | in front, kept free of tall furniture (`WARDROBE`, `FRIDGE`) only |
 
 ### Shaped showers

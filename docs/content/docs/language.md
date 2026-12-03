@@ -220,6 +220,12 @@ Resolved JSON includes both definitions. The generated one has `inferred: true` 
 
 Windows belong in outer walls, the walls to the outside or to a terrace. Doors and openings are what connect rooms: every room needs one, and the plan needs a door to `OUTSIDE`.
 
+### Door width and leaf
+
+A door's `WIDTH` is the structural opening in the wall, between the outer edges of its frame. The frame takes 50 mm on each side, so the leaf is `WIDTH` − 100 mm wide, and it is 40 mm thick. That is a typical interior door set: an 826 mm leaf hangs in an opening about 926 mm wide, and leaves are 35–44 mm thick. A `DOOR ... WIDTH=900mm` has an 800 mm leaf.
+
+The leaf hangs on the inner edge of one jamb and sweeps a quarter circle as wide as the leaf, on the side the door opens to. `plandl check` uses that circle for furniture in a door swing and for two doors swinging into each other, and the door's landing on that side is at least as deep as the leaf is wide. Drawings show both jambs, the leaf open at 90°, and the arc from its free end back to the other jamb. An `OPENING` has no frame or leaf: its `WIDTH` is all clear.
+
 ### Curtains
 
 `CURTAINS=TRUE` on a `WINDOW` hangs curtains in front of it. They take floor like furniture: 150 mm out from the inner wall face, and 200 mm past each side of the window so they can be drawn clear of the glass, as far as the wall goes. Furniture may not stand there (`CURTAINS_BLOCKED`), so a desk or a counter under a curtained window needs `PADDING=150mm` or more. Drawings show the curtains as a gathered line along the wall.
@@ -234,7 +240,7 @@ BED WALL=Bedroom_BOTTOM OFFSET=1m PADDING=50mm WIDTH=1.8m
 
 `WALL` combines a room name with `TOP`, `BOTTOM`, `LEFT`, or `RIGHT`, the room's sides as drawn. They are not compass directions: a plan can be turned to suit its site, and the wall names stay the same. `OFFSET` runs along the inner wall face from its lowest X or Y coordinate. `PADDING` is the gap from that face and defaults to zero. `WIDTH` runs along the wall; optional `DEPTH` extends into the room and otherwise uses the furniture type's standard depth.
 
-Furniture must fit on one wall segment and within the room perpendicular to the wall. `OFFSET` starts at the inside corner, not at the grid line: a room between grid lines X=0 and X=4m has inner faces at 50 mm and 3950 mm, so its top and bottom walls are 3.9 m long. Items on perpendicular walls meet in the corner, and a door of width W sweeps a quarter circle of radius W, so keep furniture clear of both; `plandl check` reports overlaps and furniture in door swings.
+Furniture must fit on one wall segment and within the room perpendicular to the wall. `OFFSET` starts at the inside corner, not at the grid line: a room between grid lines X=0 and X=4m has inner faces at 50 mm and 3950 mm, so its top and bottom walls are 3.9 m long. Items on perpendicular walls meet in the corner, and a door's leaf sweeps a quarter circle as wide as the leaf (`WIDTH` − 100 mm, see [Door width and leaf](#door-width-and-leaf)), so keep furniture clear of both; `plandl check` reports overlaps and furniture in door swings.
 
 A bed's nightstands are part of the bed. `NIGHTSTANDS=START`, `END`, or `BOTH` puts a 450 mm wide, 400 mm deep nightstand against the wall beside the headboard. `START` is the end at the lowest X or Y coordinate. `OFFSET` and `WIDTH` stay the bed's own, so the nightstands stand on the wall beyond them. They must fit on that wall, and `plandl check` counts them for overlaps and door swings.
 
@@ -285,7 +291,7 @@ Where two sides that meet at a corner both have a clearance, the corner between 
 - A dining `TABLE` keeps 1100 mm clear on every side its chairs stand on (see `CHAIRS` under [Furniture](#furniture)): 750 mm to pull a chair out and sit, and room to walk behind it. A side without chairs keeps a 700 mm walkway, unless a wall is nearer than that: nobody walks between a table and a wall 300 mm away, so a side without chairs may stand against its wall (`PADDING` behind the table) or a side wall (the free wall beyond an end). If a table's chairs back onto a wall, `check` says which side to leave out of `CHAIRS`. The corners are clear as well.
 - A `BED` keeps 600 mm at the foot. A double bed (`WIDTH` 1200 mm or more) also keeps 600 mm along both sides and both foot corners, to walk round it and make it. A single bed keeps 600 mm along one side and the foot corner on that side; its other side may stand against a wall. The clear side is the one with more free wall beside the bed, so a single bed pushed into a corner is used from its open side.
 
-Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space. On the side a door swings into, the landing is at least as deep as the door is wide, so it covers the whole swing of the leaf. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, a TV stand, or a counter may stand under a window, a wardrobe may not.
+Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space. On the side a door swings into, the landing is at least as deep as the leaf is wide, so it covers the whole swing of the leaf. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, a TV stand, or a counter may stand under a window, a wardrobe may not.
 
 `CLEARANCE` overrides the standard depth on every side the item has one, corners included (a table's sides with and without chairs alike), and `CLEARANCE=0` turns it off. Use it for a deliberate exception, and say why in a comment:
 
