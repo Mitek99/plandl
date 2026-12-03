@@ -12,3 +12,6 @@ docs/static/playground.js
 docs/static/viewer.js
 .DS_Store
 .cache/
+packages/plandl/dist/
+packages/plandl/fonts/
+packages/plandl/*.tgz

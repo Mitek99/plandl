@@ -14,6 +14,8 @@
     "build": "tsc -b",
     "clean": "tsc -b --clean",
     "cli": "node modules/cli/dist/cli.js",
+    "package:build": "npm run build && node scripts/build-package.mjs",
+    "package:pack": "npm run package:build && npm pack ./packages/plandl --pack-destination packages/plandl",
     "site:generate": "node scripts/generate-site.mjs",
     "site:build": "node scripts/build-site.mjs",
     "site:serve": "node scripts/serve-site.mjs",

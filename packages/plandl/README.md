@@ -1,0 +1,74 @@
+# plandl
+
+Check, compile and render [PlanDL](https://plandl.org) floor plans from the command line.
+
+PlanDL is a small, strict, LLM-friendly language for grid-based floor plans: a rectangular grid, typed rooms,
+doors that connect rooms by name, wall-attached windows and furniture. `plandl check` validates the geometry and
+then checks the plan as a home (every room reachable, nothing in a door's swing, windows and fixtures where a room
+needs them), with a fix in every message. `plandl png` draws it, so you or an AI agent can look at the result.
+
+**PlanDL 1.0 is a work in progress**: the language may still change before 1.0 is released.
+
+## Use
+
+No install needed (Node.js 16.18 or newer):
+
+```sh
+npx plandl spec                    # the whole language, compact enough for an agent's prompt
+npx plandl check house.plandl      # errors, warnings, and a room table
+npx plandl png house.plandl        # writes house.png
+```
+
+A plan:
+
+```text
+VERSION 1.0
+GRID LINES_X=[1.6m,9m] LINES_Y=[4m]
+ROOM NAME=Hall TYPE=CIRCULATION X=[0,1] Y=[0,1]
+ROOM NAME=Bedroom TYPE=BEDROOM X=[1,2] Y=[0,1]
+DOOR BETWEEN=[OUTSIDE,Hall] SIDE=BOTTOM WIDTH=900mm AT=CENTER
+DOOR BETWEEN=[Hall,Bedroom] WIDTH=800mm
+WINDOW WALL=Bedroom_RIGHT OFFSET=1m WIDTH=1.8m
+BED WALL=Bedroom_TOP OFFSET=3m PADDING=50mm WIDTH=1.6m
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `plandl check <file> [--json] [--strict] [--quiet]` | Validate a plan and list warnings, then print a room table. `lint` is the same command. |
+| `plandl png <file> [-o file.png] [--width px \| --scale n]` | Render a PNG (1600px wide by default) beside the plan. |
+| `plandl compile <file> [-o file.svg]` | Render deterministic SVG. |
+| `plandl infer <file> [--write]` | Write computed sizes, areas and access back into the source. |
+| `plandl orient <file> --rotate 90 [--mirror]` | Turn or mirror the source. |
+| `plandl describe <file>` | Print the resolved plan as JSON. |
+| `plandl spec`, `defaults`, `version` | The language specification, default wall thicknesses, versions. |
+
+`png` and `compile` take `--grid`, `--clearances`, `--no-labels`, `--storey <name>`, `--rotate 90|180|270` and
+`--mirror`.
+
+Diagnostics read `file:line:column: error|warning CODE message`, in source order. Exit codes: `0` success
+(for `check`, a valid plan; with `--strict`, also no warnings), `1` the plan has errors (or warnings under
+`--strict`), `2` bad arguments or a file that cannot be read.
+
+## AI agents
+
+Install the PlanDL skill, so coding agents (Claude Code, Codex, Cursor and others) write, check and render plans
+on their own:
+
+```sh
+npx skills add plandl/plandl
+```
+
+## PNG rendering
+
+`plandl png` rasterizes the SVG with [resvg](https://github.com/linebender/resvg) through `@resvg/resvg-js`, which
+ships prebuilt binaries for macOS, Linux and Windows. Text is set in a bundled subset of Roboto (Apache License
+2.0, see `fonts/LICENSE-Roboto.txt`), so images look the same on every machine; system fonts are loaded only for
+characters it lacks. Every other command works without the native binary.
+
+## Links
+
+- Documentation, examples and a live playground: [plandl.org](https://plandl.org)
+- The language for an agent's prompt: [plandl.org/spec.txt](https://plandl.org/spec.txt)
+- Source: [github.com/plandl/plandl](https://github.com/plandl/plandl)
