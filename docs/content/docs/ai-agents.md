@@ -15,7 +15,7 @@ In the project the agent works in:
 npx skills add plandl/plandl
 ```
 
-The [`skills`](https://www.npmjs.com/package/skills) CLI copies `skills/plandl/SKILL.md` from the [PlanDL repository](https://github.com/plandl/plandl/tree/main/skills/plandl) into `.agents/skills/plandl/`, where Codex, Cursor and other agents read it, and links it into `.claude/skills/plandl/` for Claude Code. Add `-g` to install it for your user instead of one project, and `-a <agent>` to pick the agents.
+The skill is listed on [skills.sh](https://skills.sh/plandl/plandl). The [`skills`](https://www.npmjs.com/package/skills) CLI copies `skills/plandl/SKILL.md` from the [PlanDL repository](https://github.com/plandl/plandl/tree/main/skills/plandl) into `.agents/skills/plandl/`, where Codex, Cursor and other agents read it, and links it into `.claude/skills/plandl/` for Claude Code. Add `-g` to install it for your user instead of one project, and `-a <agent>` to pick the agents.
 
 The skill tells the agent to use it for floor plans, house and apartment layouts, and `.plandl` files, and keeps itself short: one example plan and the commands. For the language it sends the agent to `npx plandl spec`, so it always reads the specification of the [`plandl` package](https://www.npmjs.com/package/plandl) it runs.
 
