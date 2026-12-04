@@ -12,13 +12,17 @@
 {{- with and hugo.IsProduction site.Params.umami }}
 <script defer src="{{ .script }}" data-website-id="{{ .websiteID }}" data-host-url="{{ .hostURL }}" data-domains="{{ .domains }}" data-do-not-track="true"></script>
 {{- end }}
+{{- with site.Params.author }}
+<meta name="author" content="{{ .name }}">
+{{- end }}
 {{- /* Structured data: the site and the language on the front page, a breadcrumb trail on every other page. */ -}}
 {{- if .IsHome }}
+{{- $author := dict "@type" "Person" "name" site.Params.author.name "url" site.Params.author.url }}
 {{- $data := dict
   "@context" "https://schema.org"
   "@graph" (slice
-    (dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "url" site.Home.Permalink "name" site.Title "description" site.Params.description "inLanguage" "en")
-    (dict "@type" "SoftwareSourceCode" "name" site.Title "description" site.Params.description "url" site.Home.Permalink "codeRepository" "https://github.com/plandl/plandl" "programmingLanguage" "TypeScript" "runtimePlatform" "Node.js")
+    (dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "url" site.Home.Permalink "name" site.Title "description" site.Params.description "inLanguage" "en" "author" $author)
+    (dict "@type" "SoftwareSourceCode" "name" site.Title "description" site.Params.description "url" site.Home.Permalink "codeRepository" "https://github.com/plandl/plandl" "programmingLanguage" "TypeScript" "runtimePlatform" "Node.js" "author" $author "license" "https://opensource.org/licenses/MIT")
   ) }}
 <script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
 {{- else }}

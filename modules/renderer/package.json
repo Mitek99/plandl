@@ -2,6 +2,7 @@
   "name": "@plandl/renderer",
   "version": "0.1.0",
   "license": "MIT",
+  "author": "Dmitry Degtyarev (https://www.linkedin.com/in/mitek/)",
   "description": "Deterministic SVG renderer for resolved PlanDL plans",
   "type": "module",
   "main": "./dist/index.js",

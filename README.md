@@ -212,4 +212,4 @@ PlanDL 1.0 (work in progress) supports rectangular grids, typed rectangular and 
 
 ## License
 
-PlanDL, its tools and this documentation are released under the [MIT License](LICENSE).
+PlanDL is created by [Dmitry Degtyarev](https://www.linkedin.com/in/mitek/). The language, its tools and this documentation are released under the [MIT License](LICENSE).

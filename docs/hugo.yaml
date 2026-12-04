@@ -33,6 +33,9 @@ menu:
       params:
         icon: github
 params:
+  author:
+    name: Dmitry Degtyarev
+    url: https://www.linkedin.com/in/mitek/
   # Umami analytics, self-hosted and served first-party at plandl.org/u (a CloudFront route; see the deployment page).
   # Cookieless, honours Do Not Track, and only counts visits on plandl.org. Production builds only.
   umami:
