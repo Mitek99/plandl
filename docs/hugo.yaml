@@ -37,7 +37,7 @@ params:
     name: Dmitry Degtyarev
     url: https://www.linkedin.com/in/mitek/
   contact: contact@plandl.org
-  # Umami analytics, self-hosted and served first-party at plandl.org/u (a CloudFront route; see the deployment page).
+  # Umami analytics, self-hosted and served first-party at plandl.org/u.
   # Cookieless, honours Do Not Track, and only counts visits on plandl.org. Production builds only.
   umami:
     script: /u/script.js

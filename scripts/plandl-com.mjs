@@ -1,6 +1,6 @@
 // Every plan plandl.org shows is also stored on plandl.com, so its viewer can link to the editor there.
 // A plan's plandl.com id is base58(SHA-256(bytes)) of the exact bytes uploaded, so the site computes ids offline at build
-// time; the deploy uploads the plans (scripts/upload-plans.mjs) and records which ids plandl.com confirmed it holds.
+// time; npm run site:plans uploads the plans (scripts/upload-plans.mjs) and records which ids plandl.com confirmed it holds.
 // scripts/generate-site.mjs then writes docs/static/examples/plans.json, which the plan viewers read for their
 // "Open in editor" links: only plans whose id is recorded as stored get one.
 // The hashing and upload logic lives in @plandl/cli (modules/cli/src/plandl-com.ts), shared with plandl publish; build the

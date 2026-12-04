@@ -1,8 +1,8 @@
 // Uploads every plan plandl.org shows to plandl.com, one at a time, and records the ids plandl.com confirms it stores
 // in .cache/plandl-com-stored.json; the next site build links those plans to the editor (see scripts/plandl-com.mjs).
-// Never fails the deploy: a refused plan is reported with plandl.com's reason and gets no link, and if plandl.com cannot
+// Exits 0 whatever plandl.com says, so publishing the site never stops on it: a refused plan is reported with plandl.com's reason and gets no link, and if plandl.com cannot
 // be reached the site is published without links.
-// Usage: node scripts/upload-plans.mjs [plan names, e.g. open-plan step-by-step/03-windows]
+// Usage: npm run site:plans -- [plan names, e.g. open-plan step-by-step/03-windows]
 // With names, only those plans are uploaded and the record keeps the results for the others.
 import { planBytes, planId, readStoredIds, saveUrl, sitePlans, uploadPlan, writeStoredIds } from "./plandl-com.mjs";
 

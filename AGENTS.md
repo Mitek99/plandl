@@ -1,0 +1,42 @@
+# AGENTS.md
+
+PlanDL is a small, strict, LLM-friendly language for grid-based floor plans. This repository holds the language, its compiler and checker, the `plandl` CLI and npm package, the agent skill, and the plandl.org documentation site. It is MIT-licensed.
+
+## Repository structure
+
+- `modules/parser`: the line-oriented parser.
+- `modules/core`: defaults, the grid and room resolver, inference, the normalized model, validation and the relational checks (`src/analyze.ts`). `src/spec.ts` is the compact specification that `plandl spec` prints. Tests are in `modules/core/test`.
+- `modules/renderer`: the deterministic SVG renderer and furniture symbols.
+- `modules/cli`: the `plandl` commands (`check`/`lint`, `infer`, `orient`, `compile`, `png`, `publish`, `describe`, `defaults`, `spec`, `version`).
+- `modules/playground`: the live editor on the plandl.org front page.
+- `packages/plandl`: the published npm package, bundled from the workspaces by `npm run package:build`. The `@plandl/*` workspaces are internal.
+- `skills/plandl`: the agent skill installed with `npx skills add plandl/plandl`.
+- `examples`: example plans. The site builds every one with `--strict`, so each must check with no warnings. `examples/step-by-step` is the tutorial, whose steps may have warnings.
+- `docs`: the Hugo/Hextra site published at plandl.org. The language reference is `docs/content/docs/language.md`, the checks are listed in `docs/content/docs/checks.md`.
+- `scripts`: example generation, site build and preview, and storing the site's plans on plandl.com.
+- `tools/raster-to-plandl`: converts a raster floor plan into PlanDL.
+
+## Working on it
+
+Node.js 26.13.0 (`.nvmrc`) and, for the site, Hugo Extended 0.156.
+
+```sh
+npm install
+npm run build
+npm test
+for f in examples/*.plandl; do node modules/cli/dist/cli.js check "$f" --strict --quiet; done
+npm run site:build
+npm run package:build
+```
+
+Give `check` the file before its flags. A language change usually touches the parser, core, renderer, `modules/core/src/spec.ts`, the docs and the README, and often an example. Every diagnostic says what to change, with numbers. Keep output deterministic.
+
+## Contributing
+
+- Report bugs and propose language changes as [GitHub issues](https://github.com/plandl/plandl/issues). Open an issue before a large or language-level change, so the design can be agreed first.
+- Send changes as pull requests against `main`. Include tests for checker changes, update the specification and docs for language changes, and keep every example passing `--strict`.
+- Contributions are accepted under the [MIT License](LICENSE).
+
+## Deployment
+
+Deployment is not part of this repository. Maintainers: the deployment instructions for plandl.org are in the plandl.com repository. Do not add deployment configuration, account or resource ids, or credentials here.

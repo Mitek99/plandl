@@ -207,7 +207,8 @@ A door on an inner wall generates a mirrored definition for the adjoining room. 
 - `packages/plandl` — the published [`plandl` npm package](https://www.npmjs.com/package/plandl): the CLI and workspaces bundled into one file by `npm run package:build` (`npm run package:pack` makes the tarball). The `@plandl/*` workspaces are internal.
 - `skills/plandl` — the agent skill installed by `npx skills add plandl/plandl`.
 - `docs` — Hugo/Hextra documentation site.
-- `scripts` — example generation, site builds, preview, and AWS/Pages deployment.
+- `scripts` — example generation, site builds, preview, and storing the site's plans on plandl.com.
+- `tools/raster-to-plandl` — converts a raster floor plan into PlanDL.
 
 ## Documentation development
 
@@ -221,13 +222,15 @@ npm run site:serve
 
 `npm run site:generate` validates the examples and regenerates their SVGs plus the machine-readable defaults and compact specification used by the site.
 
-## AWS deployment
+### Plans on plandl.com
 
-The documentation is published at [https://plandl.org/](https://plandl.org/) from a private S3 bucket through CloudFront. The deploy runs as the `app-deployer` IAM user (the `app-deployer` profile in `~/.aws/credentials`; override with `PLANDL_AWS_PROFILE`). Rebuild, upload, and invalidate the distribution with:
+Every plan the site shows, the examples and each tutorial step, is also stored on [plandl.com](https://plandl.com/), the visual editor, so its viewer can offer an **Open in editor** link to `https://plandl.com/#<id>`. A plan's id is the base58 (Bitcoin alphabet) of the SHA-256 of its bytes, the plan file with LF line endings, so the build computes every id offline.
 
-```sh
-npm run site:deploy:aws
-```
+`npm run site:plans` posts each plan to `https://plandl.com/api/plans` one at a time, retries when plandl.com throttles (429), checks that the id it returns matches the computed one, and records the ids plandl.com confirmed it stores in `.cache/plandl-com-stored.json` (not committed). `npm run site:plans -- open-plan step-by-step/03-windows` uploads only those plans and keeps the recorded results for the rest. The hashing and upload code is shared with [`plandl publish`](https://plandl.org/docs/tooling/#commands) and lives in `modules/cli/src/plandl-com.ts`, so run `npm run build` first.
+
+`scripts/generate-site.mjs` then writes `docs/static/examples/plans.json`, which maps each plan's name to its id and whether it is stored; only stored plans get the link. A plan plandl.com refuses (for example a 422 when plandl.com does not yet read a newer part of the language) is listed with plandl.com's reason and shown without a link, and if plandl.com cannot be reached the record is emptied. `npm run site:build` and `npm run site:serve` upload nothing: they link the plans the last upload on this machine stored, as long as a plan is unchanged since, so a fresh checkout has no links. `node --test scripts/plandl-com.test.mjs` checks the base58 encoding against plandl.com's test vectors.
+
+The maintainers publish plandl.org from a separate repository; this one holds no deployment configuration.
 
 ## Project scope
 
