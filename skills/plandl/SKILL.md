@@ -82,4 +82,5 @@ publishing the same text again gives the same link, and every edit gives a new o
 (HTTP 422, usually because it reads an older PlanDL than the CLI), tell the user its message; it exits 1.
 
 Multi-storey houses use `STOREY` lines and `STAIR`; `png` draws the storeys side by side, or one with
-`--storey`. See `npx -y plandl spec` for storeys, stairs, MERGE (L-shaped rooms) and every furniture type.
+`--storey`. See `npx -y plandl spec` for storeys, stairs, MERGE (L-shaped rooms), carports (`TERRACE TYPE=CARPORT`
+with a `CAR`), round and oval tables (`TABLE SHAPE=ROUND|OVAL`) and every furniture type.

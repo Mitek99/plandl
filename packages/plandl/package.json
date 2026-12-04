@@ -21,6 +21,7 @@
   },
   "bugs": "https://github.com/plandl/plandl/issues",
   "license": "MIT",
+  "author": "Dmitry Degtyarev (https://www.linkedin.com/in/mitek/)",
   "type": "module",
   "bin": {
     "plandl": "dist/plandl.js"

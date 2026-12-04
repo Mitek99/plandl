@@ -8,8 +8,9 @@ import { syncStoreyPicker } from "./storey-picker.js";
 // with "Grid lines" and "Clearances" checkboxes. Each kind stays in sync across the page; the grid choice is remembered.
 // "Rotate" (a quarter turn clockwise) and "Mirror" (left to right) turn a plan to suit a site; like the storey select of
 // a plan with storeys, they apply to their own figure only. They turn the source (orientSource), not the picture, so the
-// wall named _TOP is always the one drawn at the top. Under a tutorial step, and in an example's Source panel, the
-// Source tab shows the turned source too. The "Source" button of an example opens and closes that panel.
+// wall named _TOP is always the one drawn at the top. Under a tutorial step the Source tab shows the turned source too.
+// An example with a "Source" button has no Rotate or Mirror: the button opens and closes the panel of Source, Inferred
+// and Check tabs under its figure, which describe the plan as written.
 // "Open in editor" (only on plans stored on plandl.com) always opens the plan as written; its title says so while turned.
 
 const views = [...document.querySelectorAll<HTMLElement>(".plandl-view[data-source]")];

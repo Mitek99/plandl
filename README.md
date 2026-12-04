@@ -168,7 +168,7 @@ BED WALL=Bedroom_BOTTOM OFFSET=1m PADDING=50mm WIDTH=1.8m
 SOFA WALL=Living_TOP OFFSET=500mm WIDTH=2.5m DEPTH=900mm
 ```
 
-`BED` takes `NIGHTSTANDS=START|END|BOTH`, nightstands that are part of the bed. `SOFA` takes `CORNER=START|END` for an L-shaped corner sofa or `CHAISE=START|END` for a chaise longue, with an optional `RETURN` for how far that end reaches from the wall. `TABLE` takes `CHAIRS=[FRONT,START,END]`, the sides chairs stand on; leave out `BACK` to stand it against its wall. `ARMCHAIR` is a single seat, `TV_STAND` a low cabinet with the screen on it, and `LOUNGER` a sun lounger for terraces. A `WARDROBE` is 700 mm deep by default and never less than 600 mm.
+`BED` takes `NIGHTSTANDS=START|END|BOTH`, nightstands that are part of the bed. `SOFA` takes `CORNER=START|END` for an L-shaped corner sofa or `CHAISE=START|END` for a chaise longue, with an optional `RETURN` for how far that end reaches from the wall. `TABLE` takes `CHAIRS=[FRONT,START,END]`, the sides chairs stand on; leave out `BACK` to stand it against its wall. `SHAPE=ROUND` makes the top a circle `WIDTH` across, and `SHAPE=OVAL` a stadium `WIDTH` long and `DEPTH` deep, with chairs spaced round the edge and a ring of clear floor round it. `ARMCHAIR` is a single seat, `TV_STAND` a low cabinet with the screen on it, and `LOUNGER` a sun lounger for terraces. A `WARDROBE` is 700 mm deep by default and never less than 600 mm.
 
 `WALL` combines a room name with `TOP`, `BOTTOM`, `LEFT`, or `RIGHT`, the room's sides as drawn. They are not compass directions, so a plan can be turned to suit its site without renaming anything. `OFFSET` and `WIDTH` run along the inner wall face from its lowest X or Y coordinate. `PADDING` defaults to zero. `DEPTH` extends into the room and uses the furniture type's standard depth when omitted.
 
@@ -232,3 +232,7 @@ npm run site:deploy:aws
 ## Project scope
 
 PlanDL 1.0 (work in progress) supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight, L, U and C stairs with landings or winders, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture with clearances, windows, doors, openings, mirrored inner-door inference, relational checks, turning and mirroring a plan by rewriting its source, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.
+
+## License
+
+PlanDL is created by [Dmitry Degtyarev](https://www.linkedin.com/in/mitek/). The language, its tools and this documentation are released under the [MIT License](LICENSE).

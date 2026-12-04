@@ -1,6 +1,8 @@
 {
   "name": "plandl",
   "version": "0.1.0",
+  "license": "MIT",
+  "author": "Dmitry Degtyarev (https://www.linkedin.com/in/mitek/)",
   "private": true,
   "description": "A small, strict, LLM-friendly language for grid-based floor plans",
   "type": "module",
