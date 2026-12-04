@@ -8,7 +8,7 @@ PlanDL is a small, strict, LLM-friendly language for grid-based floor plans. Pla
 
 The language exists so that AI agents can produce coherent floor plans. The grid and wall-relative placement remove most geometric errors; the checker reports the relational ones a model cannot see.
 
-[ArchLang](https://github.com/ChanMeng666/archlang) is a more advanced floor-plan language and compiler. PlanDL deliberately stays smaller; it is not trying to replace BIM.
+PlanDL deliberately stays small; it is not trying to replace BIM. [PlanDL and ArchLang](https://plandl.org/docs/comparison/) compares it with a broader floor-plan language.
 
 ## Quick start
 

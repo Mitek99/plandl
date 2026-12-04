@@ -27,6 +27,6 @@ PlanDL is a line-oriented definition language for grid-based floor plans. It is 
 
 ## Scope
 
-ArchLang is more advanced and supports a much broader floor-plan workflow. PlanDL is intentionally not a general scripting language, a BIM exchange format, an automatic layout engine, or a replacement for IFC. Its small grammar and strict geometric rules are features.
+PlanDL is intentionally not a general scripting language, a BIM exchange format, an automatic layout engine, or a replacement for IFC. Its small grammar and strict geometric rules are features. [PlanDL and ArchLang](comparison/) compares it with a broader floor-plan language.
 
 Start with [Getting started](getting-started/), then read the [language reference](language/).

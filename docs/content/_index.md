@@ -33,7 +33,7 @@ Rooms select grid rectangles, doors connect named rooms, and furniture attaches 
 
 ## Deliberately small
 
-[ArchLang](https://github.com/ChanMeng666/archlang) is a more advanced project with a broader language and toolchain. PlanDL takes inspiration from its deterministic compiler and agent-friendly diagnostics, but aims only to provide a compact grid language, normalized JSON, validation, and SVG rendering. **We are not trying to boil the ocean.**
+PlanDL aims only to provide a compact grid language, normalized JSON, validation, and SVG rendering. **We are not trying to boil the ocean.** For curved walls, CAD output and dimensioned drawings, see [how PlanDL compares with ArchLang](docs/comparison/).
 
 </section>
 

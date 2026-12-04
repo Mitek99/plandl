@@ -1,4 +1,4 @@
-{{- /* Footer mast: the wordmark over the site's own links, the author and the license. Hextra adds "Powered by Hextra" below. */ -}}
+{{- /* Footer mast: the wordmark over the site's own links, then a line with the author and the license. Hextra adds "Powered by Hextra" below. */ -}}
 <div class="pd-footer">
   <a class="pd-footer-mark" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
   <ul class="pd-footer-links">
@@ -7,13 +7,13 @@
       {{- with .PageRef }}{{ $link = relLangURL (strings.TrimPrefix "/" .) }}{{ end }}
       <li><a href="{{ $link }}">{{ .Name }}</a></li>
     {{- end }}
+    <li><a href="https://www.npmjs.com/package/plandl">npm</a></li>
     {{- with site.Params.contact }}
     <li><a href="mailto:{{ . }}">Contact</a></li>
     {{- end }}
-    {{- with site.Params.author }}
-    <li><a href="{{ .url }}" rel="author">© {{ now.Year }} {{ .name }}</a></li>
-    {{- end }}
-    <li><a href="https://www.npmjs.com/package/plandl">npm</a></li>
-    <li><a href="https://github.com/plandl/plandl/blob/main/LICENSE">MIT License</a></li>
   </ul>
+  <p class="pd-footer-legal">
+    {{- with site.Params.author }}© {{ now.Year }} <a href="{{ .url }}" rel="author">{{ .name }}</a> · {{ end -}}
+    <a href="https://github.com/plandl/plandl/blob/main/LICENSE">MIT License</a>
+  </p>
 </div>

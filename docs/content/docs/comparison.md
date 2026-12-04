@@ -1,0 +1,74 @@
+---
+title: PlanDL and ArchLang
+linkTitle: Comparison
+seoTitle: "PlanDL and ArchLang compared: two floor-plan languages for AI agents"
+description: "How PlanDL and ArchLang differ: grid rooms against millimetre walls, a one-line-per-command language against a scripting language, what each checks, what each outputs, and when to use which."
+weight: 9
+---
+
+[ArchLang](https://github.com/ChanMeng666/archlang) and PlanDL are both text languages for floor plans that compile to drawings, are released under the MIT License, and are written with AI agents in mind. ArchLang is the larger project, with a broader language and toolchain. PlanDL deliberately stays small: a grid, typed rooms, and checks that the plan works as a home.
+
+This page compares ArchLang 1.70 and the PlanDL 1.0 draft as of December 2026. What it says about ArchLang comes from its [README](https://github.com/ChanMeng666/archlang) and [overview](https://github.com/ChanMeng666/archlang/blob/main/docs/overview.md); check there for what has changed since.
+
+## The same studio in both
+
+ArchLang's quick start draws a 4 × 3 m studio with a door and a window:
+
+```text
+plan "Tiny" {
+  units mm
+  grid 50
+  wall exterior thickness 200 { (0,0) (4000,0) (4000,3000) (0,3000) close }
+  room id=r at (0,0) size 4000x3000 label "Studio"
+  door at (2000,3000) width 900 wall exterior hinge left swing in
+  window at (0,1500) width 1200 wall exterior
+}
+```
+
+About the same studio in PlanDL:
+
+```text
+VERSION 1.0
+GRID LINES_X=[4m] LINES_Y=[3m]
+DEFAULT OUTER_THICKNESS=200mm
+ROOM NAME=Studio TYPE=LIVING X=[0,1] Y=[0,1]
+DOOR BETWEEN=[OUTSIDE,Studio] SIDE=TOP AT=CENTER WIDTH=900mm
+WINDOW WALL=Studio_LEFT OFFSET=900mm WIDTH=1200mm
+```
+
+ArchLang draws the walls as a polyline of millimetre coordinates and places the room, door and window at points. PlanDL declares grid lines; the room selects grid cells and the compiler builds the walls around it. The door names the two spaces it connects, and the window is measured along a named wall. ArchLang can place openings and furniture relative to named walls and rooms too, and its larger examples use no coordinates for them.
+
+## At a glance
+
+| | PlanDL | ArchLang |
+|---|---|---|
+| Geometry | Rooms select rectangles on one rectangular grid; walls follow from the rooms | Walls are polylines in integer millimetres; rooms, strips and polygons, with placement relative to named walls and rooms |
+| Shapes | Rectangles, and rooms merged from rectangles | Any polygon, with exact arcs and bowed bays |
+| Language | One command per line with `KEY=value` parameters; no variables, loops or functions | Blocks, with `let`, `for`, `if`, `while`, functions and reusable components |
+| Doors and openings | Hinged doors and plain openings | Hinged, sliding, pocket and other door kinds |
+| Furniture | 19 kinds that attach to a wall, each with a standard size and clearance | About 200 symbol names across more than 100 families |
+| Storeys | Storeys, straight, L, U and C stairs with landings or winders, and voids | Storeys, stairs with winders, voids and stacked cores |
+| Outside | Terraces and carports | Site, lot boundary, garden, fences, roof overhang, north arrow |
+| Drawing extras | Grid, clearances and labels in the viewer | Dimension strings, title block, room schedule, legend, scale bar, paper sizes |
+| Outputs | SVG, PNG, normalized JSON, and the source with computed facts written back | SVG, DXF, PDF, PNG and ASCII text; a separate package gives a 3D preview |
+| Checks | Errors for broken geometry; warnings for rooms nobody can reach, furniture in a door swing or a clearance, missing windows and fixtures, rooms below a minimum size | Errors and lint warnings for rooms reachable only through a bedroom, wet rooms not walled in, door swings hitting furniture, windowless bedrooms, unenterable rooms, narrow doors and missing fixtures; walk-route analysis |
+| Fixes | Every message says what to change; `plandl infer` writes computed facts back | `archlang fix`, `repair` and `finish` apply fixes to the source |
+| Editing | [Playground](../../#try-plandl) and the [plandl.com](https://plandl.com) visual editor | Browser playground and a VS Code extension with a language server and formatter |
+| Agents | `plandl spec` prints the whole language; an [agent skill](../ai-agents/); `plandl publish` shares a plan | Agent skills, a Claude Code plugin, a local and a hosted MCP server, a GBNF grammar and a JSON schema |
+| Package | [`plandl`](https://www.npmjs.com/package/plandl) | [`@chanmeng666/archlang`](https://www.npmjs.com/package/@chanmeng666/archlang) |
+
+## Where they differ
+
+**How much there is to learn.** PlanDL's whole specification, from `plandl spec`, is about 6,000 words, small enough to put in a prompt beside the plan. ArchLang covers far more: curved walls, remodels, sites, schedules and its own scripting. An agent gets more to work with, and more to get wrong.
+
+**Where walls come from.** In PlanDL there are no walls to write: rooms pick cells of the grid, and the compiler draws inner, bearing and outer walls with their thicknesses. Every wall is straight and on a grid line, which rules out most geometry mistakes, and rules out angled and curved walls. ArchLang draws what you write, on any line or curve.
+
+**What the checks are for.** Both check more than syntax. PlanDL's warnings measure the plan as somewhere to live: what each room type needs, and the clear floor that doors, beds, tables, showers and kitchen units need, taken from standards such as BS 6465-2 and listed in [Checks](../checks/). ArchLang's lint covers circulation and wet rooms, analyses walking routes, and lets you lock elements and see what a change affects.
+
+**What comes out.** PlanDL renders the plan for reading: SVG and PNG, plus JSON for tools. ArchLang aims at drawings: DXF for CAD, PDF, dimension strings and title blocks. Neither produces BIM, sections or elevations, or drawings for a building permit.
+
+## Which to use
+
+Use **ArchLang** if you need angled or curved walls, DXF or PDF, dimensioned drawings, remodel plans, an editor with a language server, or an MCP server.
+
+Use **PlanDL** if your plans fit on a rectangular grid and you want an agent to write them in one pass from a short specification, with checks that every room can be reached, used and furnished. To try it, see [Getting started](../getting-started/).
