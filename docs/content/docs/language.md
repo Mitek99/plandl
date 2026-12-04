@@ -187,7 +187,7 @@ BEARING X=[2,4]
 BEARING Y=[1]
 ```
 
-`DEFAULT` can override any of the three thicknesses and may appear once. `BEARING` marks complete vertical or horizontal grid lines; every wall on a marked line uses bearing thickness where applicable. With storeys, both apply to every storey, and `plandl check` warns when a bearing wall upstairs has no wall under it.
+`DEFAULT` can override any of the three thicknesses and may appear once. Inner walls may be no thicker than bearing walls, and bearing walls no thicker than outer walls. `BEARING` marks complete vertical or horizontal grid lines; every wall on a marked line uses bearing thickness where applicable. With storeys, both apply to every storey, and `plandl check` warns when a bearing wall upstairs has no wall under it.
 
 ## Inference
 

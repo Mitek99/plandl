@@ -48,7 +48,7 @@ Errors reject a plan. The resolver checks, among other rules:
 - Unitless, in-range grid indices and nonempty room ranges.
 - Duplicate names and overlapping spaces.
 - Unknown, mixed-type, repeated, and cyclic merges.
-- Positive thicknesses and sufficient outer thickness.
+- Positive thicknesses, with `INNER_THICKNESS` ≤ `BEARING_THICKNESS` ≤ `OUTER_THICKNESS`.
 - Valid wall references, lengths, offsets, padding, and furniture sizes.
 - Furniture extending beyond its selected wall segment or room.
 - Openings extending beyond their selected wall or an adjoining room.

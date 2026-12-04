@@ -2,7 +2,7 @@ VERSION 1.0
 # Converted from a raster floor plan by tools/raster-to-plandl, with room types and fixtures labelled by a vision model.
 # Scale 0.05162 x 0.05171 px/mm (width 11875 from label; height 11875 from label); semantics: semantics.json.
 GRID LINES_X=[3425mm,5225mm,7.9m,9.25m,11295mm] LINES_Y=[1.8m,4025mm,6925mm,11295mm]
-DEFAULT INNER_THICKNESS=220mm BEARING_THICKNESS=440mm OUTER_THICKNESS=400mm
+DEFAULT INNER_THICKNESS=220mm BEARING_THICKNESS=400mm OUTER_THICKNESS=400mm
 # Living: plan label 42.0 sqm
 ROOM NAME=LivingExt X=[0,1] Y=[3,4]
 ROOM NAME=Living LABEL="Living room" TYPE=LIVING X=[1,3] Y=[2,4] MERGE=[LivingExt]

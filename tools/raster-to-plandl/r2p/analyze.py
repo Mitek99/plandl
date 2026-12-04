@@ -463,6 +463,9 @@ def analyze(path: str, width_mm: float | None = None, height_mm: float | None = 
     gy = [p for p, _, _ in ly]
     bearing_x = [i for i, (_, t, _) in enumerate(lx) if t > bearing_cut]
     bearing_y = [i for i, (_, t, _) in enumerate(ly) if t > bearing_cut]
+    if not bearing_x and not bearing_y:
+        # No bearing walls, so BEARING_THICKNESS draws nothing: keep it within INNER <= BEARING <= OUTER, as PlanDL requires.
+        bearing = min(max(bearing, inner), max(outer, inner))
 
     geo = Geometry(
         image_size=(W, H), sx=sx, sy=sy, x0_px=x0p, y1_px=y1p, width_mm=width_mm, height_mm=height_mm,

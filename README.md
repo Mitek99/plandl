@@ -147,7 +147,7 @@ BEARING X=[2,4]
 BEARING Y=[1]
 ```
 
-`DEFAULT` overrides any of the three thicknesses and may appear once. `BEARING` marks complete vertical or horizontal grid lines.
+`DEFAULT` overrides any of the three thicknesses and may appear once, keeping `INNER_THICKNESS` ≤ `BEARING_THICKNESS` ≤ `OUTER_THICKNESS`. `BEARING` marks complete vertical or horizontal grid lines.
 
 Inner and bearing walls are centered on grid lines. Outer walls put half the applicable inner or bearing thickness inside and the rest of the outer thickness outside. With the defaults, a non-bearing outer wall extends 50mm inside and 350mm outside; a bearing outer wall extends 125mm inside and 275mm outside. Terrace outer walls have zero thickness.
 

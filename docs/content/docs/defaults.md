@@ -17,7 +17,7 @@ weight: 7
 DEFAULT INNER_THICKNESS=120mm BEARING_THICKNESS=300mm OUTER_THICKNESS=450mm
 ```
 
-`DEFAULT` may appear once. `OUTER_THICKNESS` must be at least half of the larger inner or bearing thickness so that the exterior projection is nonnegative.
+`DEFAULT` may appear once. Walls never get thinner from inner to bearing to outer: `INNER_THICKNESS` ≤ `BEARING_THICKNESS` ≤ `OUTER_THICKNESS`, counting the built-in values of any setting left out. So a plan with outer walls thinner than 250mm also sets `BEARING_THICKNESS`, even if it has no bearing lines.
 
 ## Furniture depths
 
