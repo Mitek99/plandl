@@ -209,3 +209,7 @@ npm run site:deploy:aws
 ## Project scope
 
 PlanDL 1.0 (work in progress) supports rectangular grids, typed rectangular and compound rooms, terraces, several storeys on one grid joined by straight, L, U and C stairs with landings or winders, voids and overhangs, inner/bearing/outer walls, dimension, area and access inference, doors between named rooms, wall-attached furniture with clearances, windows, doors, openings, mirrored inner-door inference, relational checks, turning and mirroring a plan by rewriting its source, normalized JSON, and SVG. It does not currently target off-grid geometry, curved rooms, automatic layout, DXF/PDF, IFC, or full BIM semantics.
+
+## License
+
+PlanDL, its tools and this documentation are released under the [MIT License](LICENSE).

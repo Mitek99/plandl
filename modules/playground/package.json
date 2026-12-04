@@ -1,6 +1,7 @@
 {
   "name": "@plandl/playground",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Browser playground using the PlanDL parser, resolver, and SVG renderer",
   "type": "module",
