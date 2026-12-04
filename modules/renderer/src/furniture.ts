@@ -106,6 +106,42 @@ function lounger(width: number, depth: number): string {
   return shapes.join("");
 }
 
+const GLASS = 'fill="#dbe7f3" stroke="#2d3748" stroke-width="16" stroke-linejoin="round"';
+
+/**
+ * A car seen from above, nose against the wall (y = 0) and its tail at y = length: a body with rounded corners,
+ * headlights, the bonnet, the windscreen, the roof, side windows and the rear window, tail lights, and a mirror
+ * sticking out on each side by the windscreen. WIDTH is the body without its mirrors.
+ */
+function car(width: number, length: number): string {
+  const w = (share: number): number => width * share;
+  const l = (share: number): number => length * share;
+  const quad = (points: Array<[number, number]>, attributes: string): string =>
+    path(`M ${points.map(([x, y]) => `${format(x)} ${format(y)}`).join(" L ")} Z`, attributes);
+  const mirror = (x: number): string => rect(x, l(0.285), w(0.09), l(0.035), FILLED_DETAIL, w(0.03));
+  return [
+    mirror(-w(0.07)),
+    mirror(w(0.98)),
+    `<rect x="0" y="0" width="${format(width)}" height="${format(length)}" rx="${format(w(0.2))}" ry="${format(l(0.08))}" ${OUTLINE}/>`,
+    // Headlights and tail lights.
+    rect(w(0.1), l(0.012), w(0.2), l(0.03), FILLED_DETAIL, w(0.04)),
+    rect(w(0.7), l(0.012), w(0.2), l(0.03), FILLED_DETAIL, w(0.04)),
+    rect(w(0.1), l(0.962), w(0.18), l(0.022), FILLED_DETAIL, w(0.03)),
+    rect(w(0.72), l(0.962), w(0.18), l(0.022), FILLED_DETAIL, w(0.03)),
+    // The bonnet's two creases.
+    line(w(0.3), l(0.07), w(0.26), l(0.27)),
+    line(w(0.7), l(0.07), w(0.74), l(0.27)),
+    // Windscreen, wide at the bonnet and narrower at the roof; the rear window the other way round.
+    quad([[w(0.1), l(0.29)], [w(0.9), l(0.29)], [w(0.82), l(0.41)], [w(0.18), l(0.41)]], GLASS),
+    quad([[w(0.18), l(0.75)], [w(0.82), l(0.75)], [w(0.88), l(0.84)], [w(0.12), l(0.84)]], GLASS),
+    // Side windows between the windscreen and the rear window.
+    quad([[w(0.06), l(0.33)], [w(0.14), l(0.42)], [w(0.14), l(0.74)], [w(0.07), l(0.8)]], GLASS),
+    quad([[w(0.94), l(0.33)], [w(0.86), l(0.42)], [w(0.86), l(0.74)], [w(0.93), l(0.8)]], GLASS),
+    // The roof.
+    rect(w(0.18), l(0.41), w(0.64), l(0.34), FILLED_DETAIL, w(0.06))
+  ].join("");
+}
+
 function sofa(width: number, height: number): string {
   const shapes = [
     rect(0, 0, width, height, OUTLINE, height * 0.08),
@@ -383,6 +419,7 @@ function symbol(furniture: ResolvedFurniture): string {
     case "OVEN": return oven(width, depth);
     case "SHOWER": return furniture.enclosure ? shapedShower(furniture) : shower(width, depth);
     case "DESK": return desk(width, depth);
+    case "CAR": return car(width, depth);
     case "ISLAND": return [rect(0, 0, width, depth, FILLED_DETAIL), rect(width * 0.08, depth * 0.08, width * 0.84, depth * 0.84)].join("");
   }
 }

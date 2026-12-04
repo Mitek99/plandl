@@ -1,7 +1,7 @@
 ---
 title: Examples
 seoTitle: "Floor plan examples, validated at every build"
-description: "PlanDL floor plan examples, validated and rendered at every build: one- and two-storey houses, stair, shower and table shapes, an open plan, a terrace, and compound rooms."
+description: "PlanDL floor plan examples, validated and rendered at every build: one- and two-storey houses, stair, shower and table shapes, an open plan, a terrace, a carport, and compound rooms."
 ---
 
 These examples are validated and rendered during every documentation build.
@@ -15,5 +15,6 @@ These examples are validated and rendered during every documentation build.
 {{< plandl-example href="table-shapes/" plan="table-shapes" title="Table shapes" >}}Four dining rooms, one per table: a rectangle, an oval for 6, a round table for 4, and a small round table against its wall, each with the clear floor its chairs need.{{< /plandl-example >}}
 {{< plandl-example href="open-plan/" plan="open-plan" title="Open plan" >}}Two rooms on a shared grid, inferred dimensions, and attached furniture.{{< /plandl-example >}}
 {{< plandl-example href="terrace/" plan="terrace" title="Terrace" >}}A zero-thickness terrace with outdoor furniture.{{< /plandl-example >}}
+{{< plandl-example href="carport/" plan="carport" title="Carport" >}}A small house with a carport against its side wall: a roof on posts over open ground, and a car parked with room to open its doors.{{< /plandl-example >}}
 {{< plandl-example href="auto-extend/" plan="auto-extend" title="Compound rooms" >}}A bedroom and wardrobe merged into one complex space.{{< /plandl-example >}}
 </ul>

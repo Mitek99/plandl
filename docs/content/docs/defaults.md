@@ -43,6 +43,7 @@ Each furniture command has a standard depth, used when `DEPTH` is omitted. `plan
 | `WASHER` | 600mm | 600mm |
 | `DISHWASHER` | 600mm | 450–600mm |
 | `LOUNGER` | 1900mm | 650–750mm; a sun lounger for a terrace |
+| `CAR` | 4700mm | 1700–1900mm across the car, mirrors not counted; it parks nose to its wall, so `DEPTH` is its length: 4200mm small, 4700mm family, 5000mm large (see [below](#carports-and-cars)) |
 
 ## Clearances
 
@@ -63,6 +64,7 @@ Each command keeps a [clearance](../language/#clearances): floor no other furnit
 | `WARDROBE` | 900mm | in front, for the open doors |
 | `WASHER` | 900mm | in front, to load it |
 | `LOUNGER` | 600mm | beside it on both sides, to get on and off |
+| `CAR` | 700mm | beside both long sides where the doors open (from a fifth of its length behind the nose to three quarters), and across its nose, between it and its wall; none behind its tail, where it drives in |
 | `DOOR`, `OPENING` | 800mm | on each side that has a space, as wide as the opening; on the side a door swings into, at least as deep as the leaf is wide (`WIDTH` − 100mm), so it covers the swing |
 | `WINDOW` | 600mm | in front, kept free of tall furniture (`WARDROBE`, `FRIDGE`) only |
 
@@ -92,6 +94,19 @@ A shaped `SHOWER` keeps an activity space in front of its entry instead of a str
 | `OVAL` | 1800×1000mm | 6 |
 | `OVAL` | 2000×1100mm | 8 |
 | `OVAL` | 2400×1100mm | 8 |
+
+### Carports and cars
+
+A `CAR` is a typical family car seen from above: 1.8 m across without its mirrors and 4.7 m long, the size of a VW Golf (4.28 × 1.79 m), a Toyota RAV4 (4.60 × 1.86 m), or a Skoda Octavia (4.69 × 1.83 m). Write `WIDTH` and, for a smaller or larger car, `DEPTH`. It keeps 700 mm beside each long side where its doors open, which is the middle of the side, from a fifth of its length behind the nose to three quarters; car door guidance asks 600–900 mm. It also keeps 700 mm across its nose so you can walk round it. A carport's corner posts may stand by its bonnet and its tail, but not beside its doors.
+
+A `TERRACE ... TYPE=CARPORT` for one car should be at least 3.0 × 5.5 m inside. US carport guidance gives 10 × 18 ft (3.05 × 5.5 m) as the least for one car and 3 × 6 m as usual. A garage, closed at both sides, needs more: the UK's *Manual for Streets* (DfT, 2007) asks 3.0 × 6.0 m inside. Its roof stands on posts along its open edges, where no wall of the building carries it:
+
+| Setting | Value | Why |
+|---|---:|---|
+| Least inside size | 3.0 × 5.5m | one 1.8m car with room to open its doors, and 4.7m long with room to walk round its nose (`CARPORT_TOO_SMALL`) |
+| Way in | 2400mm | clear between posts on an edge to the outside: a 2.4m parking bay; single garage doors are 2.25–2.4m (`CARPORT_NO_ENTRY`) |
+| Post | 120mm square | inside the carport, flush with its edges: a timber post, a steel one is about 100mm |
+| Post spacing | 6000mm at most | a post at each end of an open edge, and more between on longer edges: a single carport up to 6m long stands on four corner posts |
 
 `WINDOW ... CURTAINS=TRUE` adds curtains 150mm deep that run 200mm past each side of the window.
 

@@ -445,15 +445,19 @@ function drawPart(
   const output: string[] = [];
   const spaces = allSpaces(plan);
   const inset = plan.defaults.innerThickness / 2;
+  // A carport is a terrace with a roof on posts: a darker floor, its open edges dashed as the roof's edge above.
+  const carports = new Set(spaces.filter((room) => room.terraceType === "CARPORT").map((room) => room.name));
   for (const room of spaces) {
-    const fill = room.type === "TERRACE" ? "#edf2f7" : room.type === "VOID" ? "white" : "#f7fafc";
+    const fill = room.terraceType === "CARPORT" ? "#e2e8f0" : room.type === "TERRACE" ? "#edf2f7" : room.type === "VOID" ? "white" : "#f7fafc";
     output.push(polygon(roomRectangle(room), frame, `fill="${fill}" stroke="none"`));
   }
   for (const room of spaces) {
     if (room.type === "VOID") output.push(voidSymbol(room, inset, frame));
   }
   for (const wall of plan.walls) {
-    if (wall.type === "TERRACE") {
+    if (wall.type === "TERRACE" && wall.rooms.some((name) => carports.has(name))) {
+      output.push(line(wall.start, wall.end, frame, 'stroke="#4a5568" stroke-width="22" stroke-dasharray="120 70"'));
+    } else if (wall.type === "TERRACE") {
       output.push(line(wall.start, wall.end, frame, 'stroke="#718096" stroke-width="18"'));
     } else {
       output.push(polygon(wallPoints(wall), frame, `fill="${wall.type === "OUTER" ? "#2d3748" : "#4a5568"}" stroke="none"`));
@@ -461,6 +465,9 @@ function drawPart(
   }
   for (const join of joins) {
     output.push(polygon(join, frame, 'fill="#2d3748" stroke="none"'));
+  }
+  for (const room of spaces) {
+    for (const post of room.carport?.posts ?? []) output.push(polygon(post, frame, 'fill="#2d3748" stroke="none"'));
   }
   for (const opening of plan.openings) {
     const gap = openingGap(opening);

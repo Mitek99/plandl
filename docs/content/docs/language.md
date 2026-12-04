@@ -79,6 +79,20 @@ TERRACE NAME=Patio X=[0,1] Y=[0,1]
 
 `TYPE` is optional on `ROOM`: `LIVING`, `KITCHEN`, `DINING`, `BEDROOM`, `BATHROOM`, `WC`, `CIRCULATION`, `STORAGE`, `UTILITY`, or `OFFICE`. A type tells `plandl check` what the room is for, so it can report problems such as a bedroom without a window or bed, a kitchen without a cooker, a bedroom entered through the kitchen, or a hall that takes too much of the floor. Untyped rooms get only the geometric checks. The rules for each type are listed in [Checks](../checks/).
 
+### Carports
+
+```text
+TERRACE NAME=Carport TYPE=CARPORT X=[0,1] Y=[0,2]
+DOOR BETWEEN=[Carport,Hall] WIDTH=900mm AT=END
+CAR WALL=Carport_TOP OFFSET=850mm PADDING=700mm WIDTH=1800mm
+```
+
+A carport is a terrace with a roof: `TYPE=CARPORT` on a `TERRACE`. It is open ground with no outer walls of its own, so everything a terrace does it does too. Its edges are named `_TOP`, `_BOTTOM`, `_LEFT`, and `_RIGHT`, a door or opening joins it to the house, and on the first storey it counts as outdoor ground, so a door from it is an entrance. Like a terrace, it is not part of the net floor area. A carport merges only with carports, so a double carport is two carports with `MERGE`. To join a carport to an open terrace, use an `OPENING`.
+
+The roof stands on posts along its open edges. Where it meets a wall of the house, the wall carries the roof and no post stands there. The drawing shows the open edges as a dashed line, the roof's edge overhead, with a 120 mm post at each corner and more along an edge longer than 6 m. A `CAR` parks only in a carport; anywhere else, `plandl check` reports it as `MISPLACED_FIXTURE`. `check` warns when a carport is smaller than 3.0 × 5.5 m inside, when it has no edge to the outside wide enough to drive in, and when it is on an upper storey. It also warns when a post stands in a car's clearance or under any piece of furniture. The [carport example](../../examples/carport/) shows a house with a carport and a car, and the [Defaults](../defaults/#carports-and-cars) page gives the sizes and their sources.
+
+A carport is a `TYPE` on `TERRACE` rather than a command of its own because it adds nothing a terrace lacks in geometry. Merging, doors, inference, and areas all stay as they are. Like a room's `TYPE`, it only says what the space is for, and that is what the carport checks need to know.
+
 ### Compound rooms
 
 ```text
@@ -88,7 +102,7 @@ ROOM NAME=Wardrobe X=[0,1] Y=[1,2]
 ROOM NAME=Bedroom X=[0,2] Y=[0,1] MERGE=[Wardrobe]
 ```
 
-A compound room combines rectangles into a more complex space. Each member is its own non-overlapping rectangle, and the parent lists its members in `MERGE`; never draw the parent as a bounding box around them, which is `ROOM_OVERLAP`. Walls between members of the compound are omitted. A member keeps its own name for its walls and can have its own `TYPE`, such as an open kitchen merged into a living room. Rooms can merge only rooms, and terraces only terraces. A space cannot have more than one merge parent, and merge cycles are invalid.
+A compound room combines rectangles into a more complex space. Each member is its own non-overlapping rectangle, and the parent lists its members in `MERGE`; never draw the parent as a bounding box around them, which is `ROOM_OVERLAP`. Walls between members of the compound are omitted. A member keeps its own name for its walls and can have its own `TYPE`, such as an open kitchen merged into a living room. Rooms can merge only rooms, and terraces only terraces (a carport only carports). A space cannot have more than one merge parent, and merge cycles are invalid.
 
 ## Names and labels
 
@@ -192,11 +206,13 @@ The facts are:
 |---|---|
 | `GRID` | `OUTER_DIMENSIONS`, `OUTER_AREA`, `PERIMETER`, and with storeys `TOTAL_AREA` (all storeys) |
 | `STOREY` | `ELEVATION` (floor level above the first storey), `AREA` (net area of its rooms and stairs) |
-| `ROOM`, `TERRACE` | `INNER_DIMENSIONS`, `AREA`, `ACCESS` (the spaces its doors and openings lead to) |
+| `ROOM`, `TERRACE` | `INNER_DIMENSIONS`, `AREA`, `ACCESS` (the spaces its doors and openings lead to); a terrace's or carport's `AREA` is its whole grid rectangle, with no walls taken off |
 | `STAIR` | `INNER_DIMENSIONS`, `RISERS`, `RISER` (riser height), `GOING` (tread depth), `ACCESS` (on both storeys) |
 | `VOID` | `INNER_DIMENSIONS`, `AREA` |
 | `DOOR`, `OPENING` | `CONNECTS`, `SWINGS_INTO`, and for `BETWEEN` also `WALL`, `OFFSET`, `HINGE`, `OPENING` |
 | furniture | `DEPTH`, when the standard depth is used |
+
+A terrace or carport has an `AREA` of its own, but it is not floor inside the building. The net area `plandl check` prints, a storey's `AREA` and `TOTAL_AREA` count only rooms and stairs. `OUTER_AREA` is the grid's outer rectangle, whatever stands on it.
 
 If you write a value after `INFER` yourself, `plandl check` compares it with the computed one and reports `INFER_MISMATCH` when they differ. Writing an expectation such as `INFER AREA=12sqm` on a bedroom is a cheap way to find out whether the plan is what you think it is. Resolved JSON uses millimetres and square millimetres.
 
@@ -249,7 +265,7 @@ The leaf hangs on the inner edge of one jamb and sweeps a quarter circle as wide
 
 ## Furniture
 
-The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TV_STAND`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, and `LOUNGER`. Their standard depths and typical widths are listed in the [specification](../../spec.txt) and on the [Defaults](../defaults/) page.
+The furniture commands are `BED`, `DESK`, `CABINET`, `SINK`, `FRIDGE`, `OVEN`, `SOFA`, `ARMCHAIR`, `TV_STAND`, `TABLE`, `ISLAND`, `TOILET`, `SHOWER`, `BATHTUB`, `WARDROBE`, `WASHER`, `DISHWASHER`, `LOUNGER`, and `CAR`. Their standard depths and typical widths are listed in the [specification](../../spec.txt) and on the [Defaults](../defaults/) page.
 
 ```text
 BED WALL=Bedroom_BOTTOM OFFSET=1m PADDING=50mm WIDTH=1.8m
@@ -303,6 +319,13 @@ SHOWER WALL=Bathroom_BOTTOM OFFSET=0 WIDTH=1400mm WALK_IN=END
 
 `QUADRANT` has a curved sliding door, `PENTAGON` a door on the diagonal, and `CORNER` two sliding doors that meet at the outer corner. All three stand in a room corner and are entered across it, so the end you name must be in the corner: `OFFSET=0` for `START`, or the wall's length minus `WIDTH` for `END`, with no `PADDING`. `plandl check` warns `SHOWER_NOT_IN_CORNER` otherwise, and says which `OFFSET` puts it there. `WIDTH` × `DEPTH` is the tray; `DEPTH` defaults to 900 mm, so write it for an 800 mm or an offset tray. `WALK_IN` has a fixed glass screen along its front and the open entry at the end you name. A shaped shower needs less free floor than a plain one: only the space in front of its entry (see [Clearances](#clearances)).
 
+A `CAR` is a car seen from above, parked nose to its wall: `WIDTH` is its width across, without mirrors (1800 mm for a family car), and `DEPTH` its length, 4700 mm unless you write it. It drives in from the side away from its wall, so it keeps no clearance there. It keeps 700 mm beside its doors on both long sides and 700 mm across its nose, so stand it off its wall with `PADDING`. Against a house wall, the wall's outer part stands in the carport (350 mm with the default walls), so the car needs `PADDING` of about 1050 mm there; `check` gives the distance. A car belongs in a [carport](#carports).
+
+```text
+CAR WALL=Carport_TOP OFFSET=850mm PADDING=700mm WIDTH=1800mm
+CAR WALL=Carport_LEFT OFFSET=1m PADDING=700mm WIDTH=1750mm DEPTH=4.2m
+```
+
 A `WARDROBE` is 700 mm deep unless `DEPTH` says otherwise, and never less than 600 mm: `plandl check` warns `WARDROBE_TOO_SHALLOW` below that. A wardrobe near the end of its wall should run right to the side wall: `plandl check` warns `WARDROBE_WALL_GAP` when an end stops less than 150 mm short of it, a slot too narrow to use.
 
 ## Clearances
@@ -318,6 +341,7 @@ Each furniture type has a standard clearance, measured from its footprint (for `
 Where two sides that meet at a corner both have a clearance, the corner between them is clear too, so the free floor runs on round the item and you can walk round it:
 
 - A dining `TABLE` keeps 1100 mm clear on every side its chairs stand on (see `CHAIRS` under [Furniture](#furniture)): 750 mm to pull a chair out and sit, and room to walk behind it. A side without chairs keeps a 700 mm walkway, unless a wall is nearer than that: nobody walks between a table and a wall 300 mm away, so a side without chairs may stand against its wall (`PADDING` behind the table) or a side wall (the free wall beyond an end). If a table's chairs back onto a wall, `check` says which side to leave out of `CHAIRS`. The corners are clear as well. A `ROUND` or `OVAL` table keeps a ring of clear floor round its top instead, 1100 mm deep beside the sides with chairs and 700 mm beside the others, measured from the edge of the top. Like the corners of a rectangular table, the ring only runs on past the line of a side that keeps a clearance itself, so it stops level with the back of a round table pushed against its wall.
+- A `CAR` keeps 700 mm across its nose and 700 mm beside its doors, which is the middle of each long side, so the strips do not meet round its corners. A carport's posts count like walls: none may stand in those strips.
 - A `BED` keeps 600 mm at the foot. A double bed (`WIDTH` 1200 mm or more) also keeps 600 mm along both sides and both foot corners, to walk round it and make it. A single bed keeps 600 mm along one side and the foot corner on that side; its other side may stand against a wall. The clear side is the one with more free wall beside the bed, so a single bed pushed into a corner is used from its open side.
 
 Doors and openings keep a landing 800 mm deep and as wide as the opening, on each side that has a space. On the side a door swings into, the landing is at least as deep as the leaf is wide, so it covers the whole swing of the leaf. A window keeps 600 mm in front of it free of tall furniture (`WARDROBE` and `FRIDGE`): a desk, a bed, a sofa, a TV stand, or a counter may stand under a window, a wardrobe may not.
