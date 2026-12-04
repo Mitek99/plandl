@@ -9,7 +9,7 @@ PlanDL provides deterministic output, normalized data, structured diagnostics, g
 
 ## The plandl package
 
-The CLI is published to npm as one package, `plandl`, so it runs without installing anything (Node.js 18 or newer):
+The CLI is published to npm as one package, [`plandl`](https://www.npmjs.com/package/plandl), so it runs without installing anything (Node.js 18 or newer):
 
 ```sh
 npx plandl check house.plandl

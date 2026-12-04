@@ -7,7 +7,7 @@ weight: 2
 
 ## Run it with npx
 
-The `plandl` package needs Node.js 18 or newer and nothing else:
+The [`plandl` package](https://www.npmjs.com/package/plandl) needs Node.js 18 or newer and nothing else:
 
 ```sh
 npx plandl spec > spec.txt

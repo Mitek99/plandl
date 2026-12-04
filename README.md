@@ -12,7 +12,7 @@ The language exists so that AI agents can produce coherent floor plans. The grid
 
 ## Quick start
 
-Run the CLI with npx (Node.js 18 or newer, nothing to install):
+Run the CLI, the [`plandl` npm package](https://www.npmjs.com/package/plandl), with npx (Node.js 18 or newer, nothing to install):
 
 ```sh
 npx plandl spec                          # the whole language, compact enough for a prompt
@@ -204,7 +204,7 @@ A door on an inner wall generates a mirrored definition for the adjoining room. 
 - `modules/cli` — `check` (`lint`), `infer`, `orient`, `compile`, `png`, `publish`, `describe`, `defaults`, `spec`, and `version` commands; `fonts/` holds the Roboto subset PNG text is set in.
 - `modules/playground` — the live browser editor used on the documentation front page.
 - `examples` — open-plan, compound-room, terrace, single-storey and two-storey residential examples.
-- `packages/plandl` — the published `plandl` npm package: the CLI and workspaces bundled into one file by `npm run package:build` (`npm run package:pack` makes the tarball). The `@plandl/*` workspaces are internal.
+- `packages/plandl` — the published [`plandl` npm package](https://www.npmjs.com/package/plandl): the CLI and workspaces bundled into one file by `npm run package:build` (`npm run package:pack` makes the tarball). The `@plandl/*` workspaces are internal.
 - `skills/plandl` — the agent skill installed by `npx skills add plandl/plandl`.
 - `docs` — Hugo/Hextra documentation site.
 - `scripts` — example generation, site builds, preview, and AWS/Pages deployment.
