@@ -14,7 +14,7 @@ export const saveUrl = process.env.PLANDL_COM_SAVE_URL ?? "https://plandl.com/ap
 export const storedRecord = ".cache/plandl-com-stored.json";
 
 // The examples shown on the site, in examples/<name>.plandl; the tutorial steps are every examples/step-by-step/*.plandl.
-export const examples = ["open-plan", "terrace", "auto-extend", "reference-house", "headline-house", "two-storey", "stair-shapes", "shower-shapes"];
+export const examples = ["open-plan", "terrace", "auto-extend", "reference-house", "headline-house", "two-storey", "stair-shapes", "shower-shapes", "table-shapes"];
 export const stepsDirectory = "examples/step-by-step";
 
 /** Every plan the site shows: { name (as plandl-view names it), path }. */

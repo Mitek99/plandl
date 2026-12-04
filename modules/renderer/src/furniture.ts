@@ -1,5 +1,5 @@
-import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH, showerGeometry, tableChairs } from "@plandl/core";
-import type { FurnitureFace, ResolvedFurniture } from "@plandl/core";
+import { NIGHTSTAND_DEPTH, NIGHTSTAND_WIDTH, showerGeometry, tableChairs, tableGeometry } from "@plandl/core";
+import type { FurnitureFace, ResolvedFurniture, TableShape } from "@plandl/core";
 import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
 
@@ -155,6 +155,30 @@ function table(width: number, depth: number, sides: readonly FurnitureFace[] | u
   if (has("END")) shapes.push(chairSymbol(width - CHAIR_TUCK, depth / 2 - CHAIR / 2, "right"));
   // The tabletop is drawn last so the tucked part of each chair is hidden under it.
   shapes.push(rect(0, 0, width, depth, FILLED_DETAIL, Math.min(width, depth) * 0.03));
+  return shapes.join("");
+}
+
+/**
+ * A ROUND or OVAL table: chairs spaced round the edge, each turned to face the middle of the table with its backrest
+ * outward and tucked slightly under, then the top over them: a circle WIDTH across, or a stadium (two semicircles
+ * DEPTH across joined by straight sides).
+ */
+function shapedTable(width: number, depth: number, shape: TableShape, sides: readonly FurnitureFace[]): string {
+  const shapes: string[] = [];
+  for (const { at, angle } of tableGeometry(width, depth, shape, sides).chairs) {
+    // Drawn with its backrest at the bottom (+y), then turned so +y points out from the table at this point.
+    const centre = CHAIR / 2 - CHAIR_TUCK;
+    const x = at.a + Math.sin(angle) * centre;
+    const y = at.d + Math.cos(angle) * centre;
+    shapes.push(`<g transform="translate(${format(x)} ${format(y)}) rotate(${format(-angle * 180 / Math.PI)})">${chairSymbol(-CHAIR / 2, -CHAIR / 2, "bottom")}</g>`);
+  }
+  const radius = depth / 2;
+  if (shape === "ROUND") {
+    shapes.push(ellipse(width / 2, radius, width / 2, radius, FILLED_DETAIL));
+  } else {
+    const arc = `A ${format(radius)} ${format(radius)} 0 0 1`;
+    shapes.push(path(`M ${format(radius)} 0 H ${format(width - radius)} ${arc} ${format(width - radius)} ${format(depth)} H ${format(radius)} ${arc} ${format(radius)} 0 Z`, FILLED_DETAIL));
+  }
   return shapes.join("");
 }
 
@@ -347,7 +371,7 @@ function symbol(furniture: ResolvedFurniture): string {
     case "ARMCHAIR": return armchair(width, depth);
     case "TV_STAND": return tvStand(width, depth);
     case "LOUNGER": return lounger(width, depth);
-    case "TABLE": return table(width, depth, furniture.chairs);
+    case "TABLE": return furniture.shape ? shapedTable(width, depth, furniture.shape, furniture.chairs ?? []) : table(width, depth, furniture.chairs);
     case "SINK": return sink(width, depth);
     case "TOILET": return toilet(width, depth);
     case "BATHTUB": return bath(width, depth);
@@ -375,7 +399,7 @@ function transform(furniture: ResolvedFurniture, frame: Frame): string {
 }
 
 export function renderFurniture(furniture: ResolvedFurniture, frame: Frame): string {
-  const shaped = furniture.wing?.shape ?? furniture.enclosure?.shape;
+  const shaped = furniture.wing?.shape ?? furniture.enclosure?.shape ?? furniture.shape;
   const shape = shaped ? ` data-shape="${shaped}"` : "";
   return `<g data-furniture="${furniture.type}"${shape} transform="${transform(furniture, frame)}">${symbol(furniture)}</g>`;
 }
