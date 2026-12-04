@@ -16,6 +16,7 @@ How PlanDL got its shape: the versions, the reviews that tested them, and the de
 
 ## Reviews
 
+- [An agent designs a house](agents/) (4 December 2026). Claude Code with the PlanDL skill and a one-paragraph brief for a 110 m² family house. In four minutes it read the specification, wrote an 86-line plan, fixed one error and three warnings from `check`, and looked at its own drawing before finishing. The one message that gave it no numbers, `FURNITURE_OUTSIDE_ROOM`, now says how much floor there is and what fits.
 - [Raster to PlanDL](raster-to-plandl/) (29 November 2026). A converter from floor-plan images to PlanDL, where computer vision measures the geometry and a model names rooms and fixtures. On three test plans it passed `check` with no warnings and got every room, door link and swing right. Its walls fit the drawings better than a model transcribing directly.
 - [Agent review of PlanDL 0.2](agent-review-0-2/) (27 November 2026). Eleven LLM agents wrote floor plans from the spec alone. All of them validated, but 8 of 11 had defects that an architect would redline and the validator could not see. The review led to the checks, room types, `BETWEEN` doors and `plandl infer` in 0.4.
 
