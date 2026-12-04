@@ -527,8 +527,31 @@ main#content:not(.pd-home) h1:first-of-type {
 .content .pd-example:hover a.pd-example-plate { border-color: var(--color-accent); }
 .content a.pd-example-title:active { color: var(--color-accent-deep); }
 
+/* The blog index uses the same ledger, with a date and kind line above each title. */
+.content .pd-posts .pd-example {
+  grid-template-areas: "plate meta" "plate title" "plate text";
+  grid-template-rows: auto auto 1fr;
+}
+.content .pd-post-meta {
+  grid-area: meta;
+  align-self: end;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.content a.pd-example-plate.pd-plate-text {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-title);
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
 @media (max-width: 40rem) {
   .content .pd-example { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plate" "title" "text"; }
+  .content .pd-posts .pd-example { grid-template-areas: "plate" "meta" "title" "text"; grid-template-rows: auto; }
   .content a.pd-example-plate { max-width: 20rem; }
 }
 

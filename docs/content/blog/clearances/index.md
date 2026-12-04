@@ -4,6 +4,9 @@ seoTitle: "Clearances: the floor furniture needs to be used"
 description: "Why a floor plan with no overlapping furniture can still be unusable, and how PlanDL checks the free floor in front of counters, beds, desks, doors and windows."
 linkTitle: Clearances
 date: 2026-11-30
+topic: Language
+plate: after.svg
+teaser: "`check` now models the free floor that furniture, doors and windows need, and keeps everything else out of it."
 sidebar:
   hide: true
 ---

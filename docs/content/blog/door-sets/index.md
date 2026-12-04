@@ -4,6 +4,9 @@ seoTitle: "Door sets: doors with frames, a real leaf, and the swing it makes"
 description: "PlanDL doors now have a frame on each side and a leaf 100 mm narrower than the opening and 40 mm thick. The drawing, the swing checks and the landing in front of a door all use the real leaf."
 linkTitle: Door sets
 date: 2026-12-03
+topic: Language
+plate: reference-house.svg
+teaser: "Doors now have a frame on each side and a real leaf, 100 mm narrower than the opening, and the checks use that leaf."
 sidebar:
   hide: true
 ---

@@ -4,6 +4,9 @@ seoTitle: "Raster to PlanDL: converting floor-plan images"
 description: "Converting floor-plan images to PlanDL: computer vision measures the walls, a model names the rooms. Results on three plans against direct transcription."
 linkTitle: Raster to PlanDL
 date: 2026-11-29
+topic: Tool
+plate: plan-a.svg
+teaser: "A converter from floor-plan images to PlanDL. On three test plans it passed `check` with no warnings."
 sidebar:
   hide: true
 aliases:
