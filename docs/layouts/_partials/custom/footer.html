@@ -7,6 +7,9 @@
       {{- with .PageRef }}{{ $link = relLangURL (strings.TrimPrefix "/" .) }}{{ end }}
       <li><a href="{{ $link }}">{{ .Name }}</a></li>
     {{- end }}
+    {{- with site.Params.contact }}
+    <li><a href="mailto:{{ . }}">Contact</a></li>
+    {{- end }}
     {{- with site.Params.author }}
     <li><a href="{{ .url }}" rel="author">© {{ now.Year }} {{ .name }}</a></li>
     {{- end }}
