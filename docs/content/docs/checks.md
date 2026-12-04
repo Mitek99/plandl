@@ -72,6 +72,7 @@ Plans with [storeys](../language/#storeys-stairs-and-voids) add a few more: a sp
 | `OPENINGS_OVERLAP` | Two openings overlap on the same wall. |
 | `OPENING_SPANS_ROOMS` | A door or opening spans the walls of two different rooms. |
 | `ENCLOSED_EMPTY_CELL` | A grid cell surrounded by rooms belongs to no room. |
+| `UNUSED_GRID_LINE` | A [grid line](../language/#grid) is the edge of no `ROOM`, `TERRACE`, `STAIR` or `VOID` on any storey: it draws no wall and can go. Plans converted from drawings or edited by hand often keep one. A line between `MERGE` members counts as used; a `BEARING` index alone does not. The message gives the `LINES_X` or `LINES_Y` to write without the line (relative entries rewritten so the other lines stay put) and says to lower the indices above it by one. Line 0 always exists, so for it the message moves the grid down to start at the lowest used line. |
 | `STOREY_NOT_REACHED` | No space on a storey can be reached from an entrance, because no connected stair arrives there. Reported once instead of a warning per room. |
 | `STAIR_NOT_CONNECTED` | A stair has no door or opening on one of the two storeys it joins. The message lists what it borders there. |
 | `STAIR_WRONG_END` | On the lower storey a stair is entered only away from its foot, or on the upper storey left only away from its head. The message says where the foot or head is: an end, the half of a U, or the side of an L or C and the floor inside it. |
