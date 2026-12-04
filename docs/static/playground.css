@@ -80,7 +80,8 @@
 }
 
 .plandl-grid-label,
-.plandl-storey-label {
+.plandl-storey-label,
+.plandl-units-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -139,6 +140,7 @@
 }
 
 #plandl-storey,
+#plandl-units,
 .plandl-storey-select {
   min-height: 32px;
   padding: 0 var(--space-xs);
@@ -151,6 +153,7 @@
 }
 
 #plandl-storey:focus-visible,
+#plandl-units:focus-visible,
 .plandl-storey-select:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

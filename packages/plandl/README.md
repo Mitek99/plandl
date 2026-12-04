@@ -36,7 +36,7 @@ BED WALL=Bedroom_TOP OFFSET=3m PADDING=50mm WIDTH=1.6m
 
 | Command | What it does |
 |---|---|
-| `plandl check <file> [--json] [--strict] [--quiet]` | Validate a plan and list warnings, then print a room table. `lint` is the same command. |
+| `plandl check <file> [--json] [--strict] [--quiet] [--units us]` | Validate a plan and list warnings, then print a room table (in feet and inches and ft² with `--units us`). `lint` is the same command. |
 | `plandl png <file> [-o file.png] [--width px \| --scale n]` | Render a PNG (1600px wide by default) beside the plan. |
 | `plandl compile <file> [-o file.svg]` | Render deterministic SVG. |
 | `plandl publish <file> [--force] [--json]` | Store the plan on [plandl.com](https://plandl.com) and print its editor link. Anyone with the link can read it. Plans with errors are refused unless `--force`. |
@@ -45,8 +45,9 @@ BED WALL=Bedroom_TOP OFFSET=3m PADDING=50mm WIDTH=1.6m
 | `plandl describe <file>` | Print the resolved plan as JSON. |
 | `plandl spec`, `defaults`, `version` | The language specification, default wall thicknesses, versions. |
 
-`png` and `compile` take `--grid`, `--clearances`, `--no-labels`, `--storey <name>`, `--rotate 90|180|270` and
-`--mirror`.
+`png` and `compile` take `--grid`, `--clearances`, `--no-labels`, `--storey <name>`, `--rotate 90|180|270`,
+`--mirror` and `--units metric|us`. Plans are written in metric; `--units us` labels the drawing in ft² and feet and
+inches.
 
 Diagnostics read `file:line:column: error|warning CODE message`, in source order. Exit codes: `0` success
 (for `check`, a valid plan; with `--strict`, also no warnings), `1` the plan has errors (or warnings under

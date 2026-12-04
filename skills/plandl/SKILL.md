@@ -64,7 +64,7 @@ the wall the two spaces share; `OUTSIDE` is outside the building.
 npx -y plandl spec                       # the full language: definitions, room-type rules, furniture sizes
 npx -y plandl check plan.plandl          # errors, warnings, room table (areas, access, windows)
 npx -y plandl check plan.plandl --json   # the same as data
-npx -y plandl png plan.plandl [-o out.png] [--width 1600] [--clearances] [--grid] [--storey Name]
+npx -y plandl png plan.plandl [-o out.png] [--width 1600] [--clearances] [--grid] [--storey Name] [--units us]
 npx -y plandl compile plan.plandl -o plan.svg   # SVG, same drawing options as png
 npx -y plandl infer plan.plandl --write  # write computed sizes, areas and access into the source
 npx -y plandl publish plan.plandl        # store on plandl.com, print the editor link (see below)
