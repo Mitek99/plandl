@@ -113,7 +113,7 @@ details.plandl-source-panel > summary span {
   display: none;
 }
 
-/* The storey select of plans with storeys. */
+/* The Units select, and the storey select of plans with storeys. */
 .plandl-view-controls select {
   min-height: 32px;
   padding: 0 var(--space-xs);

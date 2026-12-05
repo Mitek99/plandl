@@ -3,9 +3,11 @@ import { orientSource, parsePlan } from "@plandl/parser";
 import { renderSvg } from "@plandl/renderer";
 import { gridPreference, setGridPreference } from "./grid-preference.js";
 import { syncStoreyPicker } from "./storey-picker.js";
+import { connectUnitsSelect, onUnitsChange, unitsPreference } from "./units-preference.js";
 
 // Renders every <figure class="plandl-view" data-source="..."> on the page in the browser,
-// with "Grid lines" and "Clearances" checkboxes. Each kind stays in sync across the page; the grid choice is remembered.
+// with "Grid lines", "Clearances" and "Labels" checkboxes and a Units select (metric or U.S.). Each stays in sync across
+// the page; the grid and units choices are remembered, and the units are shared with the playground.
 // "Rotate" (a quarter turn clockwise) and "Mirror" (left to right) turn a plan to suit a site; like the storey select of
 // a plan with storeys, they apply to their own figure only. They turn the source (orientSource), not the picture, so the
 // wall named _TOP is always the one drawn at the top. Under a tutorial step the Source tab shows the turned source too.
@@ -30,6 +32,11 @@ const labelToggles = views
   .map((view) => view.querySelector<HTMLInputElement>(".plandl-label-toggle"))
   .filter((toggle): toggle is HTMLInputElement => toggle !== null);
 const orientations = views.map(() => ({ rotate: 0, mirror: false }));
+// Metric (m, m²) or U.S. (feet and inches, ft²) for the numbers in the drawings: remembered across the site.
+let units = unitsPreference();
+const unitsSelects = views
+  .map((view) => view.querySelector<HTMLSelectElement>(".plandl-units-select"))
+  .filter((select): select is HTMLSelectElement => select !== null);
 
 function render(view: HTMLElement, index: number, grid: boolean): void {
   const canvas = view.querySelector<HTMLElement>(".plandl-view-canvas");
@@ -58,7 +65,7 @@ function render(view: HTMLElement, index: number, grid: boolean): void {
   const select = view.querySelector<HTMLSelectElement>(".plandl-storey-select");
   const control = select?.closest<HTMLElement>(".plandl-storey-label");
   const storey = select && control ? syncStoreyPicker(select, control, plan) : undefined;
-  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, labels: showLabels, storey, keepGridSpace: true });
+  canvas.innerHTML = renderSvg(plan, { grid, clearances: showClearances, labels: showLabels, storey, keepGridSpace: true, units });
   // Several plans share a page: give each SVG title a unique id and the figure's description.
   const svg = canvas.querySelector("svg");
   const title = svg?.querySelector("title");
@@ -155,6 +162,13 @@ for (const toggle of labelToggles) {
     renderAll(showGrid);
   });
 }
+
+for (const select of unitsSelects) connectUnitsSelect(select);
+onUnitsChange((chosen) => {
+  units = chosen;
+  for (const select of unitsSelects) select.value = units;
+  renderAll(showGrid);
+});
 
 views.forEach((view, index) => {
   connectSourcePanel(view);

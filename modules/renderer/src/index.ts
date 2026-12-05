@@ -1,5 +1,5 @@
-import { allSpaces, DOOR_LEAF_THICKNESS, doorFrame, doorLeafWidth, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
-import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom } from "@plandl/core";
+import { allSpaces, DOOR_LEAF_THICKNESS, formatArea, formatLength, doorFrame, doorLeafWidth, inwardOf, openingHostWalls, stairDrawing, stairReaches, storeyPlan, wallPoints } from "@plandl/core";
+import type { Point, ResolvedOpening, ResolvedPlan, ResolvedRoom, Units } from "@plandl/core";
 import { project } from "./frame.js";
 import type { Frame } from "./frame.js";
 import { renderFurniture } from "./furniture.js";
@@ -217,6 +217,11 @@ export interface RenderOptions {
   keepGridSpace?: boolean;
   /** Draw each room's name (or LABEL) and area. On by default; false leaves the plan unlabelled. */
   labels?: boolean;
+  /**
+   * The units the drawing shows: "metric" (the default) shows room areas in m² and lengths in metres; "us" shows areas
+   * in whole ft² and lengths in feet and inches, to the nearest inch. The plan itself is unchanged.
+   */
+  units?: Units;
 }
 
 /**
@@ -307,7 +312,8 @@ function gridOverlay(
   plan: ResolvedPlan,
   frame: Frame,
   bounds: { minX: number; maxX: number; minY: number; maxY: number },
-  radius: number
+  radius: number,
+  units: Units
 ): string {
   const grid = plan.grid!;
   const stroke = Math.max(12, radius / 9);
@@ -325,24 +331,23 @@ function gridOverlay(
       "</g>"
     ].join("");
   };
-  const metres = (value: number): string => `${format(value / 1000)} m`;
   grid.x.forEach((x, index) => {
     const top = bounds.maxY + gap;
     output.push(line({ x, y: bounds.minY - gap }, { x, y: top }, frame, lineStyle));
-    output.push(bubble({ x, y: top + radius }, String(index), `X grid line ${index} at ${metres(x)}`));
+    output.push(bubble({ x, y: top + radius }, String(index), `X grid line ${index} at ${formatLength(x, units)}`));
   });
   grid.y.forEach((y, index) => {
     const left = bounds.minX - gap;
     output.push(line({ x: left, y }, { x: bounds.maxX + gap, y }, frame, lineStyle));
-    output.push(bubble({ x: left - radius, y }, String(index), `Y grid line ${index} at ${metres(y)}`));
+    output.push(bubble({ x: left - radius, y }, String(index), `Y grid line ${index} at ${formatLength(y, units)}`));
   });
   output.push("</g>");
   return output.join("\n");
 }
 
-function storeyLabel(plan: ResolvedPlan, name: string): string {
+function storeyLabel(plan: ResolvedPlan, name: string, units: Units): string {
   const storey = plan.storeys?.find((candidate) => candidate.name === name);
-  return storey ? `${storey.label ?? storey.name} · ${format(storey.height / 1000)} m · ${format(storey.area / 1e6)} m²` : name;
+  return storey ? `${storey.label ?? storey.name} · ${formatLength(storey.height, units)} · ${formatArea(storey.area, units)}` : name;
 }
 
 function planPoints(plan: ResolvedPlan, joins: Point[][]): Point[] {
@@ -422,7 +427,7 @@ export function renderSvg(plan: ResolvedPlan, options: RenderOptions = {}): stri
     const storey = storeys[index];
     if (storey !== undefined) {
       output.push(`<g class="plandl-storey" data-storey="${escapeXml(storey)}" transform="translate(${format(offset)} 0)">`);
-      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, frame, storeyLabel(plan, storey), nameSize * 1.1, 700);
+      const label = text({ x: planBounds.minX - gridSpace, y: planBounds.maxY + gridSpace + titleSpace * 0.35 }, frame, storeyLabel(plan, storey, options.units ?? "metric"), nameSize * 1.1, 700);
       output.push(label.replace('text-anchor="middle"', 'text-anchor="start"'));
     }
     output.push(drawPart(part, joins[index]!, frame, options, planBounds, gridRadius, nameSize, areaSize));
@@ -503,7 +508,7 @@ function drawPart(
   for (const furniture of plan.furniture) {
     output.push(renderFurniture(furniture, frame));
   }
-  if (options.grid) output.push(gridOverlay(plan, frame, planBounds, gridRadius));
+  if (options.grid) output.push(gridOverlay(plan, frame, planBounds, gridRadius, options.units ?? "metric"));
 
   const mergedChildren = new Set(spaces.flatMap((room) => room.merge));
   for (const room of spaces) {
@@ -530,7 +535,7 @@ function drawPart(
     const top = -(lines.length - 1) * lineHeight / 2;
     lines.forEach((value, index) => output.push(text(center, frame, value, nameSize, 600, top + index * lineHeight)));
     // A stairwell and a void are holes in this floor: they have no floor area of their own here.
-    const note = room.type === "VOID" ? "open below" : room.stair?.part === "TOP" ? undefined : `${format(room.area / 1e6)} m²`;
+    const note = room.type === "VOID" ? "open below" : room.stair?.part === "TOP" ? undefined : formatArea(room.area, options.units ?? "metric");
     if (note) output.push(text(center, frame, note, areaSize, 400, top + (lines.length - 1) * lineHeight + nameSize * 1.25));
   }
   return output.join("\n");
